@@ -148,7 +148,7 @@ public class ItemSchemaRing extends Item implements IBauble, IElectricItem {
                 // постоянный UUID: второе такое же кольцо не даст ничего
                 inst.applyModifier(new AttributeModifier(id,
                         "unboundtech.ring." + this.variant.key,
-                        (Double) mod[2], (Integer) mod[3]));
+                        (Double) mod[2], (Integer) mod[3]).setSaved(false));
             }
         }
     }

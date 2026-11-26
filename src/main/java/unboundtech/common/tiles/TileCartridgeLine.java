@@ -114,6 +114,21 @@ public class TileCartridgeLine extends TileThaumcraft implements ITickable,
 
     // ================= тик =================
 
+    /**
+     * КРИТИЧНО: у модовых тайлов Forge пересоздаёт TileEntity при ЛЮБОЙ смене
+     * состояния блока ({@code shouldRefresh} по умолчанию = {@code !isVanilla ||
+     * блок изменился}). setActive() меняет блокстейт каждый цикл — без
+     * переопределения буфер EU, содержимое и (у Сингулятора) жезл игрока
+     * обнулялись бы на каждом переключении. Как у ТаумГенератора.
+     */
+    @Override
+    public boolean shouldRefresh(net.minecraft.world.World world,
+            net.minecraft.util.math.BlockPos pos,
+            net.minecraft.block.state.IBlockState oldState,
+            net.minecraft.block.state.IBlockState newState) {
+        return oldState.getBlock() != newState.getBlock();
+    }
+
     @Override
     public void update() {
         this.sink.update();

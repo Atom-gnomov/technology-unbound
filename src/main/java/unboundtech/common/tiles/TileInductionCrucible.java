@@ -212,6 +212,12 @@ public class TileInductionCrucible extends TileThaumcraft
         }
     };
 
+    {
+        // Вода только заливается: IC2-насосы/трубы не должны сливать воду
+        // из-под рецепта. Свой расход идёт через drainInternal.
+        tank.setCanDrain(false);
+    }
+
     private AspectList aspects = new AspectList();
     private int heat;
     private boolean active;
@@ -294,7 +300,7 @@ public class TileInductionCrucible extends TileThaumcraft
                             p, out, new InventoryFake(new ItemStack[]{item}));
                 }
                 this.aspects = rc.removeMatching(this.aspects);
-                this.tank.drain(WATER_PER_CRAFT, true);
+                this.tank.drainInternal(WATER_PER_CRAFT, true);
                 this.ejectItem(out);
                 crafted = true;
                 --stacksize;
