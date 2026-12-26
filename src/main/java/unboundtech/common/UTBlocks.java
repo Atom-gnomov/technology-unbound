@@ -1,5 +1,7 @@
 package unboundtech.common;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
@@ -61,6 +63,12 @@ public final class UTBlocks {
     public static final String MECHANIST_MORTAR = "mechanist_mortar";
     public static final String SINGULATOR = "singulator";
     public static final String CARTRIDGE_LINE = "cartridge_line";
+
+    /**
+     * Пополняет сам {@link #make}: в отдельный список Сингулятор и Патронную
+     * Линию вписать забыли, и в игре их не было вовсе.
+     */
+    private static final List<Block> ALL = new ArrayList<>();
 
     public static Block thaumGenerator;
     public static Block aethericEngine;
@@ -150,6 +158,7 @@ public final class UTBlocks {
     }
 
     private static Block make(Block block, String name) {
+        ALL.add(block);
         return block
                 .setRegistryName(UnboundTech.MODID, name)
                 .setTranslationKey(UnboundTech.MODID + "." + name)
@@ -162,11 +171,8 @@ public final class UTBlocks {
         return item;
     }
 
-    /** Все блоки мода — для регистрации и для моделей на клиенте. */
+    /** Все блоки мода с предметом — для регистрации и для моделей на клиенте. */
     public static Block[] all() {
-        return new Block[]{thaumGenerator, aethericEngine, fluxCondenser,
-                resonantSplitter, inductionCrucible, busNode, conduitI, conduitII,
-                conduitIII, vaultCasing, vaultController, vaultGolemPort,
-                mechanistMortar};
+        return ALL.toArray(new Block[0]);
     }
 }

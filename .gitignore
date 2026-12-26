@@ -32,3 +32,6 @@ tools/__pycache__/
 # Логи клиента
 /logs/
 /run_client*.log
+
+# Эскизы: рендеры с текстурами TC4/IC2, рисует tools/concepts/scenes.py
+/tools/concepts/out/
