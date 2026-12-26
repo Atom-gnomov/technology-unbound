@@ -8,7 +8,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
-import thaumcraft.api.TileThaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
@@ -29,7 +28,7 @@ import unboundtech.common.blocks.BlockVaultGolemPort;
  * Без энергии встаёт целиком — «библиотека гаснет, стоит выдернуть
  * провод». Порядок выдачи — алфавитный (§4.3).
  */
-public class TileEssentiaVaultController extends TileThaumcraft
+public class TileEssentiaVaultController extends TileMachine
         implements ITickable, IMachineStatus, IAspectContainer, IEssentiaTransport,
         unboundtech.common.gui.ISyncedMachine, unboundtech.common.gui.IEnergyGauge {
 
@@ -154,13 +153,6 @@ public class TileEssentiaVaultController extends TileThaumcraft
     private boolean formed;
     private boolean powered;
     private int counter;
-
-    @Override
-    public boolean shouldRefresh(net.minecraft.world.World world, BlockPos pos,
-            net.minecraft.block.state.IBlockState oldState,
-            net.minecraft.block.state.IBlockState newState) {
-        return oldState.getBlock() != newState.getBlock();
-    }
 
     @Override
     public void update() {

@@ -8,7 +8,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.Chunk;
-import thaumcraft.api.TileThaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.nodes.INode;
@@ -29,7 +28,7 @@ import unboundtech.energy.EnergyCanon;
  * обоснование — LORE_RESONANCE_LIMITS), иначе узел обставлялся бы кольцом
  * машин и превращался в ферму.
  */
-public class TileThaumGenerator extends TileThaumcraft implements ITickable,
+public class TileThaumGenerator extends TileMachine implements ITickable,
         IMachineStatus, unboundtech.common.gui.ISyncedMachine,
         unboundtech.common.gui.IEnergyGauge {
 
@@ -179,23 +178,6 @@ public class TileThaumGenerator extends TileThaumcraft implements ITickable,
     private int counter;
     private boolean active;
     private boolean interfered;
-
-    /**
-     * КРИТИЧНО: у модовых тайлов Forge по умолчанию пересоздаёт TileEntity при
-     * ЛЮБОЙ смене состояния блока — {@code TileEntity.shouldRefresh} возвращает
-     * {@code !isVanilla || блок изменился}, а {@code isVanilla} проверяется по
-     * имени пакета ({@code net.minecraft.*}). Без этого переопределения каждое
-     * переключение ACTIVE обнуляло бы буфер EU и выкидывало машину из
-     * энергосети IC2. Порт по той же причине переопределяет метод в восьми
-     * своих тайлах (TileJar, TilePedestal, TileCamo…).
-     */
-    @Override
-    public boolean shouldRefresh(net.minecraft.world.World world,
-            net.minecraft.util.math.BlockPos pos,
-            net.minecraft.block.state.IBlockState oldState,
-            net.minecraft.block.state.IBlockState newState) {
-        return oldState.getBlock() != newState.getBlock();
-    }
 
     @Override
     public void update() {

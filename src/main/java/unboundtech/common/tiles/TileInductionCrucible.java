@@ -17,7 +17,6 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fml.common.FMLCommonHandler;
-import thaumcraft.api.TileThaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
@@ -45,7 +44,7 @@ import unboundtech.common.blocks.BlockMachineBase;
  * Механика обработки предмета списана с {@code TileCrucible} порта
  * (attemptSmelt), а не по памяти.
  */
-public class TileInductionCrucible extends TileThaumcraft
+public class TileInductionCrucible extends TileMachine
         implements ITickable, IMachineStatus, IAspectContainer, IEssentiaTransport,
         unboundtech.common.gui.ISyncedMachine, unboundtech.common.gui.IEnergyGauge {
 
@@ -217,14 +216,6 @@ public class TileInductionCrucible extends TileThaumcraft
     private boolean active;
 
     // ================= тик =================
-
-    @Override
-    public boolean shouldRefresh(net.minecraft.world.World world,
-            net.minecraft.util.math.BlockPos pos,
-            net.minecraft.block.state.IBlockState oldState,
-            net.minecraft.block.state.IBlockState newState) {
-        return oldState.getBlock() != newState.getBlock();
-    }
 
     @Override
     public void update() {

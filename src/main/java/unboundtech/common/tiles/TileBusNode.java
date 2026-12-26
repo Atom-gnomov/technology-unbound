@@ -12,7 +12,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import thaumcraft.api.ThaumcraftApiHelper;
-import thaumcraft.api.TileThaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import unboundtech.common.blocks.BlockEssentiaConduit;
@@ -31,7 +30,7 @@ import unboundtech.common.blocks.BlockEssentiaConduit;
  *  - перекачка — 20 EU за доставленную единицу, платит отправитель;
  *  - порядок обслуживания строго алфавитный по тегу аспекта (§4.2).
  */
-public class TileBusNode extends TileThaumcraft
+public class TileBusNode extends TileMachine
         implements ITickable, IMachineStatus, IEssentiaTransport,
         unboundtech.common.gui.ISyncedMachine, unboundtech.common.gui.IEnergyGauge {
 
@@ -150,13 +149,6 @@ public class TileBusNode extends TileThaumcraft
     private int lineChannels;
     private List<BlockPos> endpoints = new ArrayList<>();
     private int networkAge = NETWORK_REFRESH_TICKS;
-
-    @Override
-    public boolean shouldRefresh(net.minecraft.world.World world, BlockPos pos,
-            net.minecraft.block.state.IBlockState oldState,
-            net.minecraft.block.state.IBlockState newState) {
-        return oldState.getBlock() != newState.getBlock();
-    }
 
     @Override
     public void update() {

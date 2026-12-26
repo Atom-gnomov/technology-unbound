@@ -8,8 +8,8 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
-import thaumcraft.api.TileThaumcraft;
 import thaumcraft.common.config.ConfigItems;
 import unboundtech.common.UTItems;
 import unboundtech.common.blocks.BlockMachineBase;
@@ -32,7 +32,7 @@ import unboundtech.common.entities.EntityFluxBullet;
  * входы съедаются по ходу (прервали — потраченное не возвращается,
  * §10). Ленты — корм Пулемёта (T5); искровая лента придёт с ним.
  */
-public class TileCartridgeLine extends TileThaumcraft implements ITickable,
+public class TileCartridgeLine extends TileMachine implements ITickable,
         IMachineStatus, unboundtech.common.gui.ISyncedMachine,
         unboundtech.common.gui.IEnergyGauge {
 
@@ -63,9 +63,46 @@ public class TileCartridgeLine extends TileThaumcraft implements ITickable,
             return false;   // выход — только наружу
         }
 
+        /** Сам ItemStackHandler isItemValid не спрашивает: воронка клала бы что угодно. */
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return this.isItemValid(slot, stack)
+                    ? super.insertItem(slot, stack, simulate) : stack;
+        }
+
         @Override
         protected void onContentsChanged(int slot) {
             TileCartridgeLine.this.markDirty();
+        }
+    };
+
+    /** Вид для труб и воронок: вход в гильзы и сырьё, забор только из выхода. */
+    private final IItemHandler pipes = new IItemHandler() {
+        @Override
+        public int getSlots() {
+            return TileCartridgeLine.this.inventory.getSlots();
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return TileCartridgeLine.this.inventory.getStackInSlot(slot);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return TileCartridgeLine.this.inventory.insertItem(slot, stack, simulate);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return slot == SLOT_OUT
+                    ? TileCartridgeLine.this.inventory.extractItem(slot, amount, simulate)
+                    : ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return TileCartridgeLine.this.inventory.getSlotLimit(slot);
         }
     };
 
@@ -162,7 +199,7 @@ public class TileCartridgeLine extends TileThaumcraft implements ITickable,
         ItemStack casings = this.inventory.getStackInSlot(SLOT_CASING);
         ItemStack raw = this.inventory.getStackInSlot(SLOT_RAW);
         int type = rawType(raw);
-        if (casings.getCount() < batch || raw.getCount() < batch || type < 0) {
+        if (casings.getItem() != UTItems.casing || casings.getCount() < batch || raw.getCount() < batch || type < 0) {
             return false;
         }
         if (this.beltMode) {
@@ -272,7 +309,7 @@ public class TileCartridgeLine extends TileThaumcraft implements ITickable,
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
         if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
             return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
-                    .cast(this.inventory);
+                    .cast(this.pipes);
         }
         return super.getCapability(capability, facing);
     }
@@ -391,6 +428,10 @@ public class TileCartridgeLine extends TileThaumcraft implements ITickable,
         super.writeCustomNBT(tag);
         this.sink.writeToNBT(tag);
         tag.setTag("UTInv", this.inventory.serializeNBT());
+        this.writeState(tag);
+    }
+
+    private void writeState(NBTTagCompound tag) {
         tag.setBoolean("UTBeltMode", this.beltMode);
         tag.setInteger("UTProgress", this.progress);
         tag.setInteger("UTBeltFilled", this.beltFilled);
@@ -399,8 +440,10 @@ public class TileCartridgeLine extends TileThaumcraft implements ITickable,
 
     @Override
     public void writeWrenchNBT(NBTTagCompound tag) {
-        // Shift-ПКМ ключом: разборка с СОХРАНЕНИЕМ буферов (§9)
-        this.writeCustomNBT(tag);
+        // Shift-ПКМ ключом: разборка с СОХРАНЕНИЕМ буферов (§9). Вещи из
+        // слотов выпадают рядом (BlockCartridgeLine.breakBlock).
+        this.sink.writeToNBT(tag);
+        this.writeState(tag);
     }
 
     @Override

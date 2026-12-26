@@ -6,7 +6,6 @@ import java.util.List;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
-import thaumcraft.api.TileThaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.nodes.INode;
@@ -25,7 +24,7 @@ import unboundtech.energy.EnergyCanon;
  * угасающих узлов — отдельное исследование поздних фаз, здесь узел лишь
  * заполняется до своего собственного потолка.
  */
-public class TileAethericEngine extends TileThaumcraft implements ITickable,
+public class TileAethericEngine extends TileMachine implements ITickable,
         IMachineStatus, unboundtech.common.gui.ISyncedMachine,
         unboundtech.common.gui.IEnergyGauge {
 
@@ -76,23 +75,6 @@ public class TileAethericEngine extends TileThaumcraft implements ITickable,
 
     private int counter;
     private boolean active;
-
-    /**
-     * КРИТИЧНО: у модовых тайлов Forge по умолчанию пересоздаёт TileEntity при
-     * ЛЮБОЙ смене состояния блока — {@code TileEntity.shouldRefresh} возвращает
-     * {@code !isVanilla || блок изменился}, а {@code isVanilla} проверяется по
-     * имени пакета ({@code net.minecraft.*}). Без этого переопределения каждое
-     * переключение ACTIVE обнуляло бы буфер EU и выкидывало машину из
-     * энергосети IC2. Порт по той же причине переопределяет метод в восьми
-     * своих тайлах (TileJar, TilePedestal, TileCamo…).
-     */
-    @Override
-    public boolean shouldRefresh(net.minecraft.world.World world,
-            net.minecraft.util.math.BlockPos pos,
-            net.minecraft.block.state.IBlockState oldState,
-            net.minecraft.block.state.IBlockState newState) {
-        return oldState.getBlock() != newState.getBlock();
-    }
 
     @Override
     public void update() {

@@ -11,7 +11,6 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import thaumcraft.api.TileThaumcraft;
 import unboundtech.common.UTSpawnerTagger;
 import unboundtech.common.entities.EntityMortarShell;
 
@@ -36,7 +35,7 @@ import unboundtech.common.entities.EntityMortarShell;
  * карточки отложено — требует своего сетевого канала; ручной огонь —
  * ПКМ по блоку, угол считается от взгляда стреляющего.
  */
-public class TileMechanistMortar extends TileThaumcraft
+public class TileMechanistMortar extends TileMachine
         implements ITickable, IMachineStatus {
 
     public static final int MODE_MANUAL = 0;
@@ -55,6 +54,15 @@ public class TileMechanistMortar extends TileThaumcraft
     /** Скорость снаряда: ручной — дальняя дуга (~128), авто — до 32. */
     private static final float MANUAL_VELOCITY = 3.4F;
 
+    /** Начальная скорость вверх: обычная дуга (полёт ~2 с) и дуга на высокую цель. */
+    private static final double LOW_ARC = 1.1;
+    private static final double HIGH_ARC = 1.6;
+    private static final double LOW_ARC_HEIGHT = 7.0;
+    /** Выше этого снаряд не залетает и по высокой дуге. */
+    private static final double MAX_TARGET_HEIGHT = 18.0;
+    private static final double AIR_DRAG = 0.99;
+    private static final double MAX_STEP = 0.35;
+
     private final BasicSink sink = new BasicSink(this, CAPACITY, TIER);
 
     private int mode = MODE_MANUAL;
@@ -70,13 +78,6 @@ public class TileMechanistMortar extends TileThaumcraft
     public float clientYaw;
     public float clientPitch = 80.0F;
     public long lastShotTime = -100;
-
-    @Override
-    public boolean shouldRefresh(net.minecraft.world.World world, BlockPos pos,
-            net.minecraft.block.state.IBlockState oldState,
-            net.minecraft.block.state.IBlockState newState) {
-        return oldState.getBlock() != newState.getBlock();
-    }
 
     @Override
     public void update() {
@@ -159,26 +160,30 @@ public class TileMechanistMortar extends TileThaumcraft
         double muzzleY = this.pos.getY() + 1.6;
         shell.setPosition(this.pos.getX() + 0.5, muzzleY, this.pos.getZ() + 0.5);
         if (target != null) {
-            // авто: дуга на цель — горизонтальная скорость из дистанции,
-            // вертикальная фиксированно высокая (падение сверху, §4.2).
-            // ИИ-упреждение (просьба владельца): бьём в точку, где цель
-            // БУДЕТ через ~61 тик полёта, по её текущей скорости; вынос
-            // ограничен радиусом дозора.
-            double lead = 61.0 * 0.6;   // мобы петляют — берём 60% выноса
-            double px = target.posX + target.motionX * lead;
-            double pz = target.posZ + target.motionZ * lead;
-            double dx = px - shell.posX;
-            double dz = pz - shell.posZ;
-            double dist = Math.min(AUTO_RANGE, Math.sqrt(dx * dx + dz * dz));
-            double vy = 1.6;
-            // время полёта из vy и силы тяжести снаряда (0.05/тик)
-            double flight = 2.0 * vy / 0.05;
-            double vh = dist / Math.max(1.0, flight);
-            // ×1.40 компенсирует сопротивление воздуха 0.99/тик
-            // (вердикт-ревью №2: 1.9 давало перелёт +36% на всех дистанциях)
-            shell.motionX = dx / Math.max(0.01, dist) * vh * 1.40;
-            shell.motionZ = dz / Math.max(0.01, dist) * vh * 1.40;
-            shell.motionY = vy;
+            double height = target.posY - muzzleY;
+            double rise = height > LOW_ARC_HEIGHT ? HIGH_ARC : LOW_ARC;
+            // Полёт по тем же правилам, что у EntityThrowable: сдвиг,
+            // сопротивление, тяжесть. path — путь при скорости 1 по горизонтали.
+            int flight = 0;
+            double path = 0;
+            double y = 0;
+            double vy = rise;
+            double slow = 1;
+            do {
+                y += vy;
+                path += slow;
+                vy = vy * AIR_DRAG - EntityMortarShell.GRAVITY;
+                slow *= AIR_DRAG;
+                flight++;
+            } while (vy > 0 || y > height);
+            // Упреждение по пройденному за тик пути: motionX/Z моба к этому
+            // моменту уже погашены трением почти вдвое, и снаряд ложился позади.
+            double dx = target.posX + lead(target.posX - target.prevPosX, flight) - shell.posX;
+            double dz = target.posZ + lead(target.posZ - target.prevPosZ, flight) - shell.posZ;
+            double reach = Math.min(1.0, AUTO_RANGE / Math.max(0.01, Math.sqrt(dx * dx + dz * dz)));
+            shell.motionX = dx * reach / path;
+            shell.motionZ = dz * reach / path;
+            shell.motionY = rise;
         } else {
             float yawR = this.aimYaw * 0.017453292F;
             float pitchR = this.aimPitch * 0.017453292F;
@@ -189,6 +194,11 @@ public class TileMechanistMortar extends TileThaumcraft
         }
         this.world.spawnEntity(shell);
         this.lastShotTime = this.world.getTotalWorldTime();
+    }
+
+    /** Вынос по одной оси; рывки и отбрасывание не в счёт. */
+    private static double lead(double step, int flight) {
+        return MathHelper.clamp(step, -MAX_STEP, MAX_STEP) * flight;
     }
 
     /** §4: патроны + EU + три блока неба над стволом. */
@@ -228,6 +238,9 @@ public class TileMechanistMortar extends TileThaumcraft
     private boolean isValidTarget(EntityLivingBase e) {
         if (e.getEntityData().getBoolean(UTSpawnerTagger.TAG)) {
             return false;   // §4.1: мобы из спаунера — не цель
+        }
+        if (e.posY - this.pos.getY() > MAX_TARGET_HEIGHT) {
+            return false;
         }
         if (e instanceof EntityPlayer) {
             return this.mode == MODE_AUTO_PVP

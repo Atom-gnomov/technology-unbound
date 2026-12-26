@@ -1,5 +1,6 @@
 package unboundtech.common.blocks;
 
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -25,6 +26,20 @@ public class BlockCartridgeLine extends BlockMachineBase {
         return new TileCartridgeLine();
     }
 
+    /** Вещи из слотов выпадают при любой разборке, лента в работе остаётся в станке. */
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        TileEntity tile = world.getTileEntity(pos);
+        if (tile instanceof TileCartridgeLine) {
+            net.minecraftforge.items.ItemStackHandler items = ((TileCartridgeLine) tile).inventory;
+            for (int slot = 0; slot < items.getSlots(); slot++) {
+                net.minecraft.inventory.InventoryHelper.spawnItemStack(world,
+                        pos.getX(), pos.getY(), pos.getZ(), items.getStackInSlot(slot));
+            }
+        }
+        super.breakBlock(world, pos, state);
+    }
+
     @Override
     public boolean setFacing(World world, BlockPos pos, EnumFacing newDirection,
                              EntityPlayer player) {
@@ -38,7 +53,7 @@ public class BlockCartridgeLine extends BlockMachineBase {
         TileCartridgeLine line = (TileCartridgeLine) tile;
         line.toggleMode();
         player.sendStatusMessage(new TextComponentString(line.isBeltMode()
-                ? "§eЛиния: режим ЛЕНТЫ — 60 патронов за 750 тиков,"
+                ? "§eЛиния: режим ЛЕНТЫ — 60 патронов за 800 тиков,"
                         + " прерывание сбрасывает прогресс"
                 : "§eЛиния: режим ПАТРОНОВ — 8 за цикл"), false);
         return true;

@@ -8,7 +8,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import thaumcraft.api.ThaumcraftApiHelper;
-import thaumcraft.api.TileThaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import unboundtech.common.blocks.BlockMachineBase;
@@ -35,7 +34,7 @@ import unboundtech.energy.EnergyCanon;
  * тайла, соседу передаётся {@code side.getOpposite()}; аргумент бывает
  * {@code null} и не разыменовывается.
  */
-public class TileFluxCondenser extends TileThaumcraft
+public class TileFluxCondenser extends TileMachine
         implements ITickable, IMachineStatus, IEssentiaTransport,
         unboundtech.common.gui.ISyncedMachine, unboundtech.common.gui.IEnergyGauge {
 
@@ -141,14 +140,6 @@ public class TileFluxCondenser extends TileThaumcraft
     private int counter;
     private boolean active;
     private int activeHold;
-
-    @Override
-    public boolean shouldRefresh(net.minecraft.world.World world,
-            net.minecraft.util.math.BlockPos pos,
-            net.minecraft.block.state.IBlockState oldState,
-            net.minecraft.block.state.IBlockState newState) {
-        return oldState.getBlock() != newState.getBlock();
-    }
 
     @Override
     public void update() {

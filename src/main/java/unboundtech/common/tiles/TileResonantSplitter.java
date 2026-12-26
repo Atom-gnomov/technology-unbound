@@ -6,7 +6,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import thaumcraft.api.ThaumcraftApiHelper;
-import thaumcraft.api.TileThaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
@@ -29,7 +28,7 @@ import unboundtech.energy.EnergyCanon;
  * не тянет): эквивалент карточного «отдаём обратно», но без цикла
  * принял-вернул. Редстоун глушит, как родную центрифугу.
  */
-public class TileResonantSplitter extends TileThaumcraft
+public class TileResonantSplitter extends TileMachine
         implements ITickable, IMachineStatus, IEssentiaTransport, IAspectContainer,
         unboundtech.common.gui.ISyncedMachine, unboundtech.common.gui.IEnergyGauge {
 
@@ -190,14 +189,6 @@ public class TileResonantSplitter extends TileThaumcraft
     private int counter;
 
     @Override
-    public boolean shouldRefresh(net.minecraft.world.World world,
-            net.minecraft.util.math.BlockPos pos,
-            net.minecraft.block.state.IBlockState oldState,
-            net.minecraft.block.state.IBlockState newState) {
-        return oldState.getBlock() != newState.getBlock();
-    }
-
-    @Override
     public void update() {
         this.sink.update();
         if (this.world == null || this.world.isRemote) {
@@ -241,19 +232,17 @@ public class TileResonantSplitter extends TileThaumcraft
         if (parts == null || parts.length != 2) {
             return false;   // §10: чужой мод может завести странный аспект
         }
-        return this.roomFor(parts[0]) && this.roomFor(parts[1]);
+        return fits(this.outA, this.outAmountA, parts)
+                && fits(this.outB, this.outAmountB, parts);
     }
 
-    private boolean roomFor(Aspect part) {
-        if (this.outA == null || this.outA == part) {
-            if (this.outA == null || this.outAmountA < BUFFER) {
-                return true;
-            }
-        }
-        if (this.outB == null || this.outB == part) {
-            return this.outB == null || this.outAmountB < BUFFER;
-        }
-        return false;
+    /**
+     * Выходов два, и компонентов два: посторонний аспект в любом из выходов
+     * оставляет без места один из компонентов.
+     */
+    private static boolean fits(Aspect held, int amount, Aspect[] parts) {
+        return held == null
+                || amount < BUFFER && (held == parts[0] || held == parts[1]);
     }
 
     /** Одна операция: 1 составной → по единице ОБОИХ компонентов. */

@@ -7,7 +7,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ITickable;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.common.items.wands.ItemWandCasting;
-import thaumcraft.api.TileThaumcraft;
 import unboundtech.common.blocks.BlockMachineBase;
 import unboundtech.energy.EnergyCanon;
 
@@ -27,7 +26,7 @@ import unboundtech.energy.EnergyCanon;
  * выбранный — льёт один примал. Кнопки GUI едут ванильным каналом
  * enchantItem ({@link unboundtech.common.gui.IMachineButtons}).
  */
-public class TileSingulator extends TileThaumcraft implements ITickable,
+public class TileSingulator extends TileMachine implements ITickable,
         IMachineStatus, unboundtech.common.gui.ISyncedMachine,
         unboundtech.common.gui.IEnergyGauge,
         unboundtech.common.gui.IMachineButtons {

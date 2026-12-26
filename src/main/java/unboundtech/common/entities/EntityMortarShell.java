@@ -25,6 +25,8 @@ public class EntityMortarShell extends EntityThrowable {
     public static final float CORE_DAMAGE = 24.0F;
     public static final float EDGE_DAMAGE = 8.0F;
     public static final double BLAST_RADIUS = 4.0;
+    /** Тяжёлая дуга — характер мортиры (§4.2); по ней же мортира считает прицел. */
+    public static final float GRAVITY = 0.05F;
     private static final int LIFE_TICKS = 200;
 
     private int type = EntityFluxBullet.TYPE_INCENDIARY;
@@ -46,7 +48,7 @@ public class EntityMortarShell extends EntityThrowable {
 
     @Override
     protected float getGravityVelocity() {
-        return 0.05F;   // тяжёлая дуга — характер мортиры (§4.2)
+        return GRAVITY;
     }
 
     @Override
