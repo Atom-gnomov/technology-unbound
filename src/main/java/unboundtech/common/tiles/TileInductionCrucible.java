@@ -392,6 +392,10 @@ public class TileInductionCrucible extends TileThaumcraft
      * правило, что у шины, чтобы поведение везде было предсказуемым.
      */
     public Aspect[] sortedAspects() {
+        // пустой AspectList ТК4 отдаёт {null}, а не пустой массив
+        if (this.aspects.size() == 0) {
+            return new Aspect[0];
+        }
         Aspect[] list = this.aspects.getAspects();
         Arrays.sort(list, Comparator.comparing(Aspect::getTag));
         return list;

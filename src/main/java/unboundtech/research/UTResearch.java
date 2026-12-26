@@ -105,6 +105,9 @@ public final class UTResearch {
     /** Защитная бижутерия: рунный щит за электричество (T4). */
     public static final String PROTECTIVE_BAUBLES = "PROTECTIVE_BAUBLES";
 
+    /** Нано-Таум: броня из обеих школ (T4). */
+    public static final String NANO_THAUM_ARMOR = "NANO_THAUM_ARMOR";
+
     /** Кольца Схемы: атрибуты игрока за 2 EU/t на кольцо. */
     public static final String SCHEMA_RINGS = "SCHEMA_RINGS";
 
@@ -647,6 +650,30 @@ public final class UTResearch {
                         unboundtech.common.UTRecipesT3.singulator == null ? null
                                 : new ResearchPage(
                                         unboundtech.common.UTRecipesT3.singulator)))
+                .registerResearchItem();
+
+        // Нано-Таум: Tutamen 14, Machina 12, Praecantatio 10, Potentia 8
+        // = 44 (T4), родители — кованый доспех и двигатель. Доспех скрытым
+        // родителем: линия к нему прошла бы через половину вкладки.
+        ResearchPage[] nanoPages = {
+                new ResearchPage("unboundtech.research_page.NANO_THAUM_ARMOR.1"),
+                new ResearchPage("unboundtech.research_page.NANO_THAUM_ARMOR.2"),
+                null, null, null, null};
+        if (unboundtech.common.UTRecipesT3.nanoThaum != null) {
+            for (int i = 0; i < 4; i++) {
+                nanoPages[2 + i] = new ResearchPage(unboundtech.common.UTRecipesT3.nanoThaum[i]);
+            }
+        }
+        new ResearchItem(
+                NANO_THAUM_ARMOR, CATEGORY,
+                new AspectList().add(Aspect.ARMOR, 14).add(Aspect.MECHANISM, 12)
+                        .add(Aspect.MAGIC, 10).add(Aspect.ENERGY, 8),
+                8, 1, 3,
+                new ItemStack(unboundtech.common.UTItems.nanoThaumChestplate))
+                .setParents(EU_TO_VIS_ENGINE)
+                .setParentsHidden(TEMPERED_ARMOR, "ARMORFORTRESS", "GOGGLES",
+                        "BOOTSTRAVELLER", "VOIDMETAL")
+                .setPages(pages(nanoPages))
                 .registerResearchItem();
 
         // Техномаг: лорная запись, объясняющая, почему мод существует

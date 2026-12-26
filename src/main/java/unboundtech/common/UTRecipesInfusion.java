@@ -260,6 +260,65 @@ public final class UTRecipesInfusion {
     }
 
     /**
+     * Нано-Таум (`nano_thaum_armor.md` §6): центр — часть нано-брони IC2,
+     * нестабильность 6. На каждую часть ровно восемь пьедесталов, чтобы их
+     * можно было расставить симметрично. Поэтому к набору карточки добавлены
+     * Очки Откровения у шлема и второй свинец у поножей. Боевые
+     * таум-ботинки в порте есть, но без рецепта: их место занимают ботинки
+     * из закалённого таумия.
+     */
+    public static InfusionRecipe[] registerNanoThaum() {
+        ItemStack lead = IC2Handles.item("plate", "lead");
+        ItemStack[] nano = {
+                anyCharge(IC2Handles.item("nano_helmet")),
+                anyCharge(IC2Handles.item("nano_chestplate")),
+                anyCharge(IC2Handles.item("nano_leggings")),
+                anyCharge(IC2Handles.item("nano_boots"))};
+        ItemStack jetpack = anyCharge(IC2Handles.item("jetpack_electric"));
+        boolean complete = !lead.isEmpty() && !jetpack.isEmpty();
+        for (ItemStack part : nano) {
+            complete &= !part.isEmpty();
+        }
+        if (!complete) {
+            UTLog.warn("Nano-Thaum recipes skipped: IC2 nano armour parts not found");
+            return null;
+        }
+        // Ранец уже внутри: второй IC2 прикрепил бы впустую.
+        ic2.core.item.armor.jetpack.JetpackAttachmentRecipe.blacklistedItems
+                .add(UTItems.nanoThaumChestplate);
+        return new InfusionRecipe[]{
+                nanoThaum(UTItems.nanoThaumHelmet, nano[0], lead,
+                        ConfigItems.itemHelmFortress, anyCharge(new ItemStack(ConfigItems.itemGoggles))),
+                nanoThaum(UTItems.nanoThaumChestplate, nano[1], lead,
+                        ConfigItems.itemChestFortress, jetpack),
+                nanoThaum(UTItems.nanoThaumLeggings, nano[2], lead,
+                        ConfigItems.itemLegsFortress, lead),
+                nanoThaum(UTItems.nanoThaumBoots, nano[3], lead,
+                        UTItems.temperedBoots, anyCharge(new ItemStack(ConfigItems.itemBootsTraveller)))};
+    }
+
+    /** Износ и заряд особой вещи снимает вызывающий: пластины IC2 различаются метой. */
+    @SuppressWarnings("unchecked")
+    private static InfusionRecipe nanoThaum(net.minecraft.item.Item result, ItemStack nano,
+                                            ItemStack lead, net.minecraft.item.Item armour,
+                                            ItemStack special) {
+        ItemStack voidMetal = new ItemStack(ConfigItems.itemResource, 1, 16);
+        ItemStack tempered = new ItemStack(UTItems.temperedIngot);
+        InfusionRecipe recipe = new unboundtech.common.crafting.RecipeNanoThaum(
+                UTResearch.NANO_THAUM_ARMOR, new ItemStack(result), 6,
+                new AspectList().add(Aspect.MAGIC, 32).add(Aspect.MECHANISM, 24)
+                        .add(Aspect.ARMOR, 24).add(Aspect.ENERGY, 16).add(Aspect.METAL, 16),
+                nano,
+                new ItemStack[]{
+                        anyCharge(new ItemStack(armour)), voidMetal, tempered,
+                        new ItemStack(ConfigItems.itemShard, 1, 6),
+                        special.copy(), voidMetal.copy(), tempered.copy(), lead.copy(),
+                });
+        ThaumcraftApi.getCraftingRecipes().add(recipe);
+        return recipe;
+    }
+
+    /**
      * Батарейки IC2 кодируют заряд МЕТАДАННЫМИ (IPseudoDamageItem), а
      * InfusionRecipe сверяет мету точно — иначе матрица приняла бы
      * только разряженный кристалл (вердикт решателя).

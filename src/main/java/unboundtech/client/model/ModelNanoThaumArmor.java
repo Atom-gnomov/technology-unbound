@@ -1,13 +1,18 @@
 package unboundtech.client.model;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBox;
 import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.lwjgl.opengl.GL11;
 import thaumcraft.client.renderers.models.gear.ModelFortressArmor;
+import unboundtech.UnboundTech;
 
 /**
  * Объёмная модель Нано-Таум брони v5.
@@ -39,6 +44,15 @@ import thaumcraft.client.renderers.models.gear.ModelFortressArmor;
 public class ModelNanoThaumArmor extends ModelFortressArmor {
 
     private static final float PAULDRON_TILT = 0.17F;   // ~10°, п.2 вердикта
+    /** §8.3: провода пульсируют раз в 3 секунды; §8.4: наплечники «дышат» раз в 4. */
+    private static final float PULSE_TICKS = 60.0F;
+    private static final float BREATH_TICKS = 80.0F;
+    private static final float HALF_VOXEL = 0.5F / 16.0F;
+    /** Лампы и провода отдельно от брони, рисует tools/gen_nano_states.py. */
+    private static final ResourceLocation[] LAMPS = {lamps(1), lamps(2)};
+
+    /** {@code null}: заряда нет, лампы погасли. */
+    private ResourceLocation glow;
 
     private final ModelRenderer suitHead;
     private final ModelRenderer suitBody;
@@ -239,14 +253,51 @@ public class ModelNanoThaumArmor extends ModelFortressArmor {
         }
     }
 
+    private static ResourceLocation lamps(int layer) {
+        return new ResourceLocation(UnboundTech.MODID,
+                "textures/models/armor/nano_thaum_armor_" + layer + "_glow.png");
+    }
+
+    private static float wave(float ticks, float period) {
+        return (float) Math.sin(ticks * 2.0 * Math.PI / period);
+    }
+
+    /** Броня, затем её лампы и провода поверх на полной яркости. */
+    @Override
+    public void render(Entity entity, float limbSwing, float limbSwingAmount,
+                       float ageInTicks, float netHeadYaw, float headPitch, float scale) {
+        float breath = -HALF_VOXEL * (0.5F + 0.5F * wave(ageInTicks, BREATH_TICKS));
+        this.pauldronR.offsetY = breath;
+        this.pauldronL.offsetY = breath;
+        this.renderParts(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+        // Блеск чар рисуется повторным вызовом с depthFunc(EQUAL): лампы ему не нужны.
+        if (this.glow == null || GL11.glGetInteger(GL11.GL_DEPTH_FUNC) == GL11.GL_EQUAL) {
+            return;
+        }
+        float lastX = OpenGlHelper.lastBrightnessX;
+        float lastY = OpenGlHelper.lastBrightnessY;
+        Minecraft.getMinecraft().getTextureManager().bindTexture(this.glow);
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        GlStateManager.disableLighting();
+        GlStateManager.color(1.0F, 1.0F, 1.0F,
+                0.7F + 0.3F * wave(ageInTicks, PULSE_TICKS));
+        this.renderParts(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+        GlStateManager.enableLighting();
+        GlStateManager.disableBlend();
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastX, lastY);
+    }
+
     /**
      * Рендер без фортресс-прятанья (его логика завязана на NBT чужого
      * предмета). Повторяет геометрию отрисовки порта: голова с масштабом
      * 1.01, детский вариант — с даунскейлом.
      */
-    @Override
-    public void render(Entity entity, float limbSwing, float limbSwingAmount,
-                       float ageInTicks, float netHeadYaw, float headPitch, float scale) {
+    private void renderParts(Entity entity, float limbSwing, float limbSwingAmount,
+                             float ageInTicks, float netHeadYaw, float headPitch, float scale) {
         this.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks,
                 netHeadYaw, headPitch, scale, entity);
         if (this.isChild) {
@@ -290,7 +341,8 @@ public class ModelNanoThaumArmor extends ModelFortressArmor {
      * Видимость своих деталей по слоту; для FEET дополнительно гасим
      * фортресс-панели ног, оставляя нано-бот и пластины сабатона.
      */
-    public void prepareSlot(EntityEquipmentSlot slot) {
+    public void prepareSlot(EntityEquipmentSlot slot, boolean lit) {
+        this.glow = lit ? LAMPS[slot == EntityEquipmentSlot.LEGS ? 1 : 0] : null;
         boolean chest = slot == EntityEquipmentSlot.CHEST;
         boolean feet = slot == EntityEquipmentSlot.FEET;
 

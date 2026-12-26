@@ -408,6 +408,9 @@ def main():
             f.write("\n")
     print("nano-thaum v4: два слоя (1: шлем/торс/боты, 2: штаны), глухой шлем,"
           " полнотелые зоны")
+    # Горящие и погасшие лампы выводятся из готовых слоёв.
+    import gen_nano_states
+    gen_nano_states.main()
     return 0
 
 

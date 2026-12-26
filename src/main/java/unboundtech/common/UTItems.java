@@ -21,6 +21,8 @@ import unboundtech.common.items.ItemFocusCharge;
 import unboundtech.common.items.ItemSchemaRing;
 import unboundtech.common.items.ItemFluxCharge;
 import unboundtech.common.items.ItemNanoThaumArmor;
+import unboundtech.common.items.ItemNanoThaumBoots;
+import unboundtech.common.items.ItemNanoThaumChestplate;
 import unboundtech.common.items.ItemQuantumHybridArmor;
 import unboundtech.common.items.ItemTemperedArmor;
 import unboundtech.common.items.ItemThaumicOverclocker;
@@ -161,12 +163,12 @@ public final class UTItems {
     public static Item ringBrace;
 
     /**
-     * ПРОТОТИП: заглушка уровня примерки. Полоска 4/9/7/4 — из карточки
-     * (`getArmorDisplay` при заряде); настоящая защита T4 будет через
-     * ISpecialArmor с зарядом, не через этот материал.
+     * Нано-Таум (`nano_thaum_armor.md` §5): очки 4/9/7/4, зачаровываемость 30.
+     * Это защита разряженной брони, поглощение считает {@link ItemNanoThaumArmor}.
+     * Квантовые комплекты пока примерочные и берут этот же материал.
      */
-    public static final ItemArmor.ArmorMaterial NANO_THAUM_PROTO = EnumHelper.addArmorMaterial(
-            "NANO_THAUM_PROTO", UnboundTech.MODID + ":nano_thaum", 40,
+    public static final ItemArmor.ArmorMaterial NANO_THAUM = EnumHelper.addArmorMaterial(
+            "NANO_THAUM", UnboundTech.MODID + ":nano_thaum", 40,
             new int[]{4, 7, 9, 4}, 30, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 0.5F);
 
     private UTItems() {
@@ -196,30 +198,28 @@ public final class UTItems {
         electricScribingTools = make(new ItemElectricScribingTools(), ELECTRIC_SCRIBING);
         fluxCharge = make(new ItemFluxCharge(), FLUX_CHARGE);
         thaumicOverclocker = make(new ItemThaumicOverclocker(), THAUMIC_OVERCLOCKER);
-        quantVoidHelmet = make(new ItemQuantumHybridArmor(NANO_THAUM_PROTO,
+        quantVoidHelmet = make(new ItemQuantumHybridArmor(NANO_THAUM,
                 EntityEquipmentSlot.HEAD, 0), QUANT_VOID_HELMET);
-        quantVoidChestplate = make(new ItemQuantumHybridArmor(NANO_THAUM_PROTO,
+        quantVoidChestplate = make(new ItemQuantumHybridArmor(NANO_THAUM,
                 EntityEquipmentSlot.CHEST, 0), QUANT_VOID_CHESTPLATE);
-        quantVoidLeggings = make(new ItemQuantumHybridArmor(NANO_THAUM_PROTO,
+        quantVoidLeggings = make(new ItemQuantumHybridArmor(NANO_THAUM,
                 EntityEquipmentSlot.LEGS, 0), QUANT_VOID_LEGGINGS);
-        quantVoidBoots = make(new ItemQuantumHybridArmor(NANO_THAUM_PROTO,
+        quantVoidBoots = make(new ItemQuantumHybridArmor(NANO_THAUM,
                 EntityEquipmentSlot.FEET, 0), QUANT_VOID_BOOTS);
-        quantIchorHelmet = make(new ItemQuantumHybridArmor(NANO_THAUM_PROTO,
+        quantIchorHelmet = make(new ItemQuantumHybridArmor(NANO_THAUM,
                 EntityEquipmentSlot.HEAD, 1), QUANT_ICHOR_HELMET);
-        quantIchorChestplate = make(new ItemQuantumHybridArmor(NANO_THAUM_PROTO,
+        quantIchorChestplate = make(new ItemQuantumHybridArmor(NANO_THAUM,
                 EntityEquipmentSlot.CHEST, 1), QUANT_ICHOR_CHESTPLATE);
-        quantIchorLeggings = make(new ItemQuantumHybridArmor(NANO_THAUM_PROTO,
+        quantIchorLeggings = make(new ItemQuantumHybridArmor(NANO_THAUM,
                 EntityEquipmentSlot.LEGS, 1), QUANT_ICHOR_LEGGINGS);
-        quantIchorBoots = make(new ItemQuantumHybridArmor(NANO_THAUM_PROTO,
+        quantIchorBoots = make(new ItemQuantumHybridArmor(NANO_THAUM,
                 EntityEquipmentSlot.FEET, 1), QUANT_ICHOR_BOOTS);
-        nanoThaumHelmet = make(new ItemNanoThaumArmor(NANO_THAUM_PROTO,
+        nanoThaumHelmet = make(new ItemNanoThaumArmor(NANO_THAUM,
                 EntityEquipmentSlot.HEAD), NANO_THAUM_HELMET);
-        nanoThaumChestplate = make(new ItemNanoThaumArmor(NANO_THAUM_PROTO,
-                EntityEquipmentSlot.CHEST), NANO_THAUM_CHESTPLATE);
-        nanoThaumLeggings = make(new ItemNanoThaumArmor(NANO_THAUM_PROTO,
+        nanoThaumChestplate = make(new ItemNanoThaumChestplate(NANO_THAUM), NANO_THAUM_CHESTPLATE);
+        nanoThaumLeggings = make(new ItemNanoThaumArmor(NANO_THAUM,
                 EntityEquipmentSlot.LEGS), NANO_THAUM_LEGGINGS);
-        nanoThaumBoots = make(new ItemNanoThaumArmor(NANO_THAUM_PROTO,
-                EntityEquipmentSlot.FEET), NANO_THAUM_BOOTS);
+        nanoThaumBoots = make(new ItemNanoThaumBoots(NANO_THAUM), NANO_THAUM_BOOTS);
 
         casing = make(new ItemUTResource("unboundtech.tooltip.casing"), CASING);
         cartridgeIncendiary = make(new ItemCartridge(

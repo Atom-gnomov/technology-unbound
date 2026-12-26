@@ -51,6 +51,8 @@ public final class UTRecipesT3 {
     public static thaumcraft.api.crafting.InfusionRecipe voidIridium;
     public static thaumcraft.api.crafting.InfusionRecipe iridiumWandCap;
     public static thaumcraft.api.crafting.InfusionRecipe singulator;
+    /** Шлем, нагрудник, поножи, ботинки; null, если вещей IC2 не нашлось. */
+    public static thaumcraft.api.crafting.InfusionRecipe[] nanoThaum;
 
     public static void register() {
         fluxCondenser = registerFluxCondenser();
@@ -72,6 +74,8 @@ public final class UTRecipesT3 {
         visEdge = UTRecipesInfusion.registerVisEdge();
         resonanceAmulet = UTRecipesInfusion.registerResonanceAmulet();
         teslaGirdle = UTRecipesInfusion.registerTeslaGirdle();
+        // T4: броня последней (`03_progression.md` §3)
+        nanoThaum = UTRecipesInfusion.registerNanoThaum();
     }
 
     /**

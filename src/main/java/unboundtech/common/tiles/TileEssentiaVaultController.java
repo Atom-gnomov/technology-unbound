@@ -241,6 +241,10 @@ public class TileEssentiaVaultController extends TileThaumcraft
 
     /** Аспекты по алфавиту тегов (§4.3). */
     public Aspect[] sortedAspects() {
+        // пустой AspectList ТК4 отдаёт {null}, а не пустой массив
+        if (this.aspects.size() == 0) {
+            return new Aspect[0];
+        }
         Aspect[] list = this.aspects.getAspects();
         Arrays.sort(list, Comparator.comparing(Aspect::getTag));
         return list;

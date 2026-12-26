@@ -23,12 +23,14 @@ public class ItemChargedSpark extends Item {
         this.setMaxStackSize(8);
     }
 
+    /** Срок ведёт сам Forge: {@code EntityItem.getAge()} на выделенном сервере нет. */
+    @Override
+    public int getEntityLifespan(ItemStack stack, World world) {
+        return DECAY_TICKS;
+    }
+
     @Override
     public boolean onEntityItemUpdate(EntityItem entity) {
-        if (!entity.world.isRemote && entity.getAge() > DECAY_TICKS) {
-            entity.setDead();
-            return true;
-        }
         if (entity.world.isRemote && entity.world.rand.nextInt(10) == 0) {
             entity.world.spawnParticle(
                     net.minecraft.util.EnumParticleTypes.REDSTONE,
