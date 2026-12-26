@@ -5,9 +5,14 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ITickable;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraftforge.items.ItemStackHandler;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.common.items.wands.ItemWandCasting;
 import unboundtech.common.blocks.BlockMachineBase;
+import unboundtech.common.gui.IMachineButtons;
+import unboundtech.common.gui.MachineSlots;
 import unboundtech.energy.EnergyCanon;
 
 /**
@@ -26,10 +31,7 @@ import unboundtech.energy.EnergyCanon;
  * выбранный — льёт один примал. Кнопки GUI едут ванильным каналом
  * enchantItem ({@link unboundtech.common.gui.IMachineButtons}).
  */
-public class TileSingulator extends TileMachine implements ITickable,
-        IMachineStatus, unboundtech.common.gui.ISyncedMachine,
-        unboundtech.common.gui.IEnergyGauge,
-        unboundtech.common.gui.IMachineButtons {
+public class TileSingulator extends TileMachine implements ITickable, IMachineButtons {
 
     /** §5: буфер 1 000 000 EU, приём EV (2 048 EU/t). */
     public static final double CAPACITY = 1_000_000.0;
@@ -45,21 +47,31 @@ public class TileSingulator extends TileMachine implements ITickable,
 
     private final BasicSink sink = new BasicSink(this, CAPACITY, TIER);
 
-    private ItemStack wand = ItemStack.EMPTY;
+    /** Вилка на один жезл. */
+    private final MachineSlots fork = new MachineSlots(1) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack.getItem() instanceof ItemWandCasting;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            TileSingulator.this.sessionVis = 0;
+            TileSingulator.this.counter = 0;
+            TileSingulator.this.syncTile();
+        }
+    };
     /** 0 — авто; 1..6 — примал из {@link #PRIMALS} (индекс−1). */
     private int mode;
     private int counter;
     private boolean active;
     /** Сколько вис долито за «сессию» (с последней вставки жезла, §9). */
     private int sessionVis;
-
-    // клиентские копии полей GUI (ХФ-7)
-    private int guiEnergy;
-    private int guiMode;
-    private int guiState;
-    private int guiMaxVis;
-    private int guiSession;
-    private final int[] guiVis = new int[6];
 
     // ================= тик =================
 
@@ -82,36 +94,45 @@ public class TileSingulator extends TileMachine implements ITickable,
             this.setActive(false);
             return;
         }
-        ItemWandCasting item = (ItemWandCasting) this.wand.getItem();
-        // честный долив (вердикт скептика): остаток места может быть
-        // меньше 1 вис — льём сантивисами и платим ровно за влитое,
-        // EU_PER_VIS/100 за сантивис (10 000/100 = 100 EU, без дробей)
-        int room = item.getMaxVis(this.wand) - item.getVis(this.wand, target);
-        int pour = Math.min(100, room);
-        double cost = EnergyCanon.EU_PER_VIS * pour / 100.0;
-        if (pour <= 0 || !this.sink.canUseEnergy(cost)) {
+        ItemWandCasting item = (ItemWandCasting) this.getWand().getItem();
+        int pour = this.pour(target);
+        double cost = cost(pour);
+        if (!this.sink.canUseEnergy(cost)) {
             this.setActive(false);
             return;
         }
-        item.addRealVis(this.wand, target, pour, true);
+        item.addRealVis(this.getWand(), target, pour, true);
         this.sink.useEnergy(cost);
         this.sessionVis += pour;
         this.setActive(true);
         this.markDirty();
     }
 
+    /**
+     * Сколько сантивисов влить за раз: места может быть меньше целого виса,
+     * и платить надо ровно за влитое.
+     */
+    private int pour(Aspect target) {
+        ItemWandCasting item = (ItemWandCasting) this.getWand().getItem();
+        return Math.min(100, item.getMaxVis(this.getWand()) - item.getVis(this.getWand(), target));
+    }
+
+    private static double cost(int centivis) {
+        return EnergyCanon.EU_PER_VIS * centivis / 100.0;
+    }
+
     /** Авто: самый пустой незаполненный примал; выбранный: только он. */
     private Aspect chooseAspect() {
-        ItemWandCasting item = (ItemWandCasting) this.wand.getItem();
-        int max = item.getMaxVis(this.wand);
+        ItemWandCasting item = (ItemWandCasting) this.getWand().getItem();
+        int max = item.getMaxVis(this.getWand());
         if (this.mode >= 1 && this.mode <= 6) {
             Aspect chosen = PRIMALS[this.mode - 1];
-            return item.getVis(this.wand, chosen) < max ? chosen : null;
+            return item.getVis(this.getWand(), chosen) < max ? chosen : null;
         }
         Aspect best = null;
         int bestVis = Integer.MAX_VALUE;
         for (Aspect primal : PRIMALS) {
-            int vis = item.getVis(this.wand, primal);
+            int vis = item.getVis(this.getWand(), primal);
             if (vis < max && vis < bestVis) {
                 best = primal;
                 bestVis = vis;
@@ -130,59 +151,50 @@ public class TileSingulator extends TileMachine implements ITickable,
 
     // ================= жезл =================
 
-    public boolean hasWand() {
-        return !this.wand.isEmpty()
-                && this.wand.getItem() instanceof ItemWandCasting;
+    @Override
+    public ItemStackHandler slots() {
+        return this.fork;
+    }
+
+    @Override
+    public int[] slotPlaces() {
+        return new int[]{34, 24};
     }
 
     public ItemStack getWand() {
-        return this.wand;
+        return this.fork.getStackInSlot(0);
+    }
+
+    public boolean hasWand() {
+        return this.fork.isItemValid(0, this.getWand());
     }
 
     /** ПКМ жезлом (§9): вставить; занятая вилка не принимает. */
-    public boolean insertWand(EntityPlayer player, ItemStack held) {
-        if (this.hasWand() || held.isEmpty()
-                || !(held.getItem() instanceof ItemWandCasting)) {
+    public boolean insertWand(ItemStack held) {
+        if (!this.getWand().isEmpty() || !this.fork.isItemValid(0, held)) {
             return false;
         }
-        this.wand = held.splitStack(1);
-        this.sessionVis = 0;
-        this.counter = 0;
-        this.markDirty();
-        this.syncTile();
+        this.fork.setStackInSlot(0, held.splitStack(1));
         return true;
     }
 
-    /** Shift-ПКМ пустой рукой (§9): забрать; жезл — личная вещь (§10). */
-    public boolean extractWand(EntityPlayer player) {
-        if (!this.hasWand() && this.wand.isEmpty()) {
-            return false;
+    /** Shift-ПКМ пустой рукой (§9): забрать. */
+    public void extractWand(EntityPlayer player) {
+        ItemStack wand = this.getWand();
+        this.fork.setStackInSlot(0, ItemStack.EMPTY);
+        if (!player.inventory.addItemStackToInventory(wand)) {
+            player.dropItem(wand, false);
         }
-        if (!player.inventory.addItemStackToInventory(this.wand)) {
-            player.dropItem(this.wand, false);
-        }
-        this.wand = ItemStack.EMPTY;
-        this.setActive(false);
-        this.markDirty();
-        this.syncTile();
-        return true;
     }
 
     /** Пуш NBT тайла клиентам — жезл в вилке видит TESR. */
     private void syncTile() {
-        this.markDirty();
-        if (this.world != null && !this.world.isRemote) {
-            net.minecraft.block.state.IBlockState state =
-                    this.world.getBlockState(this.pos);
-            this.world.notifyBlockUpdate(this.pos, state, state, 3);
+        if (this.world == null || this.world.isRemote) {
+            return;
         }
-    }
-
-    /** Слом блока: жезл НИКОГДА не удаляется (§10). */
-    public ItemStack takeWandForDrop() {
-        ItemStack out = this.wand;
-        this.wand = ItemStack.EMPTY;
-        return out;
+        this.markDirty();
+        net.minecraft.block.state.IBlockState state = this.world.getBlockState(this.pos);
+        this.world.notifyBlockUpdate(this.pos, state, state, 3);
     }
 
     // ================= кнопки GUI (канал enchantItem) =================
@@ -197,131 +209,64 @@ public class TileSingulator extends TileMachine implements ITickable,
         return true;
     }
 
-    // ================= синк GUI (ХФ-7) =================
+    // ================= экран =================
 
-    private int stateCode() {
+    /** Собственные поля: режим, долито (сантивис), потолок жезла и шесть запасов. */
+    public static final int OWN_MODE = 0;
+    public static final int OWN_POURED = 1;
+    public static final int OWN_MAX = 2;
+    public static final int OWN_VIS = 3;
+
+    private static final int NO_WAND = 1;
+    private static final int WAND_FULL = 2;
+    private static final int SAVING = 3;
+
+    private int state() {
         if (!this.hasWand()) {
-            return 1;
+            return NO_WAND;
         }
-        if (this.chooseAspect() == null) {
-            return 2;
+        Aspect target = this.chooseAspect();
+        if (target == null) {
+            return WAND_FULL;
         }
-        if (!this.sink.canUseEnergy(EnergyCanon.EU_PER_VIS / 100.0)) {
-            return 3;
-        }
-        return 0;
+        return this.sink.canUseEnergy(cost(this.pour(target))) ? WORKING : SAVING;
     }
 
     @Override
-    public int[] syncFields() {
-        int[] fields = new int[11];
-        fields[0] = (int) this.sink.getEnergyStored();
-        fields[1] = this.mode;
-        fields[2] = this.stateCode();
-        fields[3] = this.sessionVis;
-        boolean wandIn = this.hasWand();
-        ItemWandCasting item = wandIn
-                ? (ItemWandCasting) this.wand.getItem() : null;
-        fields[4] = wandIn ? item.getMaxVis(this.wand) : 0;
-        for (int i = 0; i < 6; i++) {
-            fields[5 + i] = wandIn ? item.getVis(this.wand, PRIMALS[i]) : 0;
+    public int[] snapshot() {
+        int[] f = fields(OWN_VIS + PRIMALS.length, this.sink.getEnergyStored(), this.state(),
+                EnergyCanon.EU_PER_VIS);
+        f[F_OWN + OWN_MODE] = this.mode;
+        f[F_OWN + OWN_POURED] = this.sessionVis;
+        if (this.hasWand()) {
+            ItemWandCasting item = (ItemWandCasting) this.getWand().getItem();
+            f[F_OWN + OWN_MAX] = item.getMaxVis(this.getWand());
+            for (int i = 0; i < PRIMALS.length; i++) {
+                f[F_OWN + OWN_VIS + i] = item.getVis(this.getWand(), PRIMALS[i]);
+            }
         }
-        return fields;
+        return f;
     }
 
     @Override
-    public void applySyncField(int index, int value) {
-        switch (index) {
-            case 0: this.guiEnergy = value; break;
-            case 1: this.guiMode = value; break;
-            case 2: this.guiState = value; break;
-            case 3: this.guiSession = value; break;
-            case 4: this.guiMaxVis = value; break;
-            default:
-                if (index >= 5 && index < 11) {
-                    this.guiVis[index - 5] = value;
-                }
-                break;
-        }
+    public int energyCapacity() {
+        return (int) CAPACITY;
     }
 
     @Override
-    public double gaugeEnergy() {
-        return this.world != null && this.world.isRemote
-                ? this.guiEnergy : this.sink.getEnergyStored();
-    }
-
-    @Override
-    public double gaugeCapacity() {
-        return CAPACITY;
-    }
-
-    public int guiMode() {
-        return this.guiMode;
-    }
-
-    /** Сантивис примала i (клиент). */
-    public int guiVis(int i) {
-        return this.guiVis[i];
-    }
-
-    /** Потолок стержня в сантивис (клиент); 0 — жезла нет. */
-    public int guiMaxVis() {
-        return this.guiMaxVis;
-    }
-
-    public boolean guiHasWand() {
-        return this.guiMaxVis > 0;
-    }
-
-    // ================= статус =================
-
-    @Override
-    public String getStatusLine() {
-        if (this.world != null && this.world.isRemote) {
-            return this.clientStatusLine();
-        }
-        int eu = (int) this.sink.getEnergyStored();
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
-        if (!this.hasWand()) {
-            return "§bСингулятор: вилка пуста — ткните жезлом" + tail;
-        }
-        if (this.chooseAspect() == null) {
-            return "§bСингулятор: жезл заполнен (" + this.modeName()
-                    + "), долито " + this.sessionVis / 100 + " вис" + tail;
-        }
-        if (!this.sink.canUseEnergy(EnergyCanon.EU_PER_VIS / 100.0)) {
-            return "§eСингулятор: копит " + EnergyCanon.EU_PER_VIS
-                    + " EU на вис (" + this.modeName() + ")" + tail;
-        }
-        return "§aСингулятор: заряжает (" + this.modeName() + "), долито "
-                + this.sessionVis / 100 + " вис" + tail;
-    }
-
-    private String clientStatusLine() {
-        String tail = ". Буфер " + this.guiEnergy + " / " + (int) CAPACITY + " EU";
-        String mode = modeName(this.guiMode);
-        switch (this.guiState) {
-            case 1: return "§bСингулятор: вилка пуста — ткните жезлом" + tail;
-            case 2: return "§bСингулятор: жезл заполнен (" + mode
-                    + "), долито " + this.guiSession / 100 + " вис" + tail;
-            case 3: return "§eСингулятор: копит " + EnergyCanon.EU_PER_VIS
-                    + " EU на вис (" + mode + ")" + tail;
-            default: return "§aСингулятор: заряжает (" + mode + "), долито "
-                    + this.guiSession / 100 + " вис" + tail;
+    protected ITextComponent describe(int[] f) {
+        int mode = f[F_OWN + OWN_MODE];
+        switch (f[F_STATE]) {
+            case NO_WAND: return this.say(TextFormatting.AQUA, "no_wand");
+            case WAND_FULL: return mode == 0 ? this.say(TextFormatting.AQUA, "wand_full")
+                    : this.say(TextFormatting.AQUA, "aspect_full", PRIMALS[mode - 1].getName());
+            case SAVING: return this.say(TextFormatting.YELLOW, "saving", f[F_PRICE]);
+            default: return this.say(TextFormatting.GREEN, "working",
+                    f[F_OWN + OWN_POURED] / 100);
         }
     }
 
-    private String modeName() {
-        return modeName(this.mode);
-    }
-
-    /** Имя режима: «авто» или имя примала. */
-    public static String modeName(int mode) {
-        return mode >= 1 && mode <= 6 ? PRIMALS[mode - 1].getName() : "авто";
-    }
-
-    // ================= ключ (IMachineStatus) =================
+    // ================= ключ =================
 
     @Override
     public void writeWrenchNBT(NBTTagCompound tag) {
@@ -345,8 +290,8 @@ public class TileSingulator extends TileMachine implements ITickable,
     public void readCustomNBT(NBTTagCompound tag) {
         super.readCustomNBT(tag);
         this.sink.readFromNBT(tag);
-        this.wand = tag.hasKey("UTWand")
-                ? new ItemStack(tag.getCompoundTag("UTWand")) : ItemStack.EMPTY;
+        // Пустой тег даёт пустую ячейку. Это загрузка, а не вставка: счёт долитого ниже.
+        this.fork.setStackInSlot(0, new ItemStack(tag.getCompoundTag("UTWand")));
         this.mode = tag.getInteger("UTMode");
         this.sessionVis = tag.getInteger("UTSession");
     }
@@ -355,8 +300,8 @@ public class TileSingulator extends TileMachine implements ITickable,
     public void writeCustomNBT(NBTTagCompound tag) {
         super.writeCustomNBT(tag);
         this.sink.writeToNBT(tag);
-        if (!this.wand.isEmpty()) {
-            tag.setTag("UTWand", this.wand.writeToNBT(new NBTTagCompound()));
+        if (!this.getWand().isEmpty()) {
+            tag.setTag("UTWand", this.getWand().writeToNBT(new NBTTagCompound()));
         }
         tag.setInteger("UTMode", this.mode);
         tag.setInteger("UTSession", this.sessionVis);

@@ -1,46 +1,73 @@
 package unboundtech.common.tiles;
 
 import ic2.api.energy.prefab.BasicSink;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.IEntityOwnable;
+import net.minecraft.entity.boss.EntityDragon;
+import net.minecraft.entity.monster.EntityEnderman;
+import net.minecraft.entity.monster.EntityGolem;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.ITickable;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.world.WorldServer;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemStackHandler;
+import unboundtech.common.UTItems;
+import unboundtech.common.UTSounds;
 import unboundtech.common.UTSpawnerTagger;
 import unboundtech.common.entities.EntityMortarShell;
+import unboundtech.common.gui.IMachineButtons;
+import unboundtech.common.gui.MachineSlots;
+import unboundtech.common.items.ItemCartridge;
 
 /**
- * Мортира Механистов (`05_objects/mechanist_mortar.md`): чугунная тумба
- * на трёх ногах, единственный блок мода с подвижным стволом — «оборона
- * базы», видная издалека.
+ * Мортира Механистов (`mechanist_mortar.md`).
  *
- * Режимы (цикл ключом, §4.1): РУЧНОЙ (ПКМ пустой рукой — выстрел по
- * взгляду игрока, 60 тиков, 1 патрон) → АВТО (сама бьёт по целям в 32,
- * 120 тиков, 2 патрона) → АВТО+ИГРОКИ (targetPlayers — для PvP).
- * Каждый выстрел — 500 EU (наведение и досылатель), вход MV.
+ * <p>Снаряд летит навесом, и перед каждым выстрелом мортира просчитывает дугу
+ * до точки по тем же правилам, по которым он полетит: от пологой к крутой, и
+ * берёт первую, на пути которой нет блоков. Не нашлось ни одной, значит, цель
+ * закрыта, и патроны остаются в коробе.
  *
- * Критерий цели — флаги OpenModularTurrets, единственное, что мы у него
- * взяли (§4.1): targetMobs всегда, targetPassive НИКОГДА (иначе авто
- * выкашивает скот), targetPlayers ключом; «враждебность» = IMob ИЛИ
- * EntityLiving с активной целью-игроком (агрессивные нейтралы). Мобов
- * от спаунера пропускает ({@link UTSpawnerTagger}). Одна мортира на
- * чанк — ставит блок. Потолок ниже 3 блоков — «нет угла возвышения».
+ * <p>Авто-режим раз в секунду бьёт по самому плотному скоплению врагов и ранит
+ * только их. Врага определяют три правила §4.1: чудовище или тот, кто охотится
+ * на игрока; скот никогда; игроки только в третьем режиме и кроме хозяина.
+ * Порождения спаунера не в счёт.
  *
- * Прототип-упрощение (честно): «сесть в мортиру как в вагонетку» из
- * карточки отложено — требует своего сетевого канала; ручной огонь —
- * ПКМ по блоку, угол считается от взгляда стреляющего.
+ * <p>Ручной режим: игрок берёт наводку, ствол идёт за его взглядом, на земле
+ * горит круг поражения, взмах руки стреляет. Взмах сервер видит и так, поэтому
+ * своего сетевого канала наводке не нужно.
  */
-public class TileMechanistMortar extends TileMachine
-        implements ITickable, IMachineStatus {
+public class TileMechanistMortar extends TileMachine implements ITickable, IMachineButtons {
 
     public static final int MODE_MANUAL = 0;
     public static final int MODE_AUTO = 1;
     public static final int MODE_AUTO_PVP = 2;
+    /** Кнопка «взять наводку» идёт после трёх режимов. */
+    public static final int BUTTON_AIM = 3;
 
     /** §5. */
     public static final double CAPACITY = 20_000.0;
@@ -49,34 +76,71 @@ public class TileMechanistMortar extends TileMachine
     public static final int MANUAL_COOLDOWN = 60;
     public static final int AUTO_COOLDOWN = 120;
     public static final int AUTO_RANGE = 32;
-    public static final int AMMO_CAP = 64;
+    private static final int MANUAL_RANGE = 128;
+    private static final int MANUAL_AMMO = 1;
+    private static final int AUTO_AMMO = 2;
     private static final int CLEARANCE = 3;
-    /** Скорость снаряда: ручной — дальняя дуга (~128), авто — до 32. */
-    private static final float MANUAL_VELOCITY = 3.4F;
 
-    /** Начальная скорость вверх: обычная дуга (полёт ~2 с) и дуга на высокую цель. */
-    private static final double LOW_ARC = 1.1;
-    private static final double HIGH_ARC = 1.6;
-    private static final double LOW_ARC_HEIGHT = 7.0;
-    /** Выше этого снаряд не залетает и по высокой дуге. */
-    private static final double MAX_TARGET_HEIGHT = 18.0;
+    /** Начальные скорости вверх, от пологой дуги к крутой. */
+    private static final double[] ARCS = {0.75, 1.1, 1.6, 2.0, 2.4};
     private static final double AIR_DRAG = 0.99;
+    private static final int MAX_FLIGHT = 180;
+    private static final double MUZZLE = 1.6;
+    /** Ближе снаряд накрыл бы и саму мортиру с наводчиком. */
+    private static final double MIN_RANGE = EntityMortarShell.BLAST_RADIUS + 2;
+    /** Насколько раньше расчётной точки снаряд может задеть землю. */
+    private static final double MISS_ALLOWED = 2.0;
+    /** Рывки и отбрасывание в упреждение не идут. */
     private static final double MAX_STEP = 0.35;
+
+    private static final int WATCH_PERIOD = 20;
+    /** По скольким скоплениям искать открытую дугу за один осмотр. */
+    private static final int TRIES = 6;
+    private static final float REST_PITCH = 80.0F;
+
+    /** На сколько блоков наводчик может отойти от мортиры. */
+    private static final double GUNNER_REACH = 6.0;
+    /** Взмах, которым наводку взяли, выстрелом не считается. */
+    private static final int AIM_DELAY = 8;
 
     private final BasicSink sink = new BasicSink(this, CAPACITY, TIER);
 
+    private final MachineSlots ammo = new MachineSlots(1) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack.getItem() instanceof ItemCartridge;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            TileMechanistMortar.this.sync();
+        }
+    };
+
+    private final IItemHandler pipes = this.ammo.forPipes(-1);
+
     private int mode = MODE_MANUAL;
-    private int ammoType;
-    private int ammoCount;
     private int cooldown;
     private int counter;
+    @Nullable
+    private UUID owner;
 
-    /** Углы ствола для TESR (градусы); синкается при смене цели. */
+    /** Чем кончился последний осмотр: 0 — врагов нет, 1 — закрыты, 2 — есть в кого стрелять. */
+    private int sight;
+    private final Map<UUID, Vec3d> seenPlayers = new HashMap<>();
+
+    @Nullable
+    private EntityPlayer gunner;
+    private int aimTicks;
+    private boolean armWasMoving;
+    private boolean stoodUp;
+
+    /** Углы ствола для TESR (градусы). */
     private float aimYaw;
-    private float aimPitch = 80.0F;
+    private float aimPitch = REST_PITCH;
     /** Клиентская интерполяция TESR. */
     public float clientYaw;
-    public float clientPitch = 80.0F;
+    public float clientPitch = REST_PITCH;
     public long lastShotTime = -100;
 
     @Override
@@ -88,125 +152,392 @@ public class TileMechanistMortar extends TileMachine
         if (this.cooldown > 0) {
             this.cooldown--;
         }
-        this.counter++;
-        if (this.mode != MODE_MANUAL && this.counter % 20 == 0
-                && this.cooldown <= 0 && this.canShoot()) {
-            EntityLivingBase target = this.pickTarget();
-            if (target != null && this.ammoCount >= 2) {
-                this.aimAt(target);
-                this.launch(target, null);
-                this.ammoCount -= 2;   // §4.1: авто тратит 2 патрона
-                this.cooldown = AUTO_COOLDOWN;
-                this.afterShot();
-            }
-        }
-        if (this.mode != MODE_MANUAL && this.counter % 100 == 0) {
-            // простой: ствол возвращается к небу (§8: покой — ствол вверх)
-            if (this.cooldown <= 0 && this.pickTarget() == null
-                    && (this.aimPitch != 80.0F)) {
-                this.aimPitch = 80.0F;
-                this.syncAim();
-            }
+        if (this.gunner != null) {
+            this.followGunner();
+        } else if (this.mode != MODE_MANUAL && ++this.counter % WATCH_PERIOD == 0) {
+            this.watch();
         }
     }
 
-    /** Ручной выстрел (§4.1): по взгляду игрока, 1 патрон, 60 тиков. */
-    public boolean manualFire(EntityPlayer player) {
-        if (this.mode != MODE_MANUAL || this.cooldown > 0
-                || !this.canShoot() || this.ammoCount < 1) {
-            return false;
+    // ================= баллистика =================
+
+    /** Просчитанный выстрел: скорость вылета и точка падения. */
+    private static final class Shot {
+        final Vec3d speed;
+        final Vec3d impact;
+
+        Shot(Vec3d speed, Vec3d impact) {
+            this.speed = speed;
+            this.impact = impact;
         }
-        this.aimYaw = player.rotationYaw;
-        // навесная: взгляд вниз — ближе (круче дуга), вдаль — дальше;
-        // rotationPitch отрицателен ВВЕРХ (вердикт-ревью №4)
-        this.aimPitch = MathHelper.clamp(45.0F + player.rotationPitch, 45.0F, 85.0F);
-        this.syncAim();
-        this.launch(null, player);
-        this.ammoCount--;
-        this.cooldown = MANUAL_COOLDOWN;
-        this.afterShot();
-        return true;
     }
 
-    private void afterShot() {
-        this.sink.useEnergy(EU_PER_SHOT);
-        this.markDirty();
-        this.syncAim();
-        // анимация выстрела: вспышка и дымовое кольцо из жерла
-        if (this.world instanceof net.minecraft.world.WorldServer) {
-            net.minecraft.world.WorldServer ws =
-                    (net.minecraft.world.WorldServer) this.world;
-            double mx = this.pos.getX() + 0.5;
-            double my = this.pos.getY() + 1.8;
-            double mz = this.pos.getZ() + 0.5;
-            ws.spawnParticle(net.minecraft.util.EnumParticleTypes.FLAME,
-                    mx, my, mz, 5, 0.15, 0.1, 0.15, 0.02);
-            ws.spawnParticle(net.minecraft.util.EnumParticleTypes.SMOKE_LARGE,
-                    mx, my, mz, 8, 0.25, 0.15, 0.25, 0.01);
-            ws.spawnParticle(net.minecraft.util.EnumParticleTypes.EXPLOSION_NORMAL,
-                    mx, my + 0.2, mz, 1, 0.0, 0.0, 0.0, 0.0);
-        }
-        this.world.playSound(null, this.pos.getX() + 0.5, this.pos.getY() + 1,
-                this.pos.getZ() + 0.5,
-                unboundtech.common.UTSounds.mortarFire,
-                net.minecraft.util.SoundCategory.BLOCKS, 1.5f, 0.5f);
+    private Vec3d muzzle() {
+        return new Vec3d(this.pos.getX() + 0.5, this.pos.getY() + MUZZLE, this.pos.getZ() + 0.5);
     }
 
-    /** Пуск: либо баллистика на цель (авто), либо по углам (ручной). */
-    private void launch(EntityLivingBase target, EntityPlayer gunner) {
-        EntityMortarShell shell = gunner != null
-                ? new EntityMortarShell(this.world, gunner, this.ammoType)
-                : new EntityMortarShell(this.world, this.ammoType);
-        double muzzleY = this.pos.getY() + 1.6;
-        shell.setPosition(this.pos.getX() + 0.5, muzzleY, this.pos.getZ() + 0.5);
-        if (target != null) {
-            double height = target.posY - muzzleY;
-            double rise = height > LOW_ARC_HEIGHT ? HIGH_ARC : LOW_ARC;
-            // Полёт по тем же правилам, что у EntityThrowable: сдвиг,
-            // сопротивление, тяжесть. path — путь при скорости 1 по горизонтали.
+    /**
+     * Дуга до цели, которая движется с постоянной скоростью.
+     *
+     * @param step сдвиг цели за тик
+     * @return null, если далеко или путь закрыт
+     */
+    @Nullable
+    private Shot solve(Vec3d target, Vec3d step) {
+        Vec3d muzzle = this.muzzle();
+        double height = target.y - muzzle.y;
+        for (double rise : ARCS) {
+            // Порядок действий как у EntityThrowable: сдвиг, сопротивление, тяжесть.
+            // path — путь по горизонтали при начальной скорости 1.
             int flight = 0;
             double path = 0;
             double y = 0;
-            double vy = rise;
+            double top = 0;
+            double up = rise;
             double slow = 1;
             do {
-                y += vy;
+                y += up;
+                top = Math.max(top, y);
                 path += slow;
-                vy = vy * AIR_DRAG - EntityMortarShell.GRAVITY;
+                up = up * AIR_DRAG - EntityMortarShell.GRAVITY;
                 slow *= AIR_DRAG;
                 flight++;
-            } while (vy > 0 || y > height);
-            // Упреждение по пройденному за тик пути: motionX/Z моба к этому
-            // моменту уже погашены трением почти вдвое, и снаряд ложился позади.
-            double dx = target.posX + lead(target.posX - target.prevPosX, flight) - shell.posX;
-            double dz = target.posZ + lead(target.posZ - target.prevPosZ, flight) - shell.posZ;
-            double reach = Math.min(1.0, AUTO_RANGE / Math.max(0.01, Math.sqrt(dx * dx + dz * dz)));
-            shell.motionX = dx * reach / path;
-            shell.motionZ = dz * reach / path;
-            shell.motionY = rise;
-        } else {
-            float yawR = this.aimYaw * 0.017453292F;
-            float pitchR = this.aimPitch * 0.017453292F;
-            double vh = MANUAL_VELOCITY * MathHelper.cos(pitchR);
-            shell.motionX = -MathHelper.sin(yawR) * vh;
-            shell.motionZ = MathHelper.cos(yawR) * vh;
-            shell.motionY = MANUAL_VELOCITY * MathHelper.sin(pitchR);
+            } while ((up > 0 || y > height) && flight < MAX_FLIGHT);
+            Vec3d impact = target.add(step.x * flight, 0, step.z * flight);
+            double dx = impact.x - muzzle.x;
+            double dz = impact.z - muzzle.z;
+            double flat = Math.sqrt(dx * dx + dz * dz) / path;
+            // Ниже 45 градусов это уже пушка, а не мортира.
+            if (top <= height || flat > rise) {
+                continue;
+            }
+            Vec3d speed = new Vec3d(dx / path, rise, dz / path);
+            if (this.moves(muzzle) && this.moves(impact) && this.isOpen(muzzle, speed, impact, flight)) {
+                return new Shot(speed, impact);
+            }
         }
+        return null;
+    }
+
+    /** Движутся ли здесь сущности: мир оживляет их, только если прогружен на 32 блока вокруг. */
+    private boolean moves(Vec3d at) {
+        BlockPos block = new BlockPos(at);
+        return this.world.getPersistentChunks().containsKey(new ChunkPos(block))
+                || this.world.isAreaLoaded(block, 32);
+    }
+
+    /** Долетит ли снаряд до точки, ни во что не врезавшись по дороге. */
+    private boolean isOpen(Vec3d from, Vec3d speed, Vec3d impact, int flight) {
+        for (int i = 0; i < flight; i++) {
+            Vec3d to = from.add(speed);
+            if (!this.world.isBlockLoaded(new BlockPos(to))) {
+                return false;
+            }
+            RayTraceResult hit = this.world.rayTraceBlocks(from, to);
+            if (hit != null) {
+                return hit.hitVec.distanceTo(impact) <= MISS_ALLOWED;
+            }
+            speed = new Vec3d(speed.x * AIR_DRAG, speed.y * AIR_DRAG - EntityMortarShell.GRAVITY,
+                    speed.z * AIR_DRAG);
+            from = to;
+        }
+        return true;
+    }
+
+    // ================= авто-режим =================
+
+    /** Раз в секунду: осмотреться и, если орудие готово, ударить. */
+    private void watch() {
+        List<EntityLivingBase> foes = this.world.getEntitiesWithinAABB(EntityLivingBase.class,
+                new AxisAlignedBB(this.pos).grow(AUTO_RANGE),
+                e -> e.isEntityAlive() && isFoe(e, this.mode, this.owner)
+                        && e.getDistanceSqToCenter(this.pos) <= AUTO_RANGE * AUTO_RANGE);
+        Shot shot = foes.isEmpty() || !this.hasClearance() ? null : this.pickShot(foes);
+        this.sight = foes.isEmpty() ? 0 : shot == null ? 1 : 2;
+        this.rememberPlayers(foes);
+        if (shot != null && this.cooldown <= 0 && this.isLoaded()) {
+            this.fire(shot, null);
+        } else if (shot == null && this.cooldown <= 0 && this.aimPitch != REST_PITCH) {
+            this.aimPitch = REST_PITCH;   // §8: покой — ствол вверх
+            this.sync();
+        }
+    }
+
+    /** Самое плотное скопление, до которого есть открытая дуга; при равенстве ближнее. */
+    @Nullable
+    private Shot pickShot(List<EntityLivingBase> foes) {
+        double radiusSq = EntityMortarShell.BLAST_RADIUS * EntityMortarShell.BLAST_RADIUS;
+        Map<EntityLivingBase, Integer> crowd = new HashMap<>();
+        for (EntityLivingBase foe : foes) {
+            int near = 0;
+            for (EntityLivingBase other : foes) {
+                if (foe.getDistanceSq(other) <= radiusSq) {
+                    near++;
+                }
+            }
+            crowd.put(foe, near);
+        }
+        foes.sort(Comparator.<EntityLivingBase>comparingInt(e -> -crowd.get(e))
+                .thenComparingDouble(e -> e.getDistanceSqToCenter(this.pos)));
+        for (EntityLivingBase foe : foes.subList(0, Math.min(TRIES, foes.size()))) {
+            Shot shot = this.solve(foe.getPositionVector(), this.stepOf(foe));
+            if (shot != null) {
+                return shot;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Сдвиг за тик. У моба берётся пройденный путь: motionX/Z к этому моменту
+     * уже погашены трением почти вдвое. У игрока на сервере прошлая позиция
+     * всегда равна текущей, поэтому его мортира помнит сама.
+     */
+    private Vec3d stepOf(EntityLivingBase foe) {
+        double x = foe.posX - foe.prevPosX;
+        double z = foe.posZ - foe.prevPosZ;
+        if (foe instanceof EntityPlayer) {
+            Vec3d was = this.seenPlayers.get(foe.getUniqueID());
+            x = was == null ? 0 : (foe.posX - was.x) / WATCH_PERIOD;
+            z = was == null ? 0 : (foe.posZ - was.z) / WATCH_PERIOD;
+        }
+        return new Vec3d(MathHelper.clamp(x, -MAX_STEP, MAX_STEP), 0,
+                MathHelper.clamp(z, -MAX_STEP, MAX_STEP));
+    }
+
+    private void rememberPlayers(List<EntityLivingBase> foes) {
+        this.seenPlayers.clear();
+        for (EntityLivingBase foe : foes) {
+            if (foe instanceof EntityPlayer) {
+                this.seenPlayers.put(foe.getUniqueID(), foe.getPositionVector());
+            }
+        }
+    }
+
+    /** Кого авто-режим считает врагом; по этому же правилу снаряд ранит. */
+    public static boolean isFoe(EntityLivingBase e, int mode, @Nullable UUID owner) {
+        if (e.getEntityData().getBoolean(UTSpawnerTagger.TAG)) {
+            return false;
+        }
+        if (e instanceof EntityPlayer) {
+            EntityPlayer player = (EntityPlayer) e;
+            return mode == MODE_AUTO_PVP && !player.isCreative() && !player.isSpectator()
+                    && !player.getUniqueID().equals(owner) && player.world.getMinecraftServer() != null
+                    && player.world.getMinecraftServer().isPVPEnabled();
+        }
+        if (e instanceof IEntityOwnable && ((IEntityOwnable) e).getOwnerId() != null) {
+            return false;   // §10: прирученные не цели, даже когда дерутся
+        }
+        if (e instanceof EntityEnderman || e instanceof EntityDragon) {
+            return false;   // один телепортируется от снаряда, другому взрыв нипочём
+        }
+        return e instanceof IMob || e instanceof EntityLiving && !(e instanceof EntityGolem)
+                && ((EntityLiving) e).getAttackTarget() instanceof EntityPlayer;
+    }
+
+    // ================= ручная наводка =================
+
+    /** Игрок берёт наводку на себя; только в ручном режиме. */
+    public boolean takeAim(EntityPlayer player) {
+        if (this.mode != MODE_MANUAL) {
+            return false;
+        }
+        if (this.gunner != null && this.gunner != player) {
+            this.gunner.sendStatusMessage(this.say(TextFormatting.YELLOW, "aim_taken"), true);
+        }
+        this.gunner = player;
+        this.holdFire();
+        this.stoodUp = !player.isSneaking();
+        return true;
+    }
+
+    /** Взмах руки, которым игрок взял наводку или доложил патроны, ещё не выстрел. */
+    public void holdFire() {
+        this.aimTicks = 0;
+        this.armWasMoving = true;
+    }
+
+    public boolean isAimedBy(EntityPlayer player) {
+        return this.gunner == player;
+    }
+
+    private void followGunner() {
+        EntityPlayer player = this.gunner;
+        this.aimTicks++;
+        this.stoodUp |= !player.isSneaking();
+        if (this.mode != MODE_MANUAL || !player.isEntityAlive() || player.world != this.world
+                || !this.world.playerEntities.contains(player)
+                || player.getDistanceSqToCenter(this.pos) > GUNNER_REACH * GUNNER_REACH
+                || this.stoodUp && player.isSneaking()) {
+            this.gunner = null;
+            this.aimPitch = REST_PITCH;
+            this.sync();
+            player.sendStatusMessage(this.say(TextFormatting.GRAY, "aim_released"), true);
+            return;
+        }
+        boolean swung = player.isSwingInProgress && !this.armWasMoving && this.aimTicks > AIM_DELAY;
+        this.armWasMoving = player.isSwingInProgress;
+        if (!swung && this.aimTicks % 4 != 0) {
+            return;
+        }
+        Vec3d point = this.lookedAt(player);
+        boolean close = point != null && point.distanceTo(this.muzzle()) < MIN_RANGE;
+        Shot shot = point == null || close ? null : this.solve(point, Vec3d.ZERO);
+        boolean ready = shot != null && this.cooldown <= 0 && this.hasClearance() && this.isLoaded();
+        if (shot != null) {
+            this.point(shot);
+            this.drawCircle(player, shot.impact, ready);
+        }
+        if (swung && ready) {
+            this.fire(shot, player);
+        }
+        if (swung || this.aimTicks % 20 == 4) {
+            player.sendStatusMessage(this.aimMessage(point, close, shot), true);
+        }
+    }
+
+    private ITextComponent aimMessage(@Nullable Vec3d point, boolean close, @Nullable Shot shot) {
+        int state = this.state();
+        if (state != WORKING) {
+            return this.status();
+        }
+        if (point == null) {
+            return this.say(TextFormatting.YELLOW, "aim_far");
+        }
+        if (shot == null) {
+            return this.say(TextFormatting.RED, close ? "aim_close" : "aim_blocked");
+        }
+        return this.say(TextFormatting.GREEN, "aim_ready",
+                (int) Math.round(point.distanceTo(this.muzzle())), this.shells().getCount());
+    }
+
+    /** Точка, на которую смотрит игрок; null, если там небо или незагруженный мир. */
+    @Nullable
+    private Vec3d lookedAt(EntityPlayer player) {
+        Vec3d from = player.getPositionEyes(1.0F);
+        Vec3d look = player.getLookVec();
+        Vec3d piece = look.scale(8);
+        for (int i = 0; i < MANUAL_RANGE / 8; i++) {
+            Vec3d to = from.add(piece);
+            if (!this.moves(to)) {
+                return null;
+            }
+            RayTraceResult hit = this.world.rayTraceBlocks(from, to, false, true, false);
+            if (hit != null && hit.getBlockPos().equals(this.pos)) {
+                // Наводчик стоит за орудием: смотрим сквозь него.
+                hit = this.world.rayTraceBlocks(hit.hitVec.add(look.scale(1.8)), to, false, true, false);
+            }
+            if (hit != null) {
+                return hit.hitVec;
+            }
+            from = to;
+        }
+        return null;
+    }
+
+    /** Круг поражения на земле и столбик над его серединой, заметный издали; видит только наводчик. */
+    private void drawCircle(EntityPlayer player, Vec3d center, boolean ready) {
+        if (!(player instanceof EntityPlayerMP)) {
+            return;
+        }
+        int points = 20;
+        for (int i = 0; i < points; i++) {
+            double angle = 2 * Math.PI * i / points;
+            double x = center.x + EntityMortarShell.BLAST_RADIUS * Math.cos(angle);
+            double z = center.z + EntityMortarShell.BLAST_RADIUS * Math.sin(angle);
+            this.dust(player, x, this.groundNear(x, center.y, z) + 0.15, z, ready);
+        }
+        for (int i = 0; i < 6; i++) {
+            this.dust(player, center.x, center.y + 0.3 + 0.5 * i, center.z, ready);
+        }
+    }
+
+    private void dust(EntityPlayer player, double x, double y, double z, boolean ready) {
+        // Счётчик 0 превращает разброс в цвет пыли.
+        ((WorldServer) this.world).spawnParticle((EntityPlayerMP) player,
+                EnumParticleTypes.REDSTONE, true, x, y, z,
+                0, ready ? 0.25 : 1.0, ready ? 1.0 : 0.35, 0.15, 1.0);
+    }
+
+    /** Верх земли рядом с заданной высотой: на склоне круг ложится по рельефу. */
+    private double groundNear(double x, double y, double z) {
+        BlockPos at = new BlockPos(x, y + 3, z);
+        for (int i = 0; i < 7; i++, at = at.down()) {
+            AxisAlignedBB box = this.world.getBlockState(at).getCollisionBoundingBox(this.world, at);
+            if (box != null) {
+                return at.getY() + box.maxY;
+            }
+        }
+        return y;
+    }
+
+    // ================= выстрел =================
+
+    private void fire(Shot shot, @Nullable EntityPlayer player) {
+        this.point(shot);
+        EntityMortarShell shell = player != null
+                ? new EntityMortarShell(this.world, player, this.shellType())
+                : new EntityMortarShell(this.world, this.shellType(), this.mode, this.owner);
+        Vec3d muzzle = this.muzzle();
+        shell.setPosition(muzzle.x, muzzle.y, muzzle.z);
+        shell.motionX = shot.speed.x;
+        shell.motionY = shot.speed.y;
+        shell.motionZ = shot.speed.z;
         this.world.spawnEntity(shell);
+
+        this.sink.useEnergy(EU_PER_SHOT);
+        this.ammo.extractItem(0, this.ammoPerShot(), false);
+        this.cooldown = this.cooldownTicks();
         this.lastShotTime = this.world.getTotalWorldTime();
+        this.sync();
+
+        WorldServer ws = (WorldServer) this.world;
+        ws.spawnParticle(EnumParticleTypes.FLAME,
+                muzzle.x, muzzle.y + 0.2, muzzle.z, 5, 0.15, 0.1, 0.15, 0.02);
+        ws.spawnParticle(EnumParticleTypes.SMOKE_LARGE,
+                muzzle.x, muzzle.y + 0.2, muzzle.z, 8, 0.25, 0.15, 0.25, 0.01);
+        ws.spawnParticle(EnumParticleTypes.EXPLOSION_NORMAL,
+                muzzle.x, muzzle.y + 0.4, muzzle.z, 1, 0.0, 0.0, 0.0, 0.0);
+        this.world.playSound(null, muzzle.x, muzzle.y, muzzle.z,
+                UTSounds.mortarFire, SoundCategory.BLOCKS, 1.5F, 0.5F);
     }
 
-    /** Вынос по одной оси; рывки и отбрасывание не в счёт. */
-    private static double lead(double step, int flight) {
-        return MathHelper.clamp(step, -MAX_STEP, MAX_STEP) * flight;
+    /** Поворачивает ствол по направлению вылета. */
+    private void point(Shot shot) {
+        double flat = Math.sqrt(shot.speed.x * shot.speed.x + shot.speed.z * shot.speed.z);
+        float yaw = (float) Math.toDegrees(MathHelper.atan2(shot.speed.z, shot.speed.x)) - 90.0F;
+        float pitch = (float) Math.toDegrees(MathHelper.atan2(shot.speed.y, flat));
+        if (Math.abs(yaw - this.aimYaw) > 1 || Math.abs(pitch - this.aimPitch) > 1) {
+            this.aimYaw = yaw;
+            this.aimPitch = pitch;
+            this.sync();
+        }
     }
 
-    /** §4: патроны + EU + три блока неба над стволом. */
-    public boolean canShoot() {
-        return this.sink.canUseEnergy(EU_PER_SHOT) && this.hasClearance();
+    private int ammoPerShot() {
+        return this.mode == MODE_MANUAL ? MANUAL_AMMO : AUTO_AMMO;
     }
 
-    public boolean hasClearance() {
+    private int cooldownTicks() {
+        return this.mode == MODE_MANUAL ? MANUAL_COOLDOWN : AUTO_COOLDOWN;
+    }
+
+    private ItemStack shells() {
+        return this.ammo.getStackInSlot(0);
+    }
+
+    private int shellType() {
+        return ((ItemCartridge) this.shells().getItem()).bulletType;
+    }
+
+    /** Есть заряд и патроны на выстрел. */
+    private boolean isLoaded() {
+        return this.ammo.isItemValid(0, this.shells())
+                && this.shells().getCount() >= this.ammoPerShot()
+                && this.sink.canUseEnergy(EU_PER_SHOT);
+    }
+
+    private boolean hasClearance() {
         for (int i = 1; i <= CLEARANCE; i++) {
             if (!this.world.isAirBlock(this.pos.up(i))) {
                 return false;
@@ -215,95 +546,39 @@ public class TileMechanistMortar extends TileMachine
         return true;
     }
 
-    /** Критерий цели §4.1: флаги + радиус + предохранители. */
-    private EntityLivingBase pickTarget() {
-        AxisAlignedBB zone = new AxisAlignedBB(this.pos).grow(AUTO_RANGE);
-        List<EntityLivingBase> candidates = this.world
-                .getEntitiesWithinAABB(EntityLivingBase.class, zone);
-        EntityLivingBase best = null;
-        double bestDist = Double.MAX_VALUE;
-        for (EntityLivingBase e : candidates) {
-            if (e.isDead || !this.isValidTarget(e)) {
-                continue;
-            }
-            double d = e.getDistanceSq(this.pos);
-            if (d < bestDist) {
-                bestDist = d;
-                best = e;
-            }
-        }
-        return best;
-    }
-
-    private boolean isValidTarget(EntityLivingBase e) {
-        if (e.getEntityData().getBoolean(UTSpawnerTagger.TAG)) {
-            return false;   // §4.1: мобы из спаунера — не цель
-        }
-        if (e.posY - this.pos.getY() > MAX_TARGET_HEIGHT) {
-            return false;
-        }
-        if (e instanceof EntityPlayer) {
-            return this.mode == MODE_AUTO_PVP
-                    && !((EntityPlayer) e).capabilities.isCreativeMode;
-        }
-        if (e instanceof IMob) {
-            return true;    // targetMobs всегда true
-        }
-        // агрессивный нейтрал: EntityLiving с активной целью-игроком
-        return e instanceof EntityLiving
-                && ((EntityLiving) e).getAttackTarget() instanceof EntityPlayer;
-        // targetPassive всегда false — скот не трогаем (переключателя нет)
-    }
-
-    private void aimAt(EntityLivingBase target) {
-        double dx = target.posX - (this.pos.getX() + 0.5);
-        double dz = target.posZ - (this.pos.getZ() + 0.5);
-        this.aimYaw = (float) (MathHelper.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
-        double dist = Math.sqrt(dx * dx + dz * dz);
-        this.aimPitch = (float) MathHelper.clamp(85.0 - dist, 45.0, 85.0);
-        this.syncAim();
-    }
-
-    private void syncAim() {
-        net.minecraft.block.state.IBlockState state = this.world.getBlockState(this.pos);
-        this.world.notifyBlockUpdate(this.pos, state, state, 3);
-    }
-
-    // ================= боезапас и режимы =================
-
-    /** ПКМ патронами: докладываем в короб (один тип за раз). */
-    public int loadAmmo(int type, int offered) {
-        if (this.ammoCount > 0 && this.ammoType != type) {
-            return 0;
-        }
-        int taken = Math.min(offered, AMMO_CAP - this.ammoCount);
-        if (taken > 0) {
-            this.ammoType = type;
-            this.ammoCount += taken;
-            this.markDirty();
-            this.syncAim();   // вентщели загораются без перезахода
-        }
-        return taken;
-    }
-
-    /** ТЗ §Состояния: щели светятся только когда есть чем стрелять. */
+    /** Щели светятся, только когда есть чем стрелять. */
     public boolean ventsLit() {
-        return this.ammoCount > 0 && this.sink.canUseEnergy(EU_PER_SHOT);
+        return this.isLoaded();
     }
 
-    public int cycleMode() {
-        this.mode = (this.mode + 1) % 3;
-        this.markDirty();
-        this.syncAim();   // лампа и клиентская ПКМ-логика (ревью №9)
+    public int cycleMode(@Nullable EntityPlayer player) {
+        this.adopt(player);
+        this.setMode((this.mode + 1) % 3);
         return this.mode;
     }
 
-    public int getMode() {
-        return this.mode;
+    /** У мортир из прежних версий хозяина нет: им станет первый, кто сменит режим. */
+    private void adopt(@Nullable EntityPlayer player) {
+        if (this.owner == null && player != null) {
+            this.setOwner(player);
+        }
+    }
+
+    private void setMode(int mode) {
+        if (this.mode != mode) {
+            this.mode = mode;
+            this.sight = 0;
+            this.sync();
+        }
     }
 
     public boolean isManual() {
         return this.mode == MODE_MANUAL;
+    }
+
+    public void setOwner(EntityPlayer player) {
+        this.owner = player.getUniqueID();
+        this.markDirty();
     }
 
     public float getAimYaw() {
@@ -314,72 +589,168 @@ public class TileMechanistMortar extends TileMachine
         return this.aimPitch;
     }
 
-    // ================= IMachineStatus =================
-
-    @Override
-    public String getStatusLine() {
-        int eu = (int) this.sink.getEnergyStored();
-        String modeName = this.mode == MODE_MANUAL ? "ручной"
-                : this.mode == MODE_AUTO ? "авто" : "авто+игроки";
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
-        if (!this.hasClearance()) {
-            return "§cМортира: нет угла возвышения — надо 3 блока неба" + tail;
+    /** Углы, режим и запас нужны клиенту и без открытого экрана: их рисует TESR. */
+    private void sync() {
+        if (this.world == null || this.world.isRemote) {
+            return;
         }
-        if (this.ammoCount <= 0) {
-            return "§bМортира (" + modeName + "): короб пуст — ПКМ патронами" + tail;
+        this.markDirty();
+        IBlockState state = this.world.getBlockState(this.pos);
+        this.world.notifyBlockUpdate(this.pos, state, state, 3);
+    }
+
+    // ================= экран =================
+
+    /** Собственные поля: режим, перезарядка (осталось, всего), небо над стволом, патронов на выстрел. */
+    public static final int OWN_MODE = 0;
+    public static final int OWN_COOLDOWN = 1;
+    public static final int OWN_COOLDOWN_MAX = 2;
+    public static final int OWN_CLEAR = 3;
+    public static final int OWN_AMMO = 4;
+
+    private static final int NO_SKY = 1;
+    private static final int NO_AMMO = 2;
+    private static final int NO_ENERGY = 3;
+    private static final int RELOADING = 4;
+    private static final int NO_FOES = 5;
+    private static final int FOES_HIDDEN = 6;
+
+    private int state() {
+        if (!this.hasClearance()) {
+            return NO_SKY;
+        }
+        if (this.shells().getCount() < this.ammoPerShot()) {
+            return NO_AMMO;
         }
         if (!this.sink.canUseEnergy(EU_PER_SHOT)) {
-            return "§eМортира (" + modeName + "): копит " + EU_PER_SHOT
-                    + " EU на выстрел" + tail;
+            return NO_ENERGY;
         }
-        return "§aМортира (" + modeName + "): "
-                + this.ammoCount + " патр., готова" + tail;
+        if (this.cooldown > 0) {
+            return RELOADING;
+        }
+        return this.mode == MODE_MANUAL || this.sight == 2 ? WORKING
+                : this.sight == 1 ? FOES_HIDDEN : NO_FOES;
     }
 
     @Override
+    public int[] snapshot() {
+        int[] f = fields(5, this.sink.getEnergyStored(), this.state(), EU_PER_SHOT);
+        f[F_OWN + OWN_MODE] = this.mode;
+        f[F_OWN + OWN_COOLDOWN] = this.cooldown;
+        f[F_OWN + OWN_COOLDOWN_MAX] = this.cooldownTicks();
+        f[F_OWN + OWN_CLEAR] = this.hasClearance() ? 1 : 0;
+        f[F_OWN + OWN_AMMO] = this.ammoPerShot();
+        return f;
+    }
+
+    @Override
+    public int energyCapacity() {
+        return (int) CAPACITY;
+    }
+
+    @Override
+    protected ITextComponent describe(int[] f) {
+        switch (f[F_STATE]) {
+            case NO_SKY: return this.say(TextFormatting.RED, "no_sky", CLEARANCE);
+            case NO_AMMO: return this.say(TextFormatting.AQUA, "no_ammo", f[F_OWN + OWN_AMMO]);
+            case NO_ENERGY: return this.say(TextFormatting.YELLOW, "no_energy", EU_PER_SHOT);
+            case RELOADING: return this.say(TextFormatting.YELLOW, "reloading",
+                    (f[F_OWN + OWN_COOLDOWN] + 19) / 20);
+            case NO_FOES: return this.say(TextFormatting.GREEN, "no_foes", AUTO_RANGE);
+            case FOES_HIDDEN: return this.say(TextFormatting.YELLOW, "foes_hidden");
+            default: return this.say(TextFormatting.GREEN,
+                    f[F_OWN + OWN_MODE] == MODE_MANUAL ? "ready_manual" : "firing");
+        }
+    }
+
+    /** Кнопки экрана: три режима и наводка. */
+    @Override
+    public boolean onButton(EntityPlayer player, int id) {
+        if (id == BUTTON_AIM) {
+            if (this.mode != MODE_MANUAL) {
+                return false;
+            }
+            player.closeScreen();
+            return this.takeAim(player);
+        }
+        if (id < MODE_MANUAL || id > MODE_AUTO_PVP) {
+            return false;
+        }
+        this.adopt(player);
+        this.setMode(id);
+        return true;
+    }
+
+    @Override
+    public ItemStackHandler slots() {
+        return this.ammo;
+    }
+
+    @Override
+    public int[] slotPlaces() {
+        return new int[]{34, 24};
+    }
+
+    @Override
+    public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
+        return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
+                || super.hasCapability(capability, facing);
+    }
+
+    @Override
+    public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
+        return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
+                ? CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(this.pipes)
+                : super.getCapability(capability, facing);
+    }
+
+    // ================= NBT =================
+
+    /** Патроны при разборке выпадают рядом (BlockMechanistMortar.breakBlock). */
+    @Override
     public void writeWrenchNBT(NBTTagCompound tag) {
         this.sink.writeToNBT(tag);
-        this.writeState(tag);
+        tag.setInteger("UTMode", this.mode);
     }
 
     @Override
     public void readWrenchNBT(NBTTagCompound tag) {
         this.sink.readFromNBT(tag);
-        this.readState(tag);
-    }
-
-    // ================= NBT =================
-
-    private void writeState(NBTTagCompound tag) {
-        tag.setInteger("UTMode", this.mode);
-        tag.setInteger("UTAmmoType", this.ammoType);
-        tag.setInteger("UTAmmoCount", this.ammoCount);
-        tag.setFloat("UTYaw", this.aimYaw);
-        tag.setFloat("UTPitch", this.aimPitch);
-        tag.setLong("UTShot", this.lastShotTime);
-    }
-
-    private void readState(NBTTagCompound tag) {
         this.mode = tag.getInteger("UTMode");
-        this.ammoType = tag.getInteger("UTAmmoType");
-        this.ammoCount = tag.getInteger("UTAmmoCount");
-        this.aimYaw = tag.getFloat("UTYaw");
-        this.aimPitch = tag.hasKey("UTPitch") ? tag.getFloat("UTPitch") : 80.0F;
-        this.lastShotTime = tag.getLong("UTShot");
     }
 
     @Override
     public void readCustomNBT(NBTTagCompound tag) {
         super.readCustomNBT(tag);
         this.sink.readFromNBT(tag);
-        this.readState(tag);
+        this.mode = tag.getInteger("UTMode");
+        this.cooldown = tag.getInteger("UTCooldown");
+        this.aimYaw = tag.getFloat("UTYaw");
+        this.aimPitch = tag.hasKey("UTPitch") ? tag.getFloat("UTPitch") : REST_PITCH;
+        this.lastShotTime = tag.getLong("UTShot");
+        this.owner = tag.hasUniqueId("UTOwner") ? tag.getUniqueId("UTOwner") : null;
+        // Раньше короб хранил номер вида и число, а не предмет.
+        this.ammo.setStackInSlot(0, tag.getInteger("UTAmmoCount") > 0
+                ? new ItemStack(UTItems.cartridgeFor(tag.getInteger("UTAmmoType")),
+                        tag.getInteger("UTAmmoCount"))
+                : new ItemStack(tag.getCompoundTag("UTAmmo")));
     }
 
     @Override
     public void writeCustomNBT(NBTTagCompound tag) {
         super.writeCustomNBT(tag);
         this.sink.writeToNBT(tag);
-        this.writeState(tag);
+        tag.setInteger("UTMode", this.mode);
+        tag.setInteger("UTCooldown", this.cooldown);
+        tag.setFloat("UTYaw", this.aimYaw);
+        tag.setFloat("UTPitch", this.aimPitch);
+        tag.setLong("UTShot", this.lastShotTime);
+        if (this.owner != null) {
+            tag.setUniqueId("UTOwner", this.owner);
+        }
+        if (!this.shells().isEmpty()) {
+            tag.setTag("UTAmmo", this.shells().writeToNBT(new NBTTagCompound()));
+        }
     }
 
     @Override
@@ -396,12 +767,10 @@ public class TileMechanistMortar extends TileMachine
     }
 
     @Override
-    @net.minecraftforge.fml.relauncher.SideOnly(
-            net.minecraftforge.fml.relauncher.Side.CLIENT)
-    public net.minecraft.util.math.AxisAlignedBB getRenderBoundingBox() {
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+    public AxisAlignedBB getRenderBoundingBox() {
         // тренога и задранный ствол выходят за 1x1x1 (ревью №10)
-        return new net.minecraft.util.math.AxisAlignedBB(
-                this.pos.add(-1, 0, -1), this.pos.add(2, 2, 2));
+        return new AxisAlignedBB(this.pos.add(-1, 0, -1), this.pos.add(2, 2, 2));
     }
 
     @Override

@@ -1,14 +1,14 @@
 package unboundtech.client.gui;
 
+import net.minecraft.block.Block;
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import unboundtech.common.UTBlocks;
 import unboundtech.common.gui.ContainerMachine;
 import unboundtech.common.tiles.TileEssentiaVaultController;
 
-/**
- * Экран Контроллера Накопителя (#16): EU-шкала каркаса + бар общей
- * занятости библиотеки и до пяти плашек главных аспектов с числами.
- */
+/** Накопитель: занятое место и запасы, а до постройки список частей. */
 @SideOnly(Side.CLIENT)
 public class GuiVaultController extends GuiMachine {
 
@@ -17,40 +17,38 @@ public class GuiVaultController extends GuiMachine {
     }
 
     @Override
-    protected void drawWidgets(int mouseX, int mouseY) {
-        TileEssentiaVaultController vault =
-                (TileEssentiaVaultController) this.tile;
-        this.drawFramedBar(28, GAUGE_Y, 8, GAUGE_H,
-                vault.guiTotal()
-                        / (double) TileEssentiaVaultController.TOTAL_CAP,
-                0x9A5BD0);
-        for (int i = 0; i < 5; i++) {
-            int colour = vault.guiAspectColor(i);
-            if (vault.guiAspectAmount(i) <= 0 || colour < 0) {
+    protected void drawMachine() {
+        int total = this.tile.field(TileEssentiaVaultController.OWN_TOTAL);
+        int cap = TileEssentiaVaultController.TOTAL_CAP;
+        this.bar(46, 27, 102, 9, total / (double) cap, total >= cap ? 0xE0483A : 0x8A55C8,
+                this.text("total", total, cap));
+        this.labelCentered(total + " / " + cap, 97, 28, 0xFFFFFF);
+        if (this.tile.viewState() == TileEssentiaVaultController.NOT_BUILT) {
+            this.part(UTBlocks.vaultCasing, 42, "part.casing");
+            this.part(UTBlocks.vaultGolemPort, 59, "part.port");
+            this.part(UTBlocks.vaultController, 76, "part.controller");
+            return;
+        }
+        int kinds = this.tile.field(TileEssentiaVaultController.OWN_KINDS);
+        for (int i = 0; i < TileEssentiaVaultController.SHOWN; i++) {
+            int x = 48 + 21 * (i % 5);
+            int y = 42 + 18 * (i / 5);
+            if (i == TileEssentiaVaultController.SHOWN - 1 && kinds > TileEssentiaVaultController.SHOWN) {
+                this.aspect(x, y, null, 0, this.text("more", kinds - i));
+                this.label("+" + (kinds - i), x + 2, y + 4, TEXT);
                 continue;
             }
-            int x = this.guiLeft + 48 + i * 22;
-            int y = this.guiTop + GAUGE_Y + 8;
-            drawRect(x - 1, y - 1, x + 13, y + 13, 0xFF2A2136);
-            drawRect(x, y, x + 12, y + 12, 0xFF000000 | colour);
+            int amount = this.tile.field(TileEssentiaVaultController.OWN_ASPECTS + 2 * i + 1);
+            this.aspect(x, y, this.tile.aspectField(TileEssentiaVaultController.OWN_ASPECTS + 2 * i),
+                    amount, this.text("limit", TileEssentiaVaultController.PER_ASPECT_CAP));
+            if (amount >= TileEssentiaVaultController.PER_ASPECT_CAP) {
+                this.warn(x, y);
+            }
         }
-        net.minecraft.client.renderer.GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    @Override
-    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        super.drawGuiContainerForegroundLayer(mouseX, mouseY);
-        TileEssentiaVaultController vault =
-                (TileEssentiaVaultController) this.tile;
-        for (int i = 0; i < 5; i++) {
-            int amount = vault.guiAspectAmount(i);
-            if (amount <= 0 || vault.guiAspectColor(i) < 0) {
-                continue;
-            }
-            String text = String.valueOf(amount);
-            this.fontRenderer.drawString(text,
-                    48 + i * 22 + (12 - this.fontRenderer.getStringWidth(text)) / 2,
-                    GAUGE_Y + 24, 0xE8E0F5);
-        }
+    private void part(Block block, int y, String key) {
+        this.item(new ItemStack(block), 46, y);
+        this.label(this.text(key), 66, y + 5, TEXT);
     }
 }

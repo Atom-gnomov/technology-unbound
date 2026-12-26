@@ -1,7 +1,9 @@
 package unboundtech.common.entities;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.MultiPartEntityPart;
 import net.minecraft.entity.projectile.EntityThrowable;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumParticleTypes;
@@ -120,21 +122,28 @@ public class EntityFluxBullet extends EntityThrowable {
         this.setDead();
     }
 
+    /**
+     * §4.2: половина урона обычная, половина мимо брони. Удара два, и без
+     * сброса неуязвимости второй пропадал: цель ещё не оправилась от первого.
+     */
+    static void strikeThroughArmor(Entity shot, @Nullable EntityLivingBase shooter,
+                                   Entity target, float amount) {
+        target.attackEntityFrom(DamageSource.causeThrownDamage(shot, shooter), amount * 0.5F);
+        // У дракона бьют часть тела, а неуязвимость считает он сам.
+        Entity body = target instanceof MultiPartEntityPart
+                && ((MultiPartEntityPart) target).parent instanceof Entity
+                ? (Entity) ((MultiPartEntityPart) target).parent : target;
+        body.hurtResistantTime = 0;
+        target.attackEntityFrom(DamageSource.causeThrownDamage(shot, shooter)
+                .setDamageBypassesArmor(), amount * 0.5F);
+    }
+
     /** Урон с эффектом патрона; вис-патрон половину бьёт сквозь броню. */
     private void strike(Entity target, float amount) {
         if (this.type == TYPE_VIS) {
-            // §4.2: игнорирует 50 % брони — половина обычным уроном,
-            // половина мимо брони
-            target.attackEntityFrom(DamageSource.causeThrownDamage(
-                    this, this.getThrower()), amount * 0.5F);
-            target.attackEntityFrom(DamageSource.causeThrownDamage(
-                            this, this.getThrower()).setDamageBypassesArmor(),
-                    amount * 0.5F);
-        } else {
-            target.attackEntityFrom(DamageSource.causeThrownDamage(
-                    this, this.getThrower()), amount);
-        }
-        if (this.type == TYPE_INCENDIARY) {
+            strikeThroughArmor(this, this.getThrower(), target, amount);
+        } else if (target.attackEntityFrom(DamageSource.causeThrownDamage(
+                this, this.getThrower()), amount) && this.type == TYPE_INCENDIARY) {
             target.setFire(5);   // §4.2: поджиг 5 сек
         }
     }

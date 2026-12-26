@@ -5,11 +5,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import unboundtech.common.gui.ContainerMachine;
 import unboundtech.common.tiles.TileInductionCrucible;
 
-/**
- * Экран Индукционного Тигля (#15): EU-шкала каркаса + жар (оранжевый),
- * вода (синий), заполненность аспектами (лиловый) и до трёх плашек
- * аспектов цветом реестра с количеством.
- */
+/** Индукционный Тигель: вода, жар и всё, что в нём растворено. */
 @SideOnly(Side.CLIENT)
 public class GuiInductionCrucible extends GuiMachine {
 
@@ -18,44 +14,28 @@ public class GuiInductionCrucible extends GuiMachine {
     }
 
     @Override
-    protected void drawWidgets(int mouseX, int mouseY) {
-        TileInductionCrucible crucible = (TileInductionCrucible) this.tile;
-        this.drawFramedBar(28, GAUGE_Y, 8, GAUGE_H,
-                crucible.guiHeat() / (double) TileInductionCrucible.HEAT_MAX,
-                0xE0641F);
-        this.drawFramedBar(42, GAUGE_Y, 8, GAUGE_H,
-                crucible.guiWater() / (double) TileInductionCrucible.TANK_CAPACITY,
-                0x2E6FD8);
-        this.drawFramedBar(56, GAUGE_Y, 8, GAUGE_H,
-                crucible.guiTags() / (double) TileInductionCrucible.MAX_TAGS,
-                0x9A5BD0);
-        // плашки аспектов содержимого
-        for (int i = 0; i < 3; i++) {
-            int colour = crucible.guiAspectColor(i);
-            if (crucible.guiAspectAmount(i) <= 0 || colour < 0) {
-                continue;
+    protected void drawMachine() {
+        int water = this.tile.field(TileInductionCrucible.OWN_WATER);
+        int heat = this.tile.field(TileInductionCrucible.OWN_HEAT);
+        int total = this.tile.field(TileInductionCrucible.OWN_TOTAL);
+        this.tube(46, 28, 10, 62, water / (double) TileInductionCrucible.TANK_CAPACITY, 0x3F76E4,
+                this.text("water", water, TileInductionCrucible.TANK_CAPACITY));
+        this.tube(61, 28, 6, 62, heat / (double) TileInductionCrucible.HEAT_MAX, 0xFF7A26,
+                this.text("heat", 100 * heat / TileInductionCrucible.HEAT_MAX));
+        this.bar(76, 28, 72, 5, total / (double) TileInductionCrucible.MAX_TAGS,
+                total >= TileInductionCrucible.MAX_TAGS ? 0xE0483A : 0xB06CE8,
+                this.text("total", total, TileInductionCrucible.MAX_TAGS));
+        int kinds = this.tile.field(TileInductionCrucible.OWN_KINDS);
+        for (int i = 0; i < TileInductionCrucible.SHOWN; i++) {
+            int x = 77 + 18 * (i % 4);
+            int y = 38 + 18 * (i / 4);
+            if (i == TileInductionCrucible.SHOWN - 1 && kinds > TileInductionCrucible.SHOWN) {
+                this.aspect(x, y, null, 0, this.text("more", kinds - i));
+                this.label("+" + (kinds - i), x + 2, y + 4, TEXT);
+            } else {
+                this.aspect(x, y, this.tile.aspectField(TileInductionCrucible.OWN_ASPECTS + 2 * i),
+                        this.tile.field(TileInductionCrucible.OWN_ASPECTS + 2 * i + 1));
             }
-            int x = this.guiLeft + 76 + i * 22;
-            int y = this.guiTop + GAUGE_Y + 8;
-            drawRect(x - 1, y - 1, x + 13, y + 13, 0xFF2A2136);
-            drawRect(x, y, x + 12, y + 12, 0xFF000000 | colour);
-        }
-        net.minecraft.client.renderer.GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-    }
-
-    @Override
-    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        super.drawGuiContainerForegroundLayer(mouseX, mouseY);
-        TileInductionCrucible crucible = (TileInductionCrucible) this.tile;
-        for (int i = 0; i < 3; i++) {
-            int amount = crucible.guiAspectAmount(i);
-            if (amount <= 0 || crucible.guiAspectColor(i) < 0) {
-                continue;
-            }
-            String text = String.valueOf(amount);
-            this.fontRenderer.drawString(text,
-                    76 + i * 22 + (12 - this.fontRenderer.getStringWidth(text)) / 2,
-                    GAUGE_Y + 24, 0xE8E0F5);
         }
     }
 }

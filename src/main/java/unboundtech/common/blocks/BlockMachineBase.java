@@ -1,9 +1,11 @@
 package unboundtech.common.blocks;
 
 import ic2.api.tile.IWrenchable;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyBool;
@@ -12,17 +14,22 @@ import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import unboundtech.common.tiles.IMachineStatus;
+import net.minecraftforge.items.ItemStackHandler;
+import thaumcraft.common.config.ConfigItems;
+import unboundtech.UnboundTech;
+import unboundtech.common.gui.UTGuiHandler;
+import unboundtech.common.tiles.TileMachine;
 
 /**
  * Общий каркас блока-машины Unbound Technology (шаблон из
@@ -140,38 +147,58 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
         return new ItemStack(this);
     }
 
-    // ================= Обратная связь: строка статуса =================
+    // ================= экран и строка статуса =================
 
     /**
-     * ПКМ пустой рукой — GUI машины (ХФ-7 канона: экран обязателен,
-     * строка статуса переехала внутрь экрана). Shift-ПКМ пустой рукой —
-     * быстрая строка статуса в hotbar, как раньше. Машина, ещё не
-     * получившая каркасный тайл (ISyncedMachine), остаётся на строке.
+     * ПКМ открывает экран машины, что бы ни было в руке (ХФ-7). Shift-ПКМ
+     * пустой рукой показывает строку статуса. Таумометр пропускаем: им на
+     * машину смотрят, а не открывают её.
      */
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state,
                                     EntityPlayer player, EnumHand hand,
                                     EnumFacing facing, float hitX, float hitY, float hitZ) {
-        if (!player.getHeldItem(hand).isEmpty()) {
+        return use(world, pos, player, hand);
+    }
+
+    static boolean use(World world, BlockPos pos, EntityPlayer player, EnumHand hand) {
+        TileEntity tile = world.getTileEntity(pos);
+        ItemStack held = player.getHeldItem(hand);
+        if (!(tile instanceof TileMachine) || held.getItem() == ConfigItems.itemThaumometer
+                || player.isSneaking() && !held.isEmpty()) {
             return false;
         }
-        TileEntity tile = world.getTileEntity(pos);
-        if (!player.isSneaking()
-                && tile instanceof unboundtech.common.gui.ISyncedMachine) {
-            if (!world.isRemote) {
-                player.openGui(unboundtech.UnboundTech.instance,
-                        unboundtech.common.gui.UTGuiHandler.MACHINE,
-                        world, pos.getX(), pos.getY(), pos.getZ());
-            }
+        if (world.isRemote) {
             return true;
         }
-        if (world.isRemote || !(tile instanceof IMachineStatus)) {
-            return tile instanceof IMachineStatus;
+        if (player.isSneaking()) {
+            // Строка над панелью, а не в чат: смотрят её часто.
+            player.sendStatusMessage(((TileMachine) tile).statusLine(), true);
+        } else {
+            player.openGui(UnboundTech.instance, UTGuiHandler.MACHINE,
+                    world, pos.getX(), pos.getY(), pos.getZ());
         }
-        // Строка в hotbar, а не в чат: статус смотрят часто, засорять чат нельзя.
-        player.sendStatusMessage(
-                new TextComponentString(((IMachineStatus) tile).getStatusLine()), true);
         return true;
+    }
+
+    /** Вещи из ячеек выпадают при любой разборке. */
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        dropItems(world, pos);
+        super.breakBlock(world, pos, state);
+    }
+
+    static void dropItems(World world, BlockPos pos) {
+        TileEntity tile = world.getTileEntity(pos);
+        ItemStackHandler slots = tile instanceof TileMachine ? ((TileMachine) tile).slots() : null;
+        if (slots == null) {
+            return;
+        }
+        for (int slot = 0; slot < slots.getSlots(); slot++) {
+            InventoryHelper.spawnItemStack(world, pos.getX(), pos.getY(), pos.getZ(),
+                    slots.getStackInSlot(slot));
+            slots.setStackInSlot(slot, ItemStack.EMPTY);
+        }
     }
 
     // ================= IWrenchable: разборка ключом =================
@@ -180,8 +207,36 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
     // проверено по ic2.api.tile.IWrenchable в 2.8.195. Бронзовый ключ IC2 и
     // наш таумиевый работают через него одинаково.
 
+    /**
+     * У машин с режимами ключ меняет режим, а Shift с ключом разбирает.
+     * Ключ IC2 решает это по грани: нажали на ту, куда машина смотрит, —
+     * разберёт, на другую — повернёт. Поэтому такая машина «смотрит» вниз, а
+     * разбирать позволяет только с Shift.
+     */
+    protected boolean hasModes() {
+        return false;
+    }
+
+    /** Меняет режим по нажатию ключа; с Shift отказывается, и ключ разбирает машину. */
+    static boolean switchMode(World world, EntityPlayer player, String machine, IntSupplier next) {
+        if (player != null && player.isSneaking()) {
+            return false;
+        }
+        if (!world.isRemote) {
+            int mode = next.getAsInt();
+            if (player != null) {
+                player.sendStatusMessage(new TextComponentTranslation("unboundtech.mode",
+                        new TextComponentTranslation("unboundtech.gui." + machine + ".mode." + mode)), true);
+            }
+        }
+        return true;
+    }
+
     @Override
     public EnumFacing getFacing(World world, BlockPos pos) {
+        if (this.hasModes()) {
+            return EnumFacing.DOWN;
+        }
         IBlockState state = world.getBlockState(pos);
         return state.getBlock() instanceof BlockMachineBase
                 ? state.getValue(FACING) : EnumFacing.NORTH;
@@ -203,7 +258,7 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
 
     @Override
     public boolean wrenchCanRemove(World world, BlockPos pos, EntityPlayer player) {
-        return true;
+        return !this.hasModes() || player == null || player.isSneaking();
     }
 
     /**
@@ -213,10 +268,14 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
     @Override
     public List<ItemStack> getWrenchDrops(World world, BlockPos pos, IBlockState state,
                                           TileEntity te, EntityPlayer player, int fortune) {
-        ItemStack drop = new ItemStack(this);
-        if (te instanceof IMachineStatus) {
+        return Collections.singletonList(wrenchDrop(this, te));
+    }
+
+    static ItemStack wrenchDrop(Block block, TileEntity te) {
+        ItemStack drop = new ItemStack(block);
+        if (te instanceof TileMachine) {
             NBTTagCompound saved = new NBTTagCompound();
-            ((IMachineStatus) te).writeWrenchNBT(saved);
+            ((TileMachine) te).writeWrenchNBT(saved);
             // stable_39: func_82582_d = isEmpty(); hasNoTags() — имя из
             // snapshot-маппингов, на нашей сборке его нет.
             if (!saved.isEmpty()) {
@@ -225,9 +284,7 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
                 drop.setTagCompound(tag);
             }
         }
-        List<ItemStack> drops = new ArrayList<>();
-        drops.add(drop);
-        return drops;
+        return drop;
     }
 
     /** Ключ имени NBT, под которым живёт сохранённое содержимое машины. */
@@ -238,13 +295,17 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
     public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state,
                                 EntityLivingBase placer, ItemStack stack) {
         super.onBlockPlacedBy(world, pos, state, placer, stack);
+        restore(world, pos, stack);
+    }
+
+    static void restore(World world, BlockPos pos, ItemStack stack) {
         if (world.isRemote || stack.getTagCompound() == null
                 || !stack.getTagCompound().hasKey(WRENCH_TAG)) {
             return;
         }
         TileEntity tile = world.getTileEntity(pos);
-        if (tile instanceof IMachineStatus) {
-            ((IMachineStatus) tile).readWrenchNBT(stack.getTagCompound().getCompoundTag(WRENCH_TAG));
+        if (tile instanceof TileMachine) {
+            ((TileMachine) tile).readWrenchNBT(stack.getTagCompound().getCompoundTag(WRENCH_TAG));
             tile.markDirty();
         }
     }

@@ -1,11 +1,15 @@
 package unboundtech.common.tiles;
 
 import ic2.api.energy.prefab.BasicSink;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
@@ -14,6 +18,9 @@ import thaumcraft.common.config.ConfigItems;
 import unboundtech.common.UTItems;
 import unboundtech.common.blocks.BlockMachineBase;
 import unboundtech.common.entities.EntityFluxBullet;
+import unboundtech.common.gui.IMachineButtons;
+import unboundtech.common.gui.MachineSlots;
+import unboundtech.common.items.ItemCartridgeBelt;
 
 /**
  * Патронная Линия (`cartridge_line.md`): боеприпас ПАЧКАМИ — «чтобы
@@ -32,9 +39,7 @@ import unboundtech.common.entities.EntityFluxBullet;
  * входы съедаются по ходу (прервали — потраченное не возвращается,
  * §10). Ленты — корм Пулемёта (T5); искровая лента придёт с ним.
  */
-public class TileCartridgeLine extends TileMachine implements ITickable,
-        IMachineStatus, unboundtech.common.gui.ISyncedMachine,
-        unboundtech.common.gui.IEnergyGauge {
+public class TileCartridgeLine extends TileMachine implements ITickable, IMachineButtons {
 
     public static final double CAPACITY = 40_000.0;
     private static final int TIER = 2;
@@ -51,23 +56,13 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
 
     private final BasicSink sink = new BasicSink(this, CAPACITY, TIER);
 
-    public final ItemStackHandler inventory = new ItemStackHandler(3) {
+    private final MachineSlots inventory = new MachineSlots(3) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot == SLOT_CASING) {
                 return stack.getItem() == UTItems.casing;
             }
-            if (slot == SLOT_RAW) {
-                return rawType(stack) >= 0;
-            }
-            return false;   // выход — только наружу
-        }
-
-        /** Сам ItemStackHandler isItemValid не спрашивает: воронка клала бы что угодно. */
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return this.isItemValid(slot, stack)
-                    ? super.insertItem(slot, stack, simulate) : stack;
+            return slot == SLOT_RAW && rawType(stack) >= 0;   // выход — только наружу
         }
 
         @Override
@@ -76,35 +71,7 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
         }
     };
 
-    /** Вид для труб и воронок: вход в гильзы и сырьё, забор только из выхода. */
-    private final IItemHandler pipes = new IItemHandler() {
-        @Override
-        public int getSlots() {
-            return TileCartridgeLine.this.inventory.getSlots();
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot) {
-            return TileCartridgeLine.this.inventory.getStackInSlot(slot);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return TileCartridgeLine.this.inventory.insertItem(slot, stack, simulate);
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return slot == SLOT_OUT
-                    ? TileCartridgeLine.this.inventory.extractItem(slot, amount, simulate)
-                    : ItemStack.EMPTY;
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return TileCartridgeLine.this.inventory.getSlotLimit(slot);
-        }
-    };
+    private final IItemHandler pipes = this.inventory.forPipes(SLOT_OUT);
 
     /** false — патроны, true — лента (ключ, §9). */
     private boolean beltMode;
@@ -114,13 +81,6 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
     /** Тип собираемой ленты ({@link EntityFluxBullet}), -1 — не начата. */
     private int beltType = -1;
     private boolean active;
-
-    // клиентские копии полей GUI (ХФ-7)
-    private int guiEnergy;
-    private int guiState;
-    private int guiProgress;
-    private int guiBeltFilled;
-    private int guiMode;
 
     /** Тип патрона по сырью (§4.1); -1 — не сырьё. */
     public static int rawType(ItemStack stack) {
@@ -173,12 +133,8 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
                 return;
             }
         }
-        if (!this.canWork()) {
-            this.setActive(false);
-            return;
-        }
-        if (!this.sink.canUseEnergy(EU_PER_TICK)) {
-            this.setActive(false);   // 🟡: цикл замирает, ничего не горит
+        if (this.state() != WORKING) {
+            this.setActive(false);   // цикл замирает, начатое не пропадает
             return;
         }
         this.sink.useEnergy(EU_PER_TICK);
@@ -190,28 +146,38 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
         this.finishCycle();
     }
 
-    /** Гильзы + сырьё на месте, выход не забит, лента не готова. */
-    private boolean canWork() {
+    private static final int NO_CASINGS = 1;
+    private static final int NO_RAW = 2;
+    private static final int OUTPUT_FULL = 3;
+    private static final int OTHER_BELT = 4;
+    private static final int NO_ENERGY = 5;
+
+    /** Готова ли Линия к циклу, а если нет, то чего ей не хватает. */
+    private int state() {
         int batch = this.batchSize();
+        ItemStack out = this.inventory.getStackInSlot(SLOT_OUT);
         if (batch <= 0) {
-            return false;
+            return OUTPUT_FULL;   // готовой ленте некуда выйти
         }
         ItemStack casings = this.inventory.getStackInSlot(SLOT_CASING);
         ItemStack raw = this.inventory.getStackInSlot(SLOT_RAW);
         int type = rawType(raw);
-        if (casings.getItem() != UTItems.casing || casings.getCount() < batch || raw.getCount() < batch || type < 0) {
-            return false;
+        if (casings.getItem() != UTItems.casing || casings.getCount() < batch) {
+            return NO_CASINGS;
+        }
+        if (type < 0 || raw.getCount() < batch) {
+            return NO_RAW;
         }
         if (this.beltMode) {
-            // тип ленты фиксируется первым циклом
-            return this.beltType < 0 || this.beltType == type;
+            // вид ленты задаёт первый цикл
+            if (this.beltType >= 0 && this.beltType != type) {
+                return OTHER_BELT;
+            }
+        } else if (!out.isEmpty() && (out.getItem() != UTItems.cartridgeFor(type)
+                || out.getCount() + batch > out.getMaxStackSize())) {
+            return OUTPUT_FULL;
         }
-        ItemStack out = this.inventory.getStackInSlot(SLOT_OUT);
-        if (out.isEmpty()) {
-            return true;
-        }
-        return out.getItem() == UTItems.cartridgeFor(type)
-                && out.getCount() + batch <= out.getMaxStackSize();
+        return this.sink.canUseEnergy(EU_PER_TICK) ? WORKING : NO_ENERGY;
     }
 
     /** Сколько патронов делает текущий цикл (хвост ленты короче). */
@@ -235,8 +201,7 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
             this.beltType = type;
             this.beltFilled += batch;
             if (this.beltFilled >= BELT_SIZE) {
-                ItemStack belt = unboundtech.common.items.ItemCartridgeBelt
-                        .of(this.beltType);
+                ItemStack belt = ItemCartridgeBelt.of(this.beltType);
                 ItemStack out = this.inventory.getStackInSlot(SLOT_OUT);
                 if (out.isEmpty()) {
                     this.inventory.setStackInSlot(SLOT_OUT, belt);
@@ -268,21 +233,25 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
         BlockMachineBase.setActive(this.world, this.pos, value);
     }
 
-    /** Ключ (§9): смена режима; прерывание ленты сбрасывает прогресс. */
-    public void toggleMode() {
-        // остаток ревью #24: ГОТОВУЮ ленту ключ не уничтожает — если
-        // выход занят, роняем её в мир
-        if (this.beltFilled >= BELT_SIZE && this.beltType >= 0) {
-            ItemStack belt = unboundtech.common.items.ItemCartridgeBelt
-                    .of(this.beltType);
-            ItemStack out = this.inventory.getStackInSlot(SLOT_OUT);
-            if (out.isEmpty()) {
-                this.inventory.setStackInSlot(SLOT_OUT, belt);
-            } else if (this.world != null && !this.world.isRemote) {
-                net.minecraft.inventory.InventoryHelper.spawnItemStack(
-                        this.world, this.pos.getX(), this.pos.getY() + 1,
-                        this.pos.getZ(), belt);
-            }
+    /** Готовая лента, которой некуда было выйти; ни смена режима, ни слом её не губят. */
+    public ItemStack takeReadyBelt() {
+        if (this.beltFilled < BELT_SIZE || this.beltType < 0) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack belt = ItemCartridgeBelt.of(this.beltType);
+        this.beltFilled = 0;
+        this.beltType = -1;
+        return belt;
+    }
+
+    /** Ключ (§9): смена режима; прерывание ленты сбрасывает прогресс. Возвращает новый режим. */
+    public int toggleMode() {
+        ItemStack belt = this.takeReadyBelt();
+        if (this.inventory.getStackInSlot(SLOT_OUT).isEmpty()) {
+            this.inventory.setStackInSlot(SLOT_OUT, belt);
+        } else if (this.world != null && !this.world.isRemote) {
+            InventoryHelper.spawnItemStack(this.world, this.pos.getX(), this.pos.getY() + 1,
+                    this.pos.getZ(), belt);
         }
         this.beltMode = !this.beltMode;
         this.progress = 0;
@@ -291,10 +260,7 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
         this.beltFilled = 0;
         this.beltType = -1;
         this.markDirty();
-    }
-
-    public boolean isBeltMode() {
-        return this.beltMode;
+        return this.beltMode ? 1 : 0;
     }
 
     // ================= капабилити предмето-труб =================
@@ -314,99 +280,64 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
         return super.getCapability(capability, facing);
     }
 
-    // ================= синк GUI (ХФ-7) =================
+    // ================= экран =================
 
-    private int stateCode() {
-        ItemStack raw = this.inventory.getStackInSlot(SLOT_RAW);
-        int batch = this.batchSize();
-        if (rawType(raw) < 0
-                || this.inventory.getStackInSlot(SLOT_CASING).getCount() < batch
-                || raw.getCount() < batch) {
-            return 1;   // 🔵 нет сырья
-        }
-        if (!this.canWork()) {
-            return 2;   // 🔵 выход забит / тип ленты не тот
-        }
-        if (!this.sink.canUseEnergy(EU_PER_TICK)) {
-            return 3;   // 🟡 нет EU
-        }
-        return 0;
+    /** Собственные поля: прогресс цикла, набрано в ленту, режим, размер партии. */
+    public static final int OWN_PROGRESS = 0;
+    public static final int OWN_BELT = 1;
+    public static final int OWN_MODE = 2;
+    public static final int OWN_BATCH = 3;
+
+    @Override
+    public ItemStackHandler slots() {
+        return this.inventory;
     }
 
     @Override
-    public int[] syncFields() {
-        return new int[]{(int) this.sink.getEnergyStored(), this.stateCode(),
-                this.progress, this.beltFilled, this.beltMode ? 1 : 0};
+    public int[] slotPlaces() {
+        return new int[]{34, 24, 34, 48, 108, 36};
     }
 
     @Override
-    public void applySyncField(int index, int value) {
-        switch (index) {
-            case 0: this.guiEnergy = value; break;
-            case 1: this.guiState = value; break;
-            case 2: this.guiProgress = value; break;
-            case 3: this.guiBeltFilled = value; break;
-            case 4: this.guiMode = value; break;
-            default: break;
-        }
+    public int[] snapshot() {
+        int[] f = fields(4, this.sink.getEnergyStored(), this.state(), 0);
+        f[F_OWN + OWN_PROGRESS] = this.progress;
+        f[F_OWN + OWN_BELT] = this.beltFilled;
+        f[F_OWN + OWN_MODE] = this.beltMode ? 1 : 0;
+        f[F_OWN + OWN_BATCH] = this.batchSize();
+        return f;
     }
 
     @Override
-    public double gaugeEnergy() {
-        return this.world != null && this.world.isRemote
-                ? this.guiEnergy : this.sink.getEnergyStored();
+    public int energyCapacity() {
+        return (int) CAPACITY;
     }
 
     @Override
-    public double gaugeCapacity() {
-        return CAPACITY;
+    protected ITextComponent describe(int[] f) {
+        int batch = f[F_OWN + OWN_BATCH];
+        switch (f[F_STATE]) {
+            case NO_CASINGS: return this.say(TextFormatting.AQUA, "no_casings", batch);
+            case NO_RAW: return this.say(TextFormatting.AQUA, "no_raw", batch);
+            case OUTPUT_FULL: return this.say(TextFormatting.RED, "output_full");
+            case OTHER_BELT: return this.say(TextFormatting.RED, "other_belt");
+            case NO_ENERGY: return this.say(TextFormatting.YELLOW, "no_energy", EU_PER_TICK);
+            default: return f[F_OWN + OWN_MODE] == 0 ? this.say(TextFormatting.GREEN, "working")
+                    : this.say(TextFormatting.GREEN, "working_belt",
+                            f[F_OWN + OWN_BELT], BELT_SIZE);
+        }
     }
 
-    public int guiProgress() {
-        return this.guiProgress;
-    }
-
-    public int guiBeltFilled() {
-        return this.guiBeltFilled;
-    }
-
-    public boolean guiBeltMode() {
-        return this.guiMode != 0;
-    }
-
-    // ================= статус =================
-
+    /** Кнопки экрана: 0 — патроны, 1 — лента. */
     @Override
-    public String getStatusLine() {
-        if (this.world != null && this.world.isRemote) {
-            return this.clientStatusLine();
+    public boolean onButton(EntityPlayer player, int id) {
+        if (id < 0 || id > 1) {
+            return false;
         }
-        int eu = (int) this.sink.getEnergyStored();
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
-        String head = this.beltMode
-                ? "Линия [лента " + this.beltFilled + " / " + BELT_SIZE + "]"
-                : "Линия [патроны]";
-        switch (this.stateCode()) {
-            case 1: return "§b" + head + ": ждёт гильзы и сырьё" + tail;
-            case 2: return "§b" + head + ": выход забит" + tail;
-            case 3: return "§e" + head + ": нет энергии — цикл замер" + tail;
-            default: return "§a" + head + ": работает, цикл "
-                    + this.progress + " / " + CYCLE_TICKS + tail;
+        if (this.beltMode != (id == 1)) {
+            this.toggleMode();
         }
-    }
-
-    private String clientStatusLine() {
-        String tail = ". Буфер " + this.guiEnergy + " / " + (int) CAPACITY + " EU";
-        String head = this.guiBeltMode()
-                ? "Линия [лента " + this.guiBeltFilled + " / " + BELT_SIZE + "]"
-                : "Линия [патроны]";
-        switch (this.guiState) {
-            case 1: return "§b" + head + ": ждёт гильзы и сырьё" + tail;
-            case 2: return "§b" + head + ": выход забит" + tail;
-            case 3: return "§e" + head + ": нет энергии — цикл замер" + tail;
-            default: return "§a" + head + ": работает, цикл "
-                    + this.guiProgress + " / " + CYCLE_TICKS + tail;
-        }
+        return true;
     }
 
     // ================= NBT =================
@@ -415,7 +346,9 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
     public void readCustomNBT(NBTTagCompound tag) {
         super.readCustomNBT(tag);
         this.sink.readFromNBT(tag);
-        this.inventory.deserializeNBT(tag.getCompoundTag("UTInv"));
+        if (tag.hasKey("UTInv")) {   // у дропа из-под ключа вещей нет
+            this.inventory.deserializeNBT(tag.getCompoundTag("UTInv"));
+        }
         this.beltMode = tag.getBoolean("UTBeltMode");
         this.progress = tag.getInteger("UTProgress");
         this.beltFilled = tag.getInteger("UTBeltFilled");
@@ -441,9 +374,13 @@ public class TileCartridgeLine extends TileMachine implements ITickable,
     @Override
     public void writeWrenchNBT(NBTTagCompound tag) {
         // Shift-ПКМ ключом: разборка с СОХРАНЕНИЕМ буферов (§9). Вещи из
-        // слотов выпадают рядом (BlockCartridgeLine.breakBlock).
+        // слотов выпадают рядом (BlockMachineBase.breakBlock).
         this.sink.writeToNBT(tag);
         this.writeState(tag);
+        if (this.beltFilled >= BELT_SIZE) {   // готовая лента выпадает сама (breakBlock)
+            tag.setInteger("UTBeltFilled", 0);
+            tag.setInteger("UTBeltType", -1);
+        }
     }
 
     @Override

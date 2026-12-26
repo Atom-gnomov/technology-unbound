@@ -3,6 +3,7 @@ package unboundtech.common.tiles;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import thaumcraft.api.TileThaumcraft;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
@@ -14,7 +15,7 @@ import thaumcraft.api.aspects.IEssentiaTransport;
  * {@code IAspectContainer}/{@code IEssentiaTransport} — порт отвечает
  * этими интерфейсами, пересылая всё контроллеру своей структуры.
  */
-public class TileVaultGolemPort extends TileMachine
+public class TileVaultGolemPort extends TileThaumcraft
         implements IAspectContainer, IEssentiaTransport {
 
     private static final int SEARCH_RADIUS = 2;

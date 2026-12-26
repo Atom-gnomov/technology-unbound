@@ -4,7 +4,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 import unboundtech.common.tiles.TileFluxCondenser;
 
@@ -29,22 +28,15 @@ public class BlockFluxCondenser extends BlockMachineBase {
      * постановке.
      */
     @Override
+    protected boolean hasModes() {
+        return true;
+    }
+
+    @Override
     public boolean setFacing(World world, BlockPos pos, EnumFacing newDirection,
                              EntityPlayer player) {
-        if (world.isRemote) {
-            return true;
-        }
         TileEntity tile = world.getTileEntity(pos);
-        if (!(tile instanceof TileFluxCondenser)) {
-            return false;
-        }
-        TileFluxCondenser.Mode mode = ((TileFluxCondenser) tile).toggleMode();
-        if (player != null) {
-            player.sendStatusMessage(new TextComponentString("§5Режим: "
-                    + (mode == TileFluxCondenser.Mode.CONDENSE
-                            ? "конденсация (муть → ток)"
-                            : "сгущение (муть + ток → Флюкс-Заряд)")), true);
-        }
-        return true;
+        return tile instanceof TileFluxCondenser && switchMode(world, player, "flux_condenser",
+                () -> ((TileFluxCondenser) tile).toggleMode().ordinal());
     }
 }

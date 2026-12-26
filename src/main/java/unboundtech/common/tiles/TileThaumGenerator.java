@@ -3,10 +3,13 @@ package unboundtech.common.tiles;
 import ic2.api.energy.prefab.BasicSource;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.chunk.Chunk;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -28,51 +31,7 @@ import unboundtech.energy.EnergyCanon;
  * обоснование — LORE_RESONANCE_LIMITS), иначе узел обставлялся бы кольцом
  * машин и превращался в ферму.
  */
-public class TileThaumGenerator extends TileMachine implements ITickable,
-        IMachineStatus, unboundtech.common.gui.ISyncedMachine,
-        unboundtech.common.gui.IEnergyGauge {
-
-    /** Клиентские копии полей GUI — живут от контейнера (ХФ-7).
-     *  Ревью каркаса №2/№3: статус-строка обязана строиться ТОЛЬКО из
-     *  них — прочие поля клиентского тайла обновляются редко, а
-     *  NodeCache на клиенте заморожен и трогать его нельзя. */
-    private int guiEnergy;
-    private boolean guiInterfered;
-    private boolean guiWorking;
-    private boolean guiNodeFound;
-
-    @Override
-    public int[] syncFields() {
-        return new int[]{
-                (int) this.getEnergyStored(),
-                this.interfered ? 1 : 0,
-                this.activeHold > 0 ? 1 : 0,
-                this.nodeCache.nodes(this.world, this.pos, this.counter)
-                        .isEmpty() ? 0 : 1,
-        };
-    }
-
-    @Override
-    public void applySyncField(int index, int value) {
-        switch (index) {
-            case 0: this.guiEnergy = value; break;
-            case 1: this.guiInterfered = value != 0; break;
-            case 2: this.guiWorking = value != 0; break;
-            case 3: this.guiNodeFound = value != 0; break;
-            default: break;
-        }
-    }
-
-    @Override
-    public double gaugeEnergy() {
-        return this.world != null && this.world.isRemote
-                ? this.guiEnergy : this.getEnergyStored();
-    }
-
-    @Override
-    public double gaugeCapacity() {
-        return CAPACITY;
-    }
+public class TileThaumGenerator extends TileMachine implements ITickable {
 
     /** Буфер: 10 «порций» ауры, tier 1 (LV, 32 EU/t на выход). */
     public static final double CAPACITY = 20_000.0;
@@ -188,6 +147,8 @@ public class TileThaumGenerator extends TileMachine implements ITickable,
         this.counter++;
 
         if (this.counter % INTERFERENCE_INTERVAL == 0) {
+            // Полная или заглушенная машина узел не пробует, а исчезнуть он может.
+            this.nodeCache.markStaleIfNodesGone(this.world);
             this.interfered = this.hasNeighbouringGenerator();
             if (this.interfered) {
                 // Одиночная красная искра у полоски, не чаще раза в 100 тиков.
@@ -236,12 +197,7 @@ public class TileThaumGenerator extends TileMachine implements ITickable,
             }
             for (Aspect aspect : FUEL_ASPECTS) {
                 int available = aspects.getAmount(aspect);
-                // Минимум 1: у стороннего узла ёмкость аспекта может быть 0,
-                // и тогда пол выродился бы в ноль, а аспект исчез бы навсегда
-                // (реген узла обходит только aspectsBase).
-                int floor = Math.max(1,
-                        (int) Math.ceil(node.getNodeVisBase(aspect) * NODE_FLOOR));
-                if (available - 1 < floor) {
+                if (available - 1 < floor(node, aspect)) {
                     continue;
                 }
                 if (!node.takeFromContainer(aspect, 1)) {
@@ -259,6 +215,15 @@ public class TileThaumGenerator extends TileMachine implements ITickable,
         // за 600 тиков), поэтому пересканируем мир только если узлы исчезли.
         this.nodeCache.markStaleIfNodesGone(this.world);
         return false;
+    }
+
+    /**
+     * Ниже этого уровня генератор узел не трогает. Минимум 1: у стороннего
+     * узла ёмкость аспекта может быть 0, и тогда пол выродился бы в ноль, а
+     * аспект исчез бы навсегда (реген узла обходит только aspectsBase).
+     */
+    private static int floor(INode node, Aspect aspect) {
+        return Math.max(1, (int) Math.ceil(node.getNodeVisBase(aspect) * NODE_FLOOR));
     }
 
     /** @return true, если рядом есть ещё один генератор (обе машины глохнут). */
@@ -301,48 +266,103 @@ public class TileThaumGenerator extends TileMachine implements ITickable,
         BlockMachineBase.setActive(this.world, this.pos, value);
     }
 
-    /** Для тултипа/гогглов: машина заглушена соседним генератором. */
-    public boolean isInterfered() {
-        return this.interfered;
+    // ================= экран =================
+
+    /** Собственные поля: пары «сейчас, пол» по FUEL_ASPECTS, путь до узла, выручка. */
+    public static final int OWN_FUEL = 0;
+    public static final int OWN_DISTANCE = 4;
+    public static final int OWN_GAIN = 5;
+
+    private static final int INTERFERED = 1;
+    private static final int FULL = 2;
+    private static final int NO_NODE = 3;
+    private static final int NO_FUEL = 4;
+    private static final int DRAINED = 5;
+
+    public static Aspect fuel(int index) {
+        return FUEL_ASPECTS[index];
     }
 
-    // ================= IMachineStatus =================
+    /** Узел, из которого генератор будет брать: первый с топливом, иначе первый живой. */
+    @Nullable
+    private BlockPos sourceNode() {
+        BlockPos any = null;
+        for (BlockPos at : this.nodeCache.nodes(this.world, this.pos, this.counter)) {
+            INode node = NodeCache.nodeAt(this.world, at);
+            if (node == null) {
+                continue;
+            }
+            for (Aspect aspect : FUEL_ASPECTS) {
+                if (NodeCache.amount(node, aspect) - 1 >= floor(node, aspect)) {
+                    return at;
+                }
+            }
+            if (any == null || !hasFuel(NodeCache.nodeAt(this.world, any)) && hasFuel(node)) {
+                any = at;
+            }
+        }
+        return any;
+    }
+
+    /** Есть ли в узле топливо вообще, пусть и вычерпанное до пола. */
+    private static boolean hasFuel(INode node) {
+        for (Aspect aspect : FUEL_ASPECTS) {
+            if (node.getNodeVisBase(aspect) > 0 || NodeCache.amount(node, aspect) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int state(@Nullable INode node) {
+        if (this.interfered) {
+            return INTERFERED;
+        }
+        if (this.source.getEnergyStored() > CAPACITY - EnergyCanon.EU_PER_NODE_ASPECT_SELL) {
+            return FULL;
+        }
+        if (node == null) {
+            return NO_NODE;
+        }
+        if (this.activeHold > 0) {
+            return WORKING;
+        }
+        return hasFuel(node) ? DRAINED : NO_FUEL;
+    }
 
     @Override
-    public String getStatusLine() {
-        if (this.world != null && this.world.isRemote) {
-            return this.clientStatusLine();
+    public int[] snapshot() {
+        BlockPos at = this.sourceNode();
+        INode node = at == null ? null : NodeCache.nodeAt(this.world, at);
+        int[] f = fields(6, this.source.getEnergyStored(), this.state(node), 0);
+        if (node != null) {
+            for (int i = 0; i < FUEL_ASPECTS.length; i++) {
+                int amount = NodeCache.amount(node, FUEL_ASPECTS[i]);
+                boolean present = amount > 0 || node.getNodeVisBase(FUEL_ASPECTS[i]) > 0;
+                f[F_OWN + OWN_FUEL + 2 * i] = amount;
+                f[F_OWN + OWN_FUEL + 2 * i + 1] = present ? floor(node, FUEL_ASPECTS[i]) : 0;
+            }
+            f[F_OWN + OWN_DISTANCE] = NodeCache.distance(this.pos, at);
         }
-        int eu = (int) this.source.getEnergyStored();
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
-        if (this.interfered) {
-            return "§cГенератор: резонансная интерференция — рядом второй" + tail;
-        }
-        if (eu >= CAPACITY - EnergyCanon.EU_PER_NODE_ASPECT_SELL) {
-            return "§bГенератор: буфер полон" + tail;
-        }
-        if (this.nodeCache.nodes(this.world, this.pos, this.counter).isEmpty()) {
-            return "§cГенератор: нет узла в радиусе 8 блоков" + tail;
-        }
-        return (this.activeHold > 0 ? "§aГенератор: работает"
-                : "§eГенератор: ждёт регенерации узла") + tail;
+        f[F_OWN + OWN_GAIN] = EnergyCanon.EU_PER_NODE_ASPECT_SELL;
+        return f;
     }
 
-    /** Клиентская строка — только из полей, синкнутых контейнером. */
-    private String clientStatusLine() {
-        int eu = this.guiEnergy;
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
-        if (this.guiInterfered) {
-            return "§cГенератор: резонансная интерференция — рядом второй" + tail;
+    @Override
+    public int energyCapacity() {
+        return (int) CAPACITY;
+    }
+
+    @Override
+    protected ITextComponent describe(int[] f) {
+        switch (f[F_STATE]) {
+            case INTERFERED: return this.say(TextFormatting.RED, "interfered", INTERFERENCE_RADIUS);
+            case FULL: return this.say(TextFormatting.AQUA, "full");
+            case NO_NODE: return this.say(TextFormatting.RED, "no_node", NodeCache.RADIUS);
+            case NO_FUEL: return this.say(TextFormatting.RED, "no_fuel");
+            case DRAINED: return this.say(TextFormatting.YELLOW, "drained");
+            default: return this.say(TextFormatting.GREEN, "working");
         }
-        if (eu >= CAPACITY - EnergyCanon.EU_PER_NODE_ASPECT_SELL) {
-            return "§bГенератор: буфер полон" + tail;
-        }
-        if (!this.guiNodeFound) {
-            return "§cГенератор: нет узла в радиусе 8 блоков" + tail;
-        }
-        return (this.guiWorking ? "§aГенератор: работает"
-                : "§eГенератор: ждёт регенерации узла") + tail;
     }
 
     @Override

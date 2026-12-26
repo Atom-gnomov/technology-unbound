@@ -1,8 +1,8 @@
 package unboundtech.common.tiles;
 
 import ic2.api.energy.prefab.BasicSink;
-import java.util.ArrayList;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -11,10 +11,13 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import unboundtech.common.blocks.BlockEssentiaConduit;
+import unboundtech.common.gui.AspectIds;
 
 /**
  * Шинный Узел (`05_objects/bus_node.md`): держит по глотку каждого смысла
@@ -31,96 +34,7 @@ import unboundtech.common.blocks.BlockEssentiaConduit;
  *  - порядок обслуживания строго алфавитный по тегу аспекта (§4.2).
  */
 public class TileBusNode extends TileMachine
-        implements ITickable, IMachineStatus, IEssentiaTransport,
-        unboundtech.common.gui.ISyncedMachine, unboundtech.common.gui.IEnergyGauge {
-
-    /** Клиентские копии полей GUI (ХФ-7). */
-    private int guiEnergy;
-    private int guiState;
-    private int guiPipes;
-    private int guiChannels;
-    private final int[] guiBuffers = new int[12];
-
-    private int stateCode() {
-        if (this.lineChannels <= 0) {
-            return 1;
-        }
-        if (this.pipeCount > Math.min(MAX_PIPE_SIDES, this.lineChannels)) {
-            return 2;
-        }
-        if (!this.sink.canUseEnergy(EU_PER_UNIT)) {
-            return 3;
-        }
-        return 0;
-    }
-
-    @Override
-    public int[] syncFields() {
-        int[] fields = new int[16];
-        fields[0] = (int) this.sink.getEnergyStored();
-        fields[1] = this.stateCode();
-        fields[2] = this.pipeCount;
-        fields[3] = Math.min(MAX_PIPE_SIDES, this.lineChannels);
-        // 6 боковых буферов: цвет аспекта (или -1) + количество
-        for (int i = 0; i < 6; i++) {
-            fields[4 + 2 * i] = this.bufAspect[i] == null
-                    ? -1 : this.bufAspect[i].getColor();
-            fields[5 + 2 * i] = this.bufAmount[i];
-        }
-        return fields;
-    }
-
-    @Override
-    public void applySyncField(int index, int value) {
-        switch (index) {
-            case 0: this.guiEnergy = value; break;
-            case 1: this.guiState = value; break;
-            case 2: this.guiPipes = value; break;
-            case 3: this.guiChannels = value; break;
-            default:
-                if (index >= 4 && index < 16) {
-                    this.guiBuffers[index - 4] = value;
-                }
-                break;
-        }
-    }
-
-    @Override
-    public double gaugeEnergy() {
-        return this.world != null && this.world.isRemote
-                ? this.guiEnergy : this.sink.getEnergyStored();
-    }
-
-    @Override
-    public double gaugeCapacity() {
-        return CAPACITY;
-    }
-
-    public int guiBufferColor(int side) {
-        return this.guiBuffers[2 * side];
-    }
-
-    public int guiBufferAmount(int side) {
-        return this.guiBuffers[2 * side + 1];
-    }
-
-    /** Клиентская строка — только из синкнутых полей (ХФ-7). */
-    private String clientStatusLine() {
-        String tail = ". Буфер " + this.guiEnergy + " / " + (int) CAPACITY + " EU";
-        switch (this.guiState) {
-            case 1: return "§cУзел: нет кабеля линии" + tail;
-            case 2: return "§cУзел: каналов не хватает — " + this.guiPipes
-                    + " труб, " + this.guiChannels + " каналов" + tail;
-            case 3: return "§eУзел: копит EU" + tail;
-            default: break;
-        }
-        int held = 0;
-        for (int i = 0; i < 6; i++) {
-            held += this.guiBuffers[2 * i + 1];
-        }
-        return "§aУзел: " + this.guiPipes + " труб, линия на " + this.guiChannels
-                + " каналов, в буферах " + held + tail;
-    }
+        implements ITickable, IEssentiaTransport {
 
     /** §5: буфер 4 000 EU, вход LV. */
     public static final double CAPACITY = 4_000.0;
@@ -511,31 +425,82 @@ public class TileBusNode extends TileMachine
         return false;
     }
 
-    // ================= IMachineStatus =================
+    // ================= экран =================
 
-    @Override
-    public String getStatusLine() {
-        if (this.world != null && this.world.isRemote) {
-            return this.clientStatusLine();
-        }
-        int eu = (int) this.sink.getEnergyStored();
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
+    /** Собственные поля: трубы, каналы, концы линии и тройки «вид, номер, запас» по сторонам. */
+    public static final int OWN_PIPES = 0;
+    public static final int OWN_CHANNELS = 1;
+    public static final int OWN_ENDS = 2;
+    public static final int OWN_SIDES = 3;
+
+    /** Что стоит с этой стороны узла. */
+    public static final int SIDE_EMPTY = 0;
+    public static final int SIDE_PIPE = 1;
+    public static final int SIDE_IDLE_PIPE = 2;
+    public static final int SIDE_CABLE = 3;
+
+    private static final int NO_CABLE = 1;
+    private static final int NO_PIPES = 2;
+    private static final int FEW_CHANNELS = 3;
+    private static final int NO_ENDS = 4;
+    private static final int NO_ENERGY = 5;
+
+    /** Сколько труб узел обслужит на этой линии. */
+    private int channels() {
+        return Math.min(MAX_PIPE_SIDES, this.lineChannels);
+    }
+
+    private int state() {
         if (this.lineChannels <= 0) {
-            return "§cУзел: нет кабеля линии" + tail;
+            return NO_CABLE;
         }
-        if (this.pipeCount > Math.min(MAX_PIPE_SIDES, this.lineChannels)) {
-            return "§cУзел: каналов не хватает — " + this.pipeCount + " труб, "
-                    + Math.min(MAX_PIPE_SIDES, this.lineChannels) + " каналов" + tail;
+        if (this.pipeCount <= 0) {
+            return NO_PIPES;
         }
         if (!this.sink.canUseEnergy(EU_PER_UNIT)) {
-            return "§eУзел: копит EU" + tail;
+            return NO_ENERGY;
         }
-        int held = 0;
-        for (int amount : this.bufAmount) {
-            held += amount;
+        if (this.endpoints.isEmpty()) {
+            return NO_ENDS;
         }
-        return "§aУзел: " + this.pipeCount + " труб, линия на " + this.lineChannels
-                + " каналов, в буферах " + held + tail;
+        return this.pipeCount > this.channels() ? FEW_CHANNELS : WORKING;
+    }
+
+    @Override
+    public int[] snapshot() {
+        int[] f = fields(OWN_SIDES + 18, this.sink.getEnergyStored(), this.state(), 0);
+        f[F_OWN + OWN_PIPES] = this.pipeCount;
+        f[F_OWN + OWN_CHANNELS] = this.channels();
+        f[F_OWN + OWN_ENDS] = this.endpoints.size();
+        List<EnumFacing> served = java.util.Arrays.asList(this.servedSides());
+        for (EnumFacing side : EnumFacing.VALUES) {
+            int at = F_OWN + OWN_SIDES + 3 * side.getIndex();
+            f[at] = BlockEssentiaConduit.joins(this.world, this.pos.offset(side)) ? SIDE_CABLE
+                    : !this.isPipe(side) ? SIDE_EMPTY
+                    : served.contains(side) ? SIDE_PIPE : SIDE_IDLE_PIPE;
+            f[at + 1] = AspectIds.of(this.bufAspect[side.getIndex()]);
+            f[at + 2] = this.bufAmount[side.getIndex()];
+        }
+        return f;
+    }
+
+    @Override
+    public int energyCapacity() {
+        return (int) CAPACITY;
+    }
+
+    @Override
+    protected ITextComponent describe(int[] f) {
+        switch (f[F_STATE]) {
+            case NO_CABLE: return this.say(TextFormatting.RED, "no_cable");
+            case NO_PIPES: return this.say(TextFormatting.AQUA, "no_pipes");
+            case FEW_CHANNELS: return this.say(TextFormatting.RED, "few_channels",
+                    f[F_OWN + OWN_PIPES], f[F_OWN + OWN_CHANNELS]);
+            case NO_ENDS: return this.say(TextFormatting.RED, "no_ends");
+            case NO_ENERGY: return this.say(TextFormatting.YELLOW, "no_energy", EU_PER_UNIT);
+            default: return this.say(TextFormatting.GREEN, "working",
+                    f[F_OWN + OWN_PIPES], f[F_OWN + OWN_ENDS]);
+        }
     }
 
     @Override

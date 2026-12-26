@@ -14,7 +14,6 @@ import unboundtech.common.tiles.TileSingulator;
 /**
  * Сингулятор (`singulator.md` §9): ПКМ жезлом — вставить в вилку;
  * Shift-ПКМ пустой рукой — забрать; ПКМ пустой рукой — GUI (ХФ-7).
- * Слом блока с жезлом внутри роняет жезл отдельным предметом (§10).
  */
 public class BlockSingulator extends BlockMachineBase {
 
@@ -40,9 +39,9 @@ public class BlockSingulator extends BlockMachineBase {
         TileSingulator singulator = (TileSingulator) tile;
         ItemStack held = player.getHeldItem(hand);
         // жезлом — в вилку (быстрый путь §9)
-        if (held.getItem() instanceof ItemWandCasting) {
+        if (held.getItem() instanceof ItemWandCasting && !singulator.hasWand()) {
             if (!world.isRemote) {
-                singulator.insertWand(player, held);
+                singulator.insertWand(held);
             }
             return true;
         }
@@ -56,18 +55,5 @@ public class BlockSingulator extends BlockMachineBase {
         // пустая рука без шифта — GUI каркаса
         return super.onBlockActivated(world, pos, state, player, hand,
                 facing, hitX, hitY, hitZ);
-    }
-
-    @Override
-    public void breakBlock(World world, BlockPos pos, IBlockState state) {
-        TileEntity tile = world.getTileEntity(pos);
-        if (tile instanceof TileSingulator) {
-            ItemStack wand = ((TileSingulator) tile).takeWandForDrop();
-            if (!wand.isEmpty()) {
-                net.minecraft.inventory.InventoryHelper.spawnItemStack(world,
-                        pos.getX(), pos.getY(), pos.getZ(), wand);
-            }
-        }
-        super.breakBlock(world, pos, state);
     }
 }

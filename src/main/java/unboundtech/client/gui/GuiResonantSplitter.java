@@ -2,14 +2,11 @@ package unboundtech.client.gui;
 
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import thaumcraft.api.aspects.Aspect;
 import unboundtech.common.gui.ContainerMachine;
 import unboundtech.common.tiles.TileResonantSplitter;
 
-/**
- * Экран Резонансного Расщепителя (#15): EU-шкала каркаса + вход
- * (цвет аспекта), горизонтальный прогресс цикла, два выхода цветами
- * компонентов. Серый бар = аспект не выбран.
- */
+/** Расщепитель: составной аспект слева, его половины справа. */
 @SideOnly(Side.CLIENT)
 public class GuiResonantSplitter extends GuiMachine {
 
@@ -17,26 +14,21 @@ public class GuiResonantSplitter extends GuiMachine {
         super(container);
     }
 
-    private static int colourOr(int colour, int fallback) {
-        return colour >= 0 ? colour : fallback;
-    }
-
     @Override
-    protected void drawWidgets(int mouseX, int mouseY) {
-        TileResonantSplitter splitter = (TileResonantSplitter) this.tile;
-        double buffer = TileResonantSplitter.BUFFER;
-        this.drawFramedBar(28, GAUGE_Y, 8, GAUGE_H,
-                splitter.guiInAmount() / buffer,
-                colourOr(splitter.guiInColor(), 0x555566));
-        this.drawFramedBarH(48, GAUGE_Y + GAUGE_H / 2 - 3, 56, 6,
-                splitter.guiProgress()
-                        / (double) TileResonantSplitter.CYCLE_TICKS,
-                0xB48E3C);
-        this.drawFramedBar(112, GAUGE_Y, 8, GAUGE_H,
-                splitter.guiAmtA() / buffer,
-                colourOr(splitter.guiColA(), 0x555566));
-        this.drawFramedBar(128, GAUGE_Y, 8, GAUGE_H,
-                splitter.guiAmtB() / buffer,
-                colourOr(splitter.guiColB(), 0x555566));
+    protected void drawMachine() {
+        Aspect input = this.tile.aspectField(TileResonantSplitter.OWN_INPUT);
+        String limit = this.text("buffer", TileResonantSplitter.BUFFER);
+        this.aspect(47, 42, input, this.tile.field(TileResonantSplitter.OWN_INPUT + 1),
+                input == null ? this.text("input") : limit);
+        this.arrow(70, 46, 40, this.tile.field(TileResonantSplitter.OWN_PROGRESS)
+                / (double) TileResonantSplitter.CYCLE_TICKS);
+        Aspect[] parts = input == null ? null : input.getComponents();
+        for (int i = 0; i < 2; i++) {
+            Aspect held = this.tile.aspectField(TileResonantSplitter.OWN_OUTPUT + 2 * i);
+            boolean soon = held == null && parts != null && parts.length == 2;
+            this.aspect(118, 30 + 25 * i, soon ? parts[i] : held,
+                    this.tile.field(TileResonantSplitter.OWN_OUTPUT + 2 * i + 1), soon,
+                    soon || held == null ? this.text("output") : limit);
+        }
     }
 }

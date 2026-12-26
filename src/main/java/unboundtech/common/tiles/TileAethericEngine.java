@@ -6,10 +6,13 @@ import java.util.List;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.nodes.INode;
 import unboundtech.common.blocks.BlockMachineBase;
+import unboundtech.common.gui.AspectIds;
 import unboundtech.energy.EnergyCanon;
 
 /**
@@ -24,45 +27,7 @@ import unboundtech.energy.EnergyCanon;
  * угасающих узлов — отдельное исследование поздних фаз, здесь узел лишь
  * заполняется до своего собственного потолка.
  */
-public class TileAethericEngine extends TileMachine implements ITickable,
-        IMachineStatus, unboundtech.common.gui.ISyncedMachine,
-        unboundtech.common.gui.IEnergyGauge {
-
-    /** Клиентские копии полей GUI (уроки ревью каркаса №1-№3). */
-    private int guiEnergy;
-    private boolean guiActive;
-    private boolean guiNodeFound;
-
-    @Override
-    public int[] syncFields() {
-        return new int[]{
-                (int) this.getEnergyStored(),
-                this.active ? 1 : 0,
-                this.nodeCache.nodes(this.world, this.pos, this.counter)
-                        .isEmpty() ? 0 : 1,
-        };
-    }
-
-    @Override
-    public void applySyncField(int index, int value) {
-        switch (index) {
-            case 0: this.guiEnergy = value; break;
-            case 1: this.guiActive = value != 0; break;
-            case 2: this.guiNodeFound = value != 0; break;
-            default: break;
-        }
-    }
-
-    @Override
-    public double gaugeEnergy() {
-        return this.world != null && this.world.isRemote
-                ? this.guiEnergy : this.getEnergyStored();
-    }
-
-    @Override
-    public double gaugeCapacity() {
-        return CAPACITY;
-    }
+public class TileAethericEngine extends TileMachine implements ITickable {
 
     /** Буфер: 5 «порций» ауры, tier 2 (MV, приём до 128 EU/t). */
     public static final double CAPACITY = 40_000.0;
@@ -90,6 +55,10 @@ public class TileAethericEngine extends TileMachine implements ITickable,
         boolean working = false;
         if (this.sink.canUseEnergy(EnergyCanon.EU_PER_NODE_ASPECT_BUY)) {
             working = this.rechargeOneAspect();
+        }
+        if (!working) {
+            // И без заряда: иначе экран не заметит узел, появившийся рядом.
+            this.nodeCache.markStaleIfNodesGone(this.world);
         }
         this.setActive(working);
     }
@@ -124,32 +93,29 @@ public class TileAethericEngine extends TileMachine implements ITickable,
                     TileThaumGenerator.packOffset(this.pos, nodePos));
             return true;
         }
-        // Все узлы полны — это норма, а не устаревший кэш (см. NodeCache).
-        this.nodeCache.markStaleIfNodesGone(this.world);
         return false;
     }
 
     /** @return случайный аспект, которого узлу недостаёт до его ёмкости. */
     private Aspect pickMissingAspect(INode node) {
+        List<Aspect> missing = missing(node);
+        return missing.isEmpty() ? null : missing.get(this.world.rand.nextInt(missing.size()));
+    }
+
+    /** Аспекты, которые узел вообще умеет держать; пустой список ТК отдаёт как {null}. */
+    private static Aspect[] base(INode node) {
         AspectList base = node.getAspectsBase();
-        if (base == null || base.size() <= 0) {
-            return null;
-        }
-        AspectList current = node.getAspects();
+        return base == null ? new Aspect[0] : base.getAspects();
+    }
+
+    private static List<Aspect> missing(INode node) {
         List<Aspect> missing = new ArrayList<>();
-        for (Aspect aspect : base.getAspects()) {
-            if (aspect == null) {
-                continue;
-            }
-            int have = current == null ? 0 : current.getAmount(aspect);
-            if (have < node.getNodeVisBase(aspect)) {
+        for (Aspect aspect : base(node)) {
+            if (aspect != null && NodeCache.amount(node, aspect) < node.getNodeVisBase(aspect)) {
                 missing.add(aspect);
             }
         }
-        if (missing.isEmpty()) {
-            return null;
-        }
-        return missing.get(this.world.rand.nextInt(missing.size()));
+        return missing;
     }
 
     private void setActive(boolean value) {
@@ -173,39 +139,85 @@ public class TileAethericEngine extends TileMachine implements ITickable,
         return super.receiveClientEvent(id, param);
     }
 
-    // ================= IMachineStatus =================
+    // ================= экран =================
+
+    /** Собственные поля: чего не хватает (номер, есть, ёмкость), узел целиком, путь. */
+    public static final int OWN_MISSING = 0;
+    public static final int OWN_NODE = 3;
+    public static final int OWN_DISTANCE = 5;
+
+    private static final int NO_NODE = 1;
+    private static final int NODES_FULL = 2;
+    private static final int SAVING = 3;
 
     @Override
-    public String getStatusLine() {
-        if (this.world != null && this.world.isRemote) {
-            return this.clientStatusLine();
+    public int[] snapshot() {
+        BlockPos at = null;
+        Aspect needed = null;
+        for (BlockPos candidate : this.nodeCache.nodes(this.world, this.pos, this.counter)) {
+            INode node = NodeCache.nodeAt(this.world, candidate);
+            if (node == null) {
+                continue;
+            }
+            Aspect lack = emptiest(node, missing(node));
+            if (at == null || lack != null) {
+                at = candidate;
+                needed = lack;
+            }
+            if (lack != null) {
+                break;
+            }
         }
-        int eu = (int) this.sink.getEnergyStored();
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
-        if (eu < EnergyCanon.EU_PER_NODE_ASPECT_BUY) {
-            return "§eДвигатель: накапливает " + eu + " из "
-                    + EnergyCanon.EU_PER_NODE_ASPECT_BUY + " EU на аспект" + tail;
+        int state = at == null ? NO_NODE
+                : needed == null ? NODES_FULL
+                : this.sink.canUseEnergy(EnergyCanon.EU_PER_NODE_ASPECT_BUY) ? WORKING : SAVING;
+        int[] f = fields(6, this.sink.getEnergyStored(), state, EnergyCanon.EU_PER_NODE_ASPECT_BUY);
+        if (at != null) {
+            INode node = NodeCache.nodeAt(this.world, at);
+            f[F_OWN + OWN_MISSING] = AspectIds.of(needed);
+            if (needed != null) {
+                f[F_OWN + OWN_MISSING + 1] = NodeCache.amount(node, needed);
+                f[F_OWN + OWN_MISSING + 2] = node.getNodeVisBase(needed);
+            }
+            for (Aspect aspect : base(node)) {
+                if (aspect != null) {
+                    int cap = node.getNodeVisBase(aspect);
+                    f[F_OWN + OWN_NODE] += Math.min(cap, NodeCache.amount(node, aspect));
+                    f[F_OWN + OWN_NODE + 1] += cap;
+                }
+            }
+            f[F_OWN + OWN_DISTANCE] = NodeCache.distance(this.pos, at);
         }
-        if (this.nodeCache.nodes(this.world, this.pos, this.counter).isEmpty()) {
-            return "§cДвигатель: нет узла в радиусе 8 блоков" + tail;
-        }
-        return (this.active ? "§aДвигатель: заряжает узел"
-                : "§bДвигатель: все узлы полны") + tail;
+        return f;
     }
 
-    /** Клиентская строка — только из синкнутых контейнером полей. */
-    private String clientStatusLine() {
-        int eu = this.guiEnergy;
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
-        if (eu < EnergyCanon.EU_PER_NODE_ASPECT_BUY) {
-            return "§eДвигатель: накапливает " + eu + " из "
-                    + EnergyCanon.EU_PER_NODE_ASPECT_BUY + " EU на аспект" + tail;
+    /** Аспект, которого в узле не хватает сильнее всего. */
+    private static Aspect emptiest(INode node, List<Aspect> missing) {
+        Aspect worst = null;
+        int gap = 0;
+        for (Aspect aspect : missing) {
+            int lack = node.getNodeVisBase(aspect) - NodeCache.amount(node, aspect);
+            if (lack > gap) {
+                gap = lack;
+                worst = aspect;
+            }
         }
-        if (!this.guiNodeFound) {
-            return "§cДвигатель: нет узла в радиусе 8 блоков" + tail;
+        return worst;
+    }
+
+    @Override
+    public int energyCapacity() {
+        return (int) CAPACITY;
+    }
+
+    @Override
+    protected ITextComponent describe(int[] f) {
+        switch (f[F_STATE]) {
+            case NO_NODE: return this.say(TextFormatting.RED, "no_node", NodeCache.RADIUS);
+            case NODES_FULL: return this.say(TextFormatting.AQUA, "nodes_full");
+            case SAVING: return this.say(TextFormatting.YELLOW, "saving");
+            default: return this.say(TextFormatting.GREEN, "working");
         }
-        return (this.guiActive ? "§aДвигатель: заряжает узел"
-                : "§bДвигатель: все узлы полны") + tail;
     }
 
     @Override

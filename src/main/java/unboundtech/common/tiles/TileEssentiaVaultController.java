@@ -8,6 +8,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
@@ -15,6 +17,7 @@ import thaumcraft.api.aspects.IEssentiaTransport;
 import unboundtech.common.blocks.BlockMachineBase;
 import unboundtech.common.blocks.BlockVaultCasing;
 import unboundtech.common.blocks.BlockVaultGolemPort;
+import unboundtech.common.gui.AspectIds;
 
 /**
  * Контроллер Эссентиального Накопителя (`05_objects/essentia_vault.md`):
@@ -29,114 +32,7 @@ import unboundtech.common.blocks.BlockVaultGolemPort;
  * провод». Порядок выдачи — алфавитный (§4.3).
  */
 public class TileEssentiaVaultController extends TileMachine
-        implements ITickable, IMachineStatus, IAspectContainer, IEssentiaTransport,
-        unboundtech.common.gui.ISyncedMachine, unboundtech.common.gui.IEnergyGauge {
-
-    /** Клиентские копии полей GUI (ХФ-7). */
-    private int guiEnergy;
-    private int guiState;
-    private int guiTotal;
-    private final int[] guiAspects = new int[10];
-
-    private int stateCode() {
-        if (!this.formed) {
-            return 1;
-        }
-        if (!this.powered) {
-            return 2;
-        }
-        return 0;
-    }
-
-    /** Топ-5 по ЗАПАСУ (вердикт скептика #16): крупнейшие — в плашки. */
-    private Aspect[] topByAmount() {
-        Aspect[] sorted = this.sortedAspects().clone();
-        java.util.Arrays.sort(sorted, (a, b) ->
-                Integer.compare(this.aspects.getAmount(b),
-                        this.aspects.getAmount(a)));
-        return sorted;
-    }
-
-    @Override
-    public int[] syncFields() {
-        Aspect[] sorted = this.topByAmount();
-        int[] fields = new int[13];
-        fields[0] = (int) this.sink.getEnergyStored();
-        fields[1] = this.stateCode();
-        fields[2] = this.tagAmount();
-        for (int i = 0; i < 5; i++) {
-            boolean has = i < sorted.length;
-            fields[3 + 2 * i] = has ? sorted[i].getColor() : -1;
-            fields[4 + 2 * i] = has ? this.aspects.getAmount(sorted[i]) : 0;
-        }
-        return fields;
-    }
-
-    @Override
-    public void applySyncField(int index, int value) {
-        switch (index) {
-            case 0: this.guiEnergy = value; break;
-            case 1: this.guiState = value; break;
-            case 2: this.guiTotal = value; break;
-            default:
-                if (index >= 3 && index < 13) {
-                    this.guiAspects[index - 3] = value;
-                }
-                break;
-        }
-    }
-
-    @Override
-    public double gaugeEnergy() {
-        return this.world != null && this.world.isRemote
-                ? this.guiEnergy : this.sink.getEnergyStored();
-    }
-
-    @Override
-    public double gaugeCapacity() {
-        return CAPACITY;
-    }
-
-    public int guiTotal() {
-        return this.guiTotal;
-    }
-
-    public int guiAspectColor(int i) {
-        return this.guiAspects[2 * i];
-    }
-
-    public int guiAspectAmount(int i) {
-        return this.guiAspects[2 * i + 1];
-    }
-
-    /** Клиентская строка — только из синкнутых полей (ХФ-7). */
-    private String clientStatusLine() {
-        String tail = ". Буфер " + this.guiEnergy + " / " + (int) CAPACITY + " EU";
-        if (this.guiState == 1) {
-            return "§cНакопитель: структура не собрана — 3x3x3, 25 корпусов,"
-                    + " один голем-порт, контроллер в центре грани" + tail;
-        }
-        if (this.guiState == 2) {
-            return "§cНакопитель: нет энергии — библиотека погашена" + tail;
-        }
-        StringBuilder top = new StringBuilder();
-        for (int i = 0; i < 5; i++) {
-            if (this.guiAspects[2 * i + 1] <= 0) {
-                continue;
-            }
-            if (top.length() > 0) {
-                top.append(", ");
-            }
-            String name = TileInductionCrucible
-                    .aspectNameByColor(this.guiAspects[2 * i]);
-            top.append(name == null ? "?" : name).append(" ")
-                    .append(this.guiAspects[2 * i + 1]);
-        }
-        String state = this.guiTotal >= TOTAL_CAP ? "§cНакопитель: забит — "
-                : "§aНакопитель: занято ";
-        return state + this.guiTotal + " / " + TOTAL_CAP
-                + (top.length() == 0 ? ", пуст" : " — " + top) + tail;
-    }
+        implements ITickable, IAspectContainer, IEssentiaTransport {
 
     /** §5. */
     public static final double CAPACITY = 20_000.0;
@@ -435,40 +331,71 @@ public class TileEssentiaVaultController extends TileMachine
         return this.aspects.getAmount(aspect);
     }
 
-    // ================= IMachineStatus =================
+    // ================= экран =================
 
-    @Override
-    public String getStatusLine() {
-        if (this.world != null && this.world.isRemote) {
-            return this.clientStatusLine();
-        }
-        int eu = (int) this.sink.getEnergyStored();
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
+    /** Сколько аспектов помещается в сетку экрана. */
+    public static final int SHOWN = 15;
+
+    /** Собственные поля: сумма, число видов (оно же расход EU/t) и пары «номер, количество». */
+    public static final int OWN_TOTAL = 0;
+    public static final int OWN_KINDS = 1;
+    public static final int OWN_ASPECTS = 2;
+
+    public static final int NOT_BUILT = 1;
+    private static final int DARK = 2;
+    private static final int NO_ENERGY = 3;
+    private static final int FULL = 4;
+
+    private int state() {
         if (!this.formed) {
-            return "§cНакопитель: структура не собрана — 3x3x3, 25 корпусов,"
-                    + " один голем-порт, контроллер в центре грани" + tail;
+            return NOT_BUILT;
         }
         if (!this.powered) {
-            return "§cНакопитель: нет энергии — библиотека погашена" + tail;
+            return DARK;
         }
-        int total = this.tagAmount();
-        StringBuilder top = new StringBuilder();
-        int shown = 0;
-        for (Aspect aspect : this.topByAmount()) {
-            if (shown >= 5) {
-                break;
-            }
-            if (top.length() > 0) {
-                top.append(", ");
-            }
-            top.append(aspect.getName()).append(" ")
-                    .append(this.aspects.getAmount(aspect));
-            shown++;
+        if (!this.sink.canUseEnergy(EU_PER_UNIT)) {
+            return NO_ENERGY;
         }
-        String state = total >= TOTAL_CAP ? "§cНакопитель: забит — "
-                : "§aНакопитель: занято ";
-        return state + total + " / " + TOTAL_CAP
-                + (top.length() == 0 ? ", пуст" : " — " + top) + tail;
+        return this.tagAmount() >= TOTAL_CAP ? FULL : WORKING;
+    }
+
+    /** Аспекты по убыванию запаса. */
+    private Aspect[] topByAmount() {
+        Aspect[] sorted = this.sortedAspects().clone();
+        java.util.Arrays.sort(sorted, (a, b) ->
+                Integer.compare(this.aspects.getAmount(b),
+                        this.aspects.getAmount(a)));
+        return sorted;
+    }
+
+    @Override
+    public int[] snapshot() {
+        int[] f = fields(OWN_ASPECTS + 2 * SHOWN, this.sink.getEnergyStored(), this.state(), 0);
+        Aspect[] held = this.topByAmount();
+        f[F_OWN + OWN_TOTAL] = this.tagAmount();
+        f[F_OWN + OWN_KINDS] = held.length;
+        for (int i = 0; i < SHOWN && i < held.length; i++) {
+            f[F_OWN + OWN_ASPECTS + 2 * i] = AspectIds.of(held[i]);
+            f[F_OWN + OWN_ASPECTS + 2 * i + 1] = this.aspects.getAmount(held[i]);
+        }
+        return f;
+    }
+
+    @Override
+    public int energyCapacity() {
+        return (int) CAPACITY;
+    }
+
+    @Override
+    protected ITextComponent describe(int[] f) {
+        switch (f[F_STATE]) {
+            case NOT_BUILT: return this.say(TextFormatting.RED, "not_built");
+            case DARK: return this.say(TextFormatting.RED, "dark", f[F_OWN + OWN_KINDS]);
+            case NO_ENERGY: return this.say(TextFormatting.YELLOW, "no_energy", EU_PER_UNIT);
+            case FULL: return this.say(TextFormatting.RED, "full");
+            default: return f[F_OWN + OWN_KINDS] == 0 ? this.say(TextFormatting.AQUA, "empty")
+                    : this.say(TextFormatting.GREEN, "working", f[F_OWN + OWN_KINDS]);
+        }
     }
 
     @Override

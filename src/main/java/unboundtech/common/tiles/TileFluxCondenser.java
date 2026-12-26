@@ -2,15 +2,19 @@ package unboundtech.common.tiles;
 
 import ic2.api.energy.prefab.BasicSource;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
 import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import unboundtech.common.blocks.BlockMachineBase;
+import unboundtech.common.gui.IMachineButtons;
 import unboundtech.energy.EnergyCanon;
 
 /**
@@ -35,76 +39,7 @@ import unboundtech.energy.EnergyCanon;
  * {@code null} и не разыменовывается.
  */
 public class TileFluxCondenser extends TileMachine
-        implements ITickable, IMachineStatus, IEssentiaTransport,
-        unboundtech.common.gui.ISyncedMachine, unboundtech.common.gui.IEnergyGauge {
-
-    /** Клиентские копии полей GUI (ХФ-7). */
-    private int guiEnergy;
-    private int guiEssentia;
-    private int guiMode;
-    private int guiState;
-
-    private int stateCode() {
-        if (this.mode == Mode.CONDENSE
-                && this.source.getEnergyStored()
-                        > CAPACITY - EnergyCanon.EU_PER_FLUX_ESSENTIA) {
-            return 1;
-        }
-        if (this.essentia < (this.mode == Mode.THICKEN ? THICKEN_ESSENTIA : 1)) {
-            return 2;
-        }
-        if (this.mode == Mode.THICKEN
-                && !this.source.canUseEnergy(EnergyCanon.EU_PER_FLUX_ESSENTIA)) {
-            return 3;
-        }
-        return 0;
-    }
-
-    @Override
-    public int[] syncFields() {
-        return new int[]{(int) this.source.getEnergyStored(), this.essentia,
-                this.mode.ordinal(), this.stateCode()};
-    }
-
-    @Override
-    public void applySyncField(int index, int value) {
-        switch (index) {
-            case 0: this.guiEnergy = value; break;
-            case 1: this.guiEssentia = value; break;
-            case 2: this.guiMode = value; break;
-            case 3: this.guiState = value; break;
-            default: break;
-        }
-    }
-
-    @Override
-    public double gaugeEnergy() {
-        return this.world != null && this.world.isRemote
-                ? this.guiEnergy : this.source.getEnergyStored();
-    }
-
-    @Override
-    public double gaugeCapacity() {
-        return CAPACITY;
-    }
-
-    public int guiEssentia() {
-        return this.guiEssentia;
-    }
-
-    private String clientStatusLine() {
-        String head = "Конденсатор ["
-                + (this.guiMode == Mode.CONDENSE.ordinal()
-                        ? "конденсация" : "сгущение") + "]";
-        String tail = ". Мути: " + this.guiEssentia + " / " + ESSENTIA_BUFFER
-                + ". Буфер " + this.guiEnergy + " / " + (int) CAPACITY + " EU";
-        switch (this.guiState) {
-            case 1: return "§b" + head + ": буфер полон" + tail;
-            case 2: return "§b" + head + ": ждёт эссенцию со скруббера" + tail;
-            case 3: return "§e" + head + ": не хватает EU на сгущение" + tail;
-            default: return "§a" + head + ": работает" + tail;
-        }
-    }
+        implements ITickable, IEssentiaTransport, IMachineButtons {
 
     /** §5: буфер 10 000 EU, выход LV (до 32 EU/t). */
     public static final double CAPACITY = 10_000.0;
@@ -343,30 +278,67 @@ public class TileFluxCondenser extends TileMachine
         return false;
     }
 
-    // ================= IMachineStatus =================
+    // ================= экран =================
+
+    /** Собственные поля: запас мути, режим, выручка за единицу. */
+    public static final int OWN_ESSENTIA = 0;
+    public static final int OWN_MODE = 1;
+    public static final int OWN_GAIN = 2;
+
+    private static final int FULL = 1;
+    private static final int WAITING = 2;
+    private static final int NO_ENERGY = 3;
+
+    private int state() {
+        boolean condense = this.mode == Mode.CONDENSE;
+        if (condense && this.source.getEnergyStored() > CAPACITY - EnergyCanon.EU_PER_FLUX_ESSENTIA) {
+            return FULL;
+        }
+        // Сгущение само тока не получает: без запаса эссенция ему не поможет.
+        if (!condense && !this.source.canUseEnergy(EnergyCanon.EU_PER_FLUX_ESSENTIA)) {
+            return NO_ENERGY;
+        }
+        return this.essentia < (condense ? 1 : THICKEN_ESSENTIA) ? WAITING : WORKING;
+    }
 
     @Override
-    public String getStatusLine() {
-        if (this.world != null && this.world.isRemote) {
-            return this.clientStatusLine();
+    public int[] snapshot() {
+        int[] f = fields(3, this.source.getEnergyStored(), this.state(),
+                this.mode == Mode.THICKEN ? EnergyCanon.EU_PER_FLUX_ESSENTIA : 0);
+        f[F_OWN + OWN_ESSENTIA] = this.essentia;
+        f[F_OWN + OWN_MODE] = this.mode.ordinal();
+        f[F_OWN + OWN_GAIN] = EnergyCanon.EU_PER_FLUX_ESSENTIA;
+        return f;
+    }
+
+    @Override
+    public int energyCapacity() {
+        return (int) CAPACITY;
+    }
+
+    @Override
+    protected ITextComponent describe(int[] f) {
+        boolean condense = f[F_OWN + OWN_MODE] == Mode.CONDENSE.ordinal();
+        switch (f[F_STATE]) {
+            case FULL: return this.say(TextFormatting.AQUA, "full");
+            case WAITING: return this.say(TextFormatting.AQUA, "waiting",
+                    condense ? 1 : THICKEN_ESSENTIA);
+            case NO_ENERGY: return this.say(TextFormatting.YELLOW, "no_energy",
+                    f[F_OWN + OWN_GAIN]);
+            default: return this.say(TextFormatting.GREEN, condense ? "condensing" : "thickening");
         }
-        int eu = (int) this.source.getEnergyStored();
-        String head = "Конденсатор ["
-                + (this.mode == Mode.CONDENSE ? "конденсация" : "сгущение") + "]";
-        String tail = ". Мути: " + this.essentia + " / " + ESSENTIA_BUFFER
-                + ". Буфер " + eu + " / " + (int) CAPACITY + " EU";
-        if (this.mode == Mode.CONDENSE
-                && this.source.getEnergyStored() > CAPACITY - EnergyCanon.EU_PER_FLUX_ESSENTIA) {
-            return "§b" + head + ": буфер полон" + tail;
+    }
+
+    /** Кнопки экрана: номер режима. */
+    @Override
+    public boolean onButton(EntityPlayer player, int id) {
+        if (id < 0 || id >= Mode.values().length) {
+            return false;
         }
-        if (this.essentia < (this.mode == Mode.THICKEN ? THICKEN_ESSENTIA : 1)) {
-            return "§b" + head + ": ждёт эссенцию со скруббера" + tail;
+        if (this.mode.ordinal() != id) {
+            this.toggleMode();
         }
-        if (this.mode == Mode.THICKEN
-                && !this.source.canUseEnergy(EnergyCanon.EU_PER_FLUX_ESSENTIA)) {
-            return "§e" + head + ": не хватает EU на сгущение" + tail;
-        }
-        return "§a" + head + ": работает" + tail;
+        return true;
     }
 
     @Override

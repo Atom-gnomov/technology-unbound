@@ -68,7 +68,7 @@ public final class UTSpiritSpawner {
             }
             if (te instanceof INode) {
                 nodes.add(te.getPos());
-            } else if (te instanceof unboundtech.common.tiles.IMachineStatus) {
+            } else if (te instanceof unboundtech.common.tiles.TileMachine) {
                 IBlockState state = world.getBlockState(te.getPos());
                 if (state.getBlock() instanceof BlockMachineBase
                         && state.getValue(BlockMachineBase.ACTIVE)) {

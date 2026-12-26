@@ -11,6 +11,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.SoundCategory;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -28,6 +30,7 @@ import thaumcraft.common.entities.EntitySpecialItem;
 import thaumcraft.common.lib.TCSounds;
 import thaumcraft.common.lib.crafting.ThaumcraftCraftingManager;
 import unboundtech.common.blocks.BlockMachineBase;
+import unboundtech.common.gui.AspectIds;
 
 /**
  * Индукционный Тигель (`05_objects/induction_crucible.md`): родной тигель,
@@ -45,145 +48,7 @@ import unboundtech.common.blocks.BlockMachineBase;
  * (attemptSmelt), а не по памяти.
  */
 public class TileInductionCrucible extends TileMachine
-        implements ITickable, IMachineStatus, IAspectContainer, IEssentiaTransport,
-        unboundtech.common.gui.ISyncedMachine, unboundtech.common.gui.IEnergyGauge {
-
-    /** Клиентские копии полей GUI — живут от контейнера (ХФ-7). */
-    private int guiEnergy;
-    private int guiHeat;
-    private int guiWater;
-    private int guiTags;
-    private int guiState;
-    private final int[] guiAspects = new int[6];
-
-    /** Код причины простоя для клиентской строки (ХФ-7). */
-    private int stateCode() {
-        if (this.world.isBlockPowered(this.pos)) {
-            return 1;
-        }
-        if (this.tank.getFluidAmount() <= 0) {
-            return 2;
-        }
-        if (!this.sink.canUseEnergy(EU_PER_TICK)) {
-            return 3;
-        }
-        if (!this.isHot()) {
-            return 4;
-        }
-        if (this.tagAmount() >= MAX_TAGS) {
-            return 5;
-        }
-        return 0;
-    }
-
-    @Override
-    public int[] syncFields() {
-        // аспекты едут ЦВЕТОМ: клиент восстанавливает имя поиском по
-        // цвету в реестре (одинаков на обеих сторонах)
-        Aspect[] sorted = this.sortedAspects();
-        int[] fields = new int[]{(int) this.sink.getEnergyStored(), this.heat,
-                this.tank.getFluidAmount(), this.tagAmount(), this.stateCode(),
-                -1, 0, -1, 0, -1, 0};
-        for (int i = 0; i < 3 && i < sorted.length; i++) {
-            fields[5 + 2 * i] = sorted[i].getColor();
-            fields[6 + 2 * i] = this.aspects.getAmount(sorted[i]);
-        }
-        return fields;
-    }
-
-    @Override
-    public void applySyncField(int index, int value) {
-        switch (index) {
-            case 0: this.guiEnergy = value; break;
-            case 1: this.guiHeat = value; break;
-            case 2: this.guiWater = value; break;
-            case 3: this.guiTags = value; break;
-            case 4: this.guiState = value; break;
-            default:
-                if (index >= 5 && index < 11) {
-                    this.guiAspects[index - 5] = value;
-                }
-                break;
-        }
-    }
-
-    @Override
-    public double gaugeEnergy() {
-        return this.world != null && this.world.isRemote
-                ? this.guiEnergy : this.sink.getEnergyStored();
-    }
-
-    @Override
-    public double gaugeCapacity() {
-        return CAPACITY;
-    }
-
-    public int guiHeat() {
-        return this.guiHeat;
-    }
-
-    public int guiWater() {
-        return this.guiWater;
-    }
-
-    public int guiTags() {
-        return this.guiTags;
-    }
-
-    public int guiAspectColor(int i) {
-        return this.guiAspects[2 * i];
-    }
-
-    public int guiAspectAmount(int i) {
-        return this.guiAspects[2 * i + 1];
-    }
-
-    /** Клиентская строка — ТОЛЬКО из синкнутых полей (урок №2/№3). */
-    private String clientStatusLine() {
-        String tail = ". Буфер " + this.guiEnergy + " / " + (int) CAPACITY
-                + " EU, вода " + this.guiWater + " / " + TANK_CAPACITY + " мБ";
-        switch (this.guiState) {
-            case 1: return "§cТигель: заглушен редстоуном" + tail;
-            case 2: return "§cТигель: нет воды" + tail;
-            case 3: return "§eТигель: копит EU" + tail;
-            case 4: return "§eТигель: нагрев " + this.guiHeat + " / " + HEAT_MAX + tail;
-            case 5: return "§cТигель: полон — " + this.guiTags + " / " + MAX_TAGS
-                    + ", слейте остатки" + tail;
-            default: break;
-        }
-        StringBuilder held = new StringBuilder();
-        for (int i = 0; i < 3; i++) {
-            if (this.guiAspects[2 * i + 1] <= 0) {
-                continue;
-            }
-            if (held.length() > 0) {
-                held.append(", ");
-            }
-            String name = aspectNameByColor(this.guiAspects[2 * i]);
-            held.append(name == null ? "?" : name).append(" ")
-                    .append(this.guiAspects[2 * i + 1]);
-        }
-        return "§aТигель: кипит, " + this.guiTags + " / " + MAX_TAGS
-                + (held.length() == 0 ? ", пуст" : " — " + held) + tail;
-    }
-
-    /** Аспект по цвету — реестр одинаков на клиенте и сервере. */
-    static Aspect aspectByColor(int colour) {
-        if (colour < 0) {
-            return null;
-        }
-        for (Aspect aspect : Aspect.aspects.values()) {
-            if (aspect.getColor() == colour) {
-                return aspect;
-            }
-        }
-        return null;
-    }
-
-    static String aspectNameByColor(int colour) {
-        Aspect aspect = aspectByColor(colour);
-        return aspect == null ? null : aspect.getName();
-    }
+        implements ITickable, IAspectContainer, IEssentiaTransport {
 
     /** §5: буфер 10 000 EU, вход LV. */
     public static final double CAPACITY = 10_000.0;
@@ -604,43 +469,71 @@ public class TileInductionCrucible extends TileMachine
         return this.aspects.getAmount(aspect);
     }
 
-    // ================= IMachineStatus =================
+    // ================= экран =================
 
-    @Override
-    public String getStatusLine() {
-        if (this.world != null && this.world.isRemote) {
-            return this.clientStatusLine();
-        }
-        int eu = (int) this.sink.getEnergyStored();
-        String tail = ". Буфер " + eu + " / " + (int) CAPACITY + " EU, вода "
-                + this.tank.getFluidAmount() + " / " + TANK_CAPACITY + " мБ";
+    /** Сколько аспектов помещается в сетку экрана. */
+    public static final int SHOWN = 12;
+
+    /** Собственные поля: жар, вода, сумма, число видов и пары «номер, количество». */
+    public static final int OWN_HEAT = 0;
+    public static final int OWN_WATER = 1;
+    public static final int OWN_TOTAL = 2;
+    public static final int OWN_KINDS = 3;
+    public static final int OWN_ASPECTS = 4;
+
+    private static final int REDSTONE = 1;
+    private static final int NO_WATER = 2;
+    private static final int NO_ENERGY = 3;
+    private static final int HEATING = 4;
+    private static final int FULL = 5;
+
+    private int state() {
         if (this.world.isBlockPowered(this.pos)) {
-            return "§cТигель: заглушен редстоуном" + tail;
+            return REDSTONE;
         }
         if (this.tank.getFluidAmount() <= 0) {
-            return "§cТигель: нет воды" + tail;
+            return NO_WATER;
         }
         if (!this.sink.canUseEnergy(EU_PER_TICK)) {
-            return "§eТигель: копит EU" + tail;
+            return NO_ENERGY;
         }
         if (!this.isHot()) {
-            return "§eТигель: нагрев " + this.heat + " / " + HEAT_MAX + tail;
+            return HEATING;
         }
-        int amount = this.tagAmount();
-        if (amount >= MAX_TAGS) {
-            return "§cТигель: полон — " + amount + " / " + MAX_TAGS
-                    + ", слейте остатки" + tail;
+        return this.tagAmount() >= MAX_TAGS ? FULL : WORKING;
+    }
+
+    @Override
+    public int[] snapshot() {
+        int[] f = fields(OWN_ASPECTS + 2 * SHOWN, this.sink.getEnergyStored(), this.state(), 0);
+        Aspect[] held = this.sortedAspects();
+        f[F_OWN + OWN_HEAT] = this.heat;
+        f[F_OWN + OWN_WATER] = this.tank.getFluidAmount();
+        f[F_OWN + OWN_TOTAL] = this.tagAmount();
+        f[F_OWN + OWN_KINDS] = held.length;
+        for (int i = 0; i < SHOWN && i < held.length; i++) {
+            f[F_OWN + OWN_ASPECTS + 2 * i] = AspectIds.of(held[i]);
+            f[F_OWN + OWN_ASPECTS + 2 * i + 1] = this.aspects.getAmount(held[i]);
         }
-        StringBuilder held = new StringBuilder();
-        for (Aspect aspect : this.sortedAspects()) {
-            if (held.length() > 0) {
-                held.append(", ");
-            }
-            held.append(aspect.getName()).append(" ")
-                    .append(this.aspects.getAmount(aspect));
+        return f;
+    }
+
+    @Override
+    public int energyCapacity() {
+        return (int) CAPACITY;
+    }
+
+    @Override
+    protected ITextComponent describe(int[] f) {
+        switch (f[F_STATE]) {
+            case REDSTONE: return this.say(TextFormatting.RED, "redstone");
+            case NO_WATER: return this.say(TextFormatting.RED, "no_water");
+            case NO_ENERGY: return this.say(TextFormatting.YELLOW, "no_energy", EU_PER_TICK);
+            case HEATING: return this.say(TextFormatting.YELLOW, "heating",
+                    100 * f[F_OWN + OWN_HEAT] / HEAT_MAX);
+            case FULL: return this.say(TextFormatting.RED, "full");
+            default: return this.say(TextFormatting.GREEN, "working");
         }
-        return "§aТигель: кипит, " + amount + " / " + MAX_TAGS
-                + (held.length() == 0 ? ", пуст" : " — " + held) + tail;
     }
 
     @Override

@@ -201,7 +201,7 @@ public class ConverterCanonStaticGuardTest {
         assertTrue("мортира: авто темп 120", mortar.contains("AUTO_COOLDOWN = 120;"));
         assertTrue("мортира: радиус авто 32", mortar.contains("AUTO_RANGE = 32;"));
         assertTrue("мортира: авто тратит 2 патрона",
-                mortar.contains("this.ammoCount -= 2;"));
+                mortar.contains("AUTO_AMMO = 2;"));
         String shell = read(
                 "src/main/java/unboundtech/common/entities/EntityMortarShell.java");
         assertTrue("снаряд: 24 в эпицентре", shell.contains("CORE_DAMAGE = 24.0F;"));

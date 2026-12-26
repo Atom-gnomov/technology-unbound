@@ -1,6 +1,8 @@
 package unboundtech.common.entities;
 
 import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.projectile.EntityThrowable;
@@ -9,9 +11,11 @@ import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import thaumcraft.common.config.ConfigBlocks;
 import unboundtech.common.UTBlocks;
+import unboundtech.common.tiles.TileMechanistMortar;
 
 /**
  * Снаряд Мортиры Механистов (`mechanist_mortar.md` §4.2, §5): летит по
@@ -30,6 +34,10 @@ public class EntityMortarShell extends EntityThrowable {
     private static final int LIFE_TICKS = 200;
 
     private int type = EntityFluxBullet.TYPE_INCENDIARY;
+    /** Режим мортиры и её хозяин: снаряд авто-режима ранит только врагов. */
+    private int mode = TileMechanistMortar.MODE_MANUAL;
+    @Nullable
+    private UUID owner;
 
     public EntityMortarShell(World world) {
         super(world);
@@ -41,9 +49,11 @@ public class EntityMortarShell extends EntityThrowable {
     }
 
     /** Авто-режим: стрелка нет — EntityThrowable(world, null) даёт NPE. */
-    public EntityMortarShell(World world, int type) {
+    public EntityMortarShell(World world, int type, int mode, @Nullable UUID owner) {
         super(world);
         this.type = type;
+        this.mode = mode;
+        this.owner = owner;
     }
 
     @Override
@@ -63,18 +73,41 @@ public class EntityMortarShell extends EntityThrowable {
         }
     }
 
+    /** Кого снаряд не ранит: стрелка, а в авто-режиме и всех, кто не враг. */
+    private boolean spares(EntityLivingBase target) {
+        return target == this.getThrower() || this.mode != TileMechanistMortar.MODE_MANUAL
+                && !TileMechanistMortar.isFoe(target, this.mode, this.owner);
+    }
+
     @Override
     protected void onImpact(RayTraceResult result) {
         if (this.world.isRemote) {
             return;
         }
+        if (result.entityHit instanceof EntityLivingBase ? this.spares((EntityLivingBase) result.entityHit)
+                : result.entityHit != null && this.mode != TileMechanistMortar.MODE_MANUAL) {
+            // Постороннего снаряд пролетает насквозь, но землю под ним заметить обязан.
+            Vec3d from = this.getPositionVector();
+            result = this.world.rayTraceBlocks(from,
+                    from.add(this.motionX, this.motionY, this.motionZ), false, true, false);
+            if (result == null) {
+                return;
+            }
+        }
+        // onImpact зовут до сдвига снаряда, поэтому переносим его в точку удара.
+        // У сущности это её ноги, а на снегу и песке душ они ниже верха блока:
+        // взрыв остался бы внутри него и никого не достал.
+        Vec3d burst = result.entityHit != null ? result.hitVec.add(0, 0.25, 0)
+                : result.hitVec.subtract(new Vec3d(this.motionX, this.motionY, this.motionZ)
+                        .normalize().scale(0.1));
+        this.setPosition(burst.x, burst.y, burst.z);
         float mult = this.type == EntityFluxBullet.TYPE_ILLUMINATING ? 0.5F : 1.0F;
         AxisAlignedBB zone = this.getEntityBoundingBox().grow(BLAST_RADIUS);
         List<EntityLivingBase> hit = this.world
                 .getEntitiesWithinAABB(EntityLivingBase.class, zone);
         for (EntityLivingBase target : hit) {
-            if (target == this.getThrower()) {
-                continue;   // сам наводчик у орудия не в счёт
+            if (this.spares(target)) {
+                continue;
             }
             double dist = target.getDistance(this.posX, this.posY, this.posZ);
             if (dist > BLAST_RADIUS) {
@@ -83,8 +116,8 @@ public class EntityMortarShell extends EntityThrowable {
             // §4.2 канона: потолок защищает ПОЛНОСТЬЮ — цель за
             // блоками не получает ничего (вердикт-ревью №3)
             if (this.world.rayTraceBlocks(
-                    new net.minecraft.util.math.Vec3d(this.posX, this.posY, this.posZ),
-                    new net.minecraft.util.math.Vec3d(target.posX,
+                    new Vec3d(this.posX, this.posY, this.posZ),
+                    new Vec3d(target.posX,
                             target.posY + target.height / 2.0, target.posZ),
                     false, true, false) != null) {
                 continue;
@@ -92,9 +125,11 @@ public class EntityMortarShell extends EntityThrowable {
             // §5: линейный спад 24 → 8 от эпицентра к краю
             float damage = (float) (CORE_DAMAGE
                     - (CORE_DAMAGE - EDGE_DAMAGE) * dist / BLAST_RADIUS) * mult;
-            target.attackEntityFrom(DamageSource.causeThrownDamage(
-                    this, this.getThrower()), damage);
-            if (this.type == EntityFluxBullet.TYPE_INCENDIARY) {
+            if (this.type == EntityFluxBullet.TYPE_VIS) {
+                EntityFluxBullet.strikeThroughArmor(this, this.getThrower(), target, damage);
+            } else if (target.attackEntityFrom(DamageSource.causeThrownDamage(
+                    this, this.getThrower()), damage)
+                    && this.type == EntityFluxBullet.TYPE_INCENDIARY) {
                 target.setFire(5);
             }
         }
@@ -150,11 +185,17 @@ public class EntityMortarShell extends EntityThrowable {
     public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
         tag.setInteger("UTType", this.type);
+        tag.setInteger("UTMode", this.mode);
+        if (this.owner != null) {
+            tag.setUniqueId("UTOwner", this.owner);
+        }
     }
 
     @Override
     public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
         this.type = tag.getInteger("UTType");
+        this.mode = tag.getInteger("UTMode");
+        this.owner = tag.hasUniqueId("UTOwner") ? tag.getUniqueId("UTOwner") : null;
     }
 }

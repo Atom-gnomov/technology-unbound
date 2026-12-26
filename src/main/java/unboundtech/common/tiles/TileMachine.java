@@ -1,12 +1,128 @@
 package unboundtech.common.tiles;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.Style;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
+import net.minecraftforge.items.ItemStackHandler;
 import thaumcraft.api.TileThaumcraft;
+import thaumcraft.api.aspects.Aspect;
+import unboundtech.common.gui.AspectIds;
 
-/** Общая база тайлов мода. */
+/**
+ * Машина с экраном (ХФ-7).
+ *
+ * Всё, что видит игрок, лежит в одном снимке целых чисел: сервер собирает его
+ * из живых полей, контейнер возит изменения, клиент держит копию. Слова о
+ * состоянии строятся из того же снимка, поэтому экран и строка по Shift-ПКМ
+ * разойтись не могут. Цены тоже едут в снимке: курсы EU настраиваются на
+ * сервере, и клиентский конфиг им не указ.
+ */
 public abstract class TileMachine extends TileThaumcraft {
+
+    /** Общее начало снимка: запас EU, код состояния, цена одной операции. */
+    private static final int F_ENERGY = 0;
+    protected static final int F_STATE = 1;
+    protected static final int F_PRICE = 2;
+    /** Первое собственное поле машины. */
+    protected static final int F_OWN = 3;
+
+    /** Код состояния «работает» у всех машин один. */
+    public static final int WORKING = 0;
+
+    private static final int VIEW_SIZE = 64;
+
+    /** Клиентская копия снимка. */
+    private final int[] view = new int[VIEW_SIZE];
+
+    /** Снимок живых полей; только сервер. Порядок после F_OWN задаёт машина. */
+    public abstract int[] snapshot();
+
+    public abstract int energyCapacity();
+
+    /** Что машина делает или почему стоит, по снимку. */
+    protected abstract ITextComponent describe(int[] fields);
+
+    /** Пишет то, что обязано пережить разборку ключом (буфер EU и флаги). */
+    public abstract void writeWrenchNBT(NBTTagCompound tag);
+
+    /** Читает сохранённое при установке блока из «ключевого» дропа. */
+    public abstract void readWrenchNBT(NBTTagCompound tag);
+
+    /** Ячейки машины; null, если вещей она не держит. */
+    @Nullable
+    public ItemStackHandler slots() {
+        return null;
+    }
+
+    /** Места ячеек на экране: x и y подряд, по порядку номеров. */
+    public int[] slotPlaces() {
+        return new int[0];
+    }
+
+    /** Заготовка снимка с общими полями. */
+    protected static int[] fields(int own, double energy, int state, int price) {
+        int[] fields = new int[F_OWN + own];
+        fields[F_ENERGY] = (int) energy;
+        fields[F_STATE] = state;
+        fields[F_PRICE] = price;
+        return fields;
+    }
+
+    /** Клиент: принять поле снимка. */
+    public final void acceptField(int index, int value) {
+        if (index >= 0 && index < VIEW_SIZE) {
+            this.view[index] = value;
+        }
+    }
+
+    /** Клиент: собственное поле машины по номеру от нуля. */
+    public final int field(int own) {
+        return this.view[F_OWN + own];
+    }
+
+    public final Aspect aspectField(int own) {
+        return AspectIds.byId(this.field(own));
+    }
+
+    public final int viewEnergy() {
+        return this.view[F_ENERGY];
+    }
+
+    public final int viewState() {
+        return this.view[F_STATE];
+    }
+
+    /** Цена одной операции в EU; 0, если машина платит понемногу или не платит. */
+    public final int viewPrice() {
+        return this.view[F_PRICE];
+    }
+
+    public final ITextComponent status() {
+        return this.describe(this.world != null && this.world.isRemote
+                ? this.view : this.snapshot());
+    }
+
+    /** Строка для Shift-ПКМ: состояние и запас. */
+    public final ITextComponent statusLine() {
+        return new TextComponentTranslation("unboundtech.status.line", this.status(),
+                this.snapshot()[F_ENERGY], this.energyCapacity());
+    }
+
+    /** Имя машины в ключах перевода. */
+    public final String key() {
+        return this.getBlockType().getRegistryName().getPath();
+    }
+
+    protected final ITextComponent say(TextFormatting colour, String state, Object... args) {
+        return new TextComponentTranslation("unboundtech.status." + this.key() + "." + state, args)
+                .setStyle(new Style().setColor(colour));
+    }
 
     /**
      * Модовому тайлу Forge по умолчанию устраивает пересоздание при любой

@@ -1,6 +1,6 @@
 package unboundtech.common.blocks;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
@@ -13,19 +13,22 @@ import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import unboundtech.UnboundTech;
 import unboundtech.common.items.ItemCartridge;
-import unboundtech.common.tiles.IMachineStatus;
 import unboundtech.common.tiles.TileMechanistMortar;
 
 /**
  * Мортира Механистов (`mechanist_mortar.md`): орудие, не машина —
  * прочность 6/40, кирка >= 2, рендер целиком TESR (блок невидим).
  *
- * ПКМ патронами — доложить короб; ПКМ пустой рукой в РУЧНОМ режиме —
- * выстрел по взгляду; иначе и Shift-ПКМ — статус. Ключ (IC2/таумиевый)
- * циклит режимы. Одна мортира на чанк (§4.1) — проверка при установке.
+ * ПКМ патронами — доложить короб; ПКМ — экран; Shift-ПКМ пустой рукой в
+ * ручном режиме — взять наводку, иначе строка статуса. Ключ меняет режим,
+ * Shift с ключом снимает орудие. Одна мортира на чанк (§4.1).
  */
 public class BlockMechanistMortar extends BlockContainer
         implements ic2.api.tile.IWrenchable {
@@ -66,21 +69,25 @@ public class BlockMechanistMortar extends BlockContainer
         if (world.isRemote) {
             return;
         }
+        BlockMachineBase.restore(world, pos, stack);
+        if (placer instanceof EntityPlayer) {
+            ((TileMechanistMortar) world.getTileEntity(pos)).setOwner((EntityPlayer) placer);
+        }
         // карта тайлов ЧАНКА, не весь мир (ревью №19a)
         for (TileEntity te : world.getChunk(pos).getTileEntityMap().values()) {
             if (te instanceof TileMechanistMortar && !te.getPos().equals(pos)) {
+                ItemStack returned = BlockMachineBase.wrenchDrop(this, world.getTileEntity(pos));
                 world.setBlockToAir(pos);
                 boolean creative = placer instanceof EntityPlayer
                         && ((EntityPlayer) placer).capabilities.isCreativeMode;
                 if (!creative) {   // в креативе предмет не тратился (№19c)
                     net.minecraft.inventory.InventoryHelper.spawnItemStack(world,
-                            pos.getX(), pos.getY(), pos.getZ(), new ItemStack(this));
+                            pos.getX(), pos.getY(), pos.getZ(), returned);
                 }
                 if (placer instanceof EntityPlayer) {
                     ((EntityPlayer) placer).sendStatusMessage(
-                            new TextComponentString(
-                                    "§cОдна мортира на чанк — вторая не встала"),
-                            true);
+                            new TextComponentTranslation(
+                            "unboundtech.mortar.one_per_chunk"), true);
                 }
                 return;
             }
@@ -95,79 +102,74 @@ public class BlockMechanistMortar extends BlockContainer
         if (!(te instanceof TileMechanistMortar)) {
             return false;
         }
-        TileMechanistMortar mortar = (TileMechanistMortar) te;
         ItemStack held = player.getHeldItem(hand);
-        // патроны — в короб
+        TileMechanistMortar mortar = (TileMechanistMortar) te;
         if (held.getItem() instanceof ItemCartridge) {
             if (!world.isRemote) {
-                int taken = mortar.loadAmmo(
-                        ((ItemCartridge) held.getItem()).bulletType, held.getCount());
-                if (taken > 0) {
-                    held.shrink(taken);
-                    player.sendStatusMessage(new TextComponentString(
-                            "§aВ коробе: +" + taken), true);
-                } else {
-                    player.sendStatusMessage(new TextComponentString(
-                            "§cКороб занят другим типом или полон"), true);
-                }
+                ItemStack left = mortar.slots().insertItem(0, held, false);
+                player.sendStatusMessage(left.getCount() < held.getCount()
+                        ? new TextComponentTranslation("unboundtech.mortar.loaded",
+                                held.getCount() - left.getCount())
+                        : new TextComponentTranslation("unboundtech.mortar.no_room"), true);
+                player.setHeldItem(hand, left);
+                mortar.holdFire();
             }
             return true;
         }
-        if (!held.isEmpty()) {
-            return false;
+        if (held.isEmpty() && player.isSneaking() && mortar.isManual()) {
+            return world.isRemote || mortar.takeAim(player);
         }
-        // пустая рука: в ручном режиме без шифта — ОГОНЬ, иначе статус
-        if (!world.isRemote) {
-            if (mortar.isManual() && !player.isSneaking()) {
-                if (!mortar.manualFire(player)) {
-                    player.sendStatusMessage(new TextComponentString(
-                            ((IMachineStatus) mortar).getStatusLine()), true);
-                }
-            } else {
-                player.sendStatusMessage(new TextComponentString(
-                        ((IMachineStatus) mortar).getStatusLine()), true);
+        return BlockMachineBase.use(world, pos, player, hand);
+    }
+
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        BlockMachineBase.dropItems(world, pos);
+        super.breakBlock(world, pos, state);
+    }
+
+    /** Пока наводчик целится, ЛКМ стреляет, а не ломает орудие: в творческом хватило бы щелчка. */
+    @Mod.EventBusSubscriber(modid = UnboundTech.MODID)
+    public static final class TriggerGuard {
+
+        private TriggerGuard() {
+        }
+
+        @SubscribeEvent
+        public static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
+            TileEntity te = event.getWorld().getTileEntity(event.getPos());
+            if (te instanceof TileMechanistMortar
+                    && ((TileMechanistMortar) te).isAimedBy(event.getEntityPlayer())) {
+                event.setCanceled(true);
             }
         }
-        return true;
     }
 
     // ================= IWrenchable: ключ циклит режимы =================
 
+    // Правило то же, что у машин с режимами: см. BlockMachineBase.hasModes.
+
     @Override
     public EnumFacing getFacing(World world, BlockPos pos) {
-        return EnumFacing.NORTH;
+        return EnumFacing.DOWN;
     }
 
     @Override
     public boolean setFacing(World world, BlockPos pos, EnumFacing newDirection,
                              EntityPlayer player) {
-        if (world.isRemote) {
-            return true;
-        }
         TileEntity te = world.getTileEntity(pos);
-        if (!(te instanceof TileMechanistMortar)) {
-            return false;
-        }
-        int mode = ((TileMechanistMortar) te).cycleMode();
-        if (player != null) {
-            String name = mode == TileMechanistMortar.MODE_MANUAL
-                    ? "ручной — ПКМ пустой рукой стреляет по взгляду"
-                    : mode == TileMechanistMortar.MODE_AUTO
-                            ? "авто — бьёт по чудовищам в 32 блоках"
-                            : "авто+игроки — PvP-предохранитель снят";
-            player.sendStatusMessage(new TextComponentString("§5Режим: " + name), true);
-        }
-        return true;
+        return te instanceof TileMechanistMortar && BlockMachineBase.switchMode(world, player,
+                "mechanist_mortar", () -> ((TileMechanistMortar) te).cycleMode(player));
     }
 
     @Override
     public boolean wrenchCanRemove(World world, BlockPos pos, EntityPlayer player) {
-        return false;   // орудие снимается киркой, ключ только для режимов
+        return player == null || player.isSneaking();
     }
 
     @Override
     public List<ItemStack> getWrenchDrops(World world, BlockPos pos, IBlockState state,
                                           TileEntity te, EntityPlayer player, int fortune) {
-        return new ArrayList<>();
+        return Collections.singletonList(BlockMachineBase.wrenchDrop(this, te));
     }
 }

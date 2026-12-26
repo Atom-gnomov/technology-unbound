@@ -92,6 +92,16 @@ public final class NodeCache {
         this.scannedOnce = true;
     }
 
+    /** Сколько аспекта в узле сейчас; у чужих узлов списка может не быть. */
+    static int amount(INode node, thaumcraft.api.aspects.Aspect aspect) {
+        return node.getAspects() == null ? 0 : node.getAspects().getAmount(aspect);
+    }
+
+    /** Расстояние до узла в блоках, как его посчитал бы игрок; минимум 1. */
+    static int distance(BlockPos machine, BlockPos node) {
+        return Math.max(1, (int) Math.round(Math.sqrt(machine.distanceSq(node))));
+    }
+
     /** @return узел в этой позиции или null (банки-узлы не считаются). */
     public static INode nodeAt(World world, BlockPos pos) {
         // Позиции живут в кэше до 100 тиков: без этой проверки getTileEntity
