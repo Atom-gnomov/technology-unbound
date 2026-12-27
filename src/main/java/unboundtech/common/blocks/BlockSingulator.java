@@ -17,6 +17,13 @@ import unboundtech.common.tiles.TileSingulator;
  */
 public class BlockSingulator extends BlockMachineBase {
 
+    public BlockSingulator() {
+        super(TileSingulator.TIER);
+        this.setHardness(4.0f);
+        this.setResistance(20.0f);
+        this.setHarvestLevel("pickaxe", 2);
+    }
+
     /** §5: свет 10 при работе. */
     @Override
     protected int activeLightLevel() {

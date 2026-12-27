@@ -19,6 +19,8 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.items.IItemHandler;
 import thaumcraft.common.Thaumcraft;
+import thaumcraft.common.config.Config;
+import thaumcraft.common.lib.events.EventHandlerRunic;
 import unboundtech.common.items.baubles.ItemPoweredBauble;
 import unboundtech.common.items.baubles.ItemResonanceAmulet;
 import unboundtech.common.items.baubles.ItemTeslaGirdle;
@@ -43,10 +45,14 @@ public final class UTRunicBillingHandler {
 
     /** Последнее увиденное значение щита: игрок → очки. */
     private final Map<EntityPlayer, Integer> lastCharge = new WeakHashMap<>();
+    /** Сколько тиков щит не растёт; отрицательное число — пауза после пробоя. */
+    private final Map<EntityPlayer, Integer> idleTicks = new WeakHashMap<>();
     /** Заряд щита на входе в текущее событие урона. */
     private final Map<EntityPlayer, Integer> chargeBeforeHit = new WeakHashMap<>();
     /** Урон на входе — щит мог поглотить и при аварийном скачке заряда. */
     private final Map<EntityPlayer, Float> amountBeforeHit = new WeakHashMap<>();
+
+    private static final int ENGINE_MARGIN = 5;
 
     private UTRunicBillingHandler() {
     }
@@ -103,6 +109,9 @@ public final class UTRunicBillingHandler {
         EntityPlayer player = (EntityPlayer) event.getEntityLiving();
         int now = engineCharge(player);
         Integer previous = this.lastCharge.get(player);
+        if (previous != null && this.growOnPower(player, previous, now)) {
+            now++;
+        }
         this.lastCharge.put(player, now);
         if (previous == null || now <= previous) {
             return;   // щит не рос — платить не за что
@@ -125,6 +134,43 @@ public final class UTRunicBillingHandler {
         }
         // не хватило EU — очки остаются, но на следующем пересчёте
         // движка getRunicCharge вернёт 0 и максимум сам просядет (§4.3 п.1)
+    }
+
+    /**
+     * Движок ТК растит щит только за вис из жезла. Техник без виса ({@code
+     * protective_baubles.md} §1) не получал бы ничего, поэтому, когда движок
+     * пропустил свой срок, очко даём мы, за один ток. Только в пределах щита
+     * наших вещей: чужие руны по-прежнему просят вис.
+     */
+    private boolean growOnPower(EntityPlayer player, int previous, int now) {
+        if (now != previous) {
+            this.idleTicks.put(player, now == 0 ? -Config.shieldWait : 0);
+            return false;
+        }
+        Integer[] info = Thaumcraft.instance == null || Thaumcraft.instance.runicEventHandler == null
+                ? null : Thaumcraft.instance.runicEventHandler.runicInfo.get(player.getEntityId());
+        if (info == null || now >= info[0]) {
+            this.idleTicks.put(player, 0);
+            return false;
+        }
+        int idle = this.idleTicks.getOrDefault(player, 0) + 1;
+        this.idleTicks.put(player, idle);
+        // Срок движка в тиках (info[1] — руны ускорения) и небольшой запас.
+        if (idle < Math.max(0, Config.shieldRecharge - info[1] * 500) / 50 + ENGINE_MARGIN) {
+            return false;
+        }
+        int own = 0;
+        for (ItemStack stack : wornPowered(player)) {
+            // Разряженная вещь щита не даёт, даже если её усилили рунами.
+            own += ItemPoweredBauble.hasEnergy(stack, ItemPoweredBauble.EU_PER_SHIELD_POINT)
+                    ? EventHandlerRunic.getFinalCharge(stack) : 0;
+        }
+        if (now >= own) {
+            return false;
+        }
+        this.idleTicks.put(player, 0);
+        Thaumcraft.instance.runicEventHandler.runicCharge.put(player.getEntityId(), now + 1);
+        return true;
     }
 
     // ================= §4.2: разряд пояса =================

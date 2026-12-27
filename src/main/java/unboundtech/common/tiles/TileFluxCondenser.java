@@ -5,12 +5,10 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
-import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.IEssentiaTransport;
 import unboundtech.common.blocks.BlockMachineBase;
@@ -43,7 +41,7 @@ public class TileFluxCondenser extends TileMachine
 
     /** §5: буфер 10 000 EU, выход LV (до 32 EU/t). */
     public static final double CAPACITY = 10_000.0;
-    private static final int TIER = 1;
+    public static final int TIER = 1;
 
     /** §4: попытка обработки — раз в 20 тиков. */
     private static final int CYCLE = 20;
@@ -67,7 +65,13 @@ public class TileFluxCondenser extends TileMachine
         THICKEN
     }
 
-    private final BasicSource source = new BasicSource(this, CAPACITY, TIER);
+    private final BasicSource source = new BasicSource(this, CAPACITY, TIER) {
+        /** Сгущение платит из этого же запаса, поэтому в сеть его не отдаём. */
+        @Override
+        public double getOfferedEnergy() {
+            return TileFluxCondenser.this.mode == Mode.THICKEN ? 0.0 : super.getOfferedEnergy();
+        }
+    };
 
     private int essentia;
     private Mode mode = Mode.CONDENSE;
@@ -138,27 +142,13 @@ public class TileFluxCondenser extends TileMachine
             return;
         }
         for (EnumFacing side : EnumFacing.VALUES) {
-            TileEntity te = ThaumcraftApiHelper.getConnectableTile(this.world,
-                    this.pos.getX(), this.pos.getY(), this.pos.getZ(), side);
-            if (!(te instanceof IEssentiaTransport)) {
-                continue;
-            }
-            IEssentiaTransport transport = (IEssentiaTransport) te;
+            IEssentiaTransport from = EssentiaFlow.neighbour(this.world, this.pos, side);
             EnumFacing remote = side.getOpposite();
-            if (!transport.canOutputTo(remote) || transport.getEssentiaAmount(remote) <= 0) {
-                continue;
-            }
-            if (transport.getEssentiaType(remote) != Aspect.MAGIC) {
-                continue;   // §10: чужой аспект не движется
-            }
-            int ours = this.getSuctionAmount(side);
-            if (ours <= transport.getSuctionAmount(remote)
-                    || ours < transport.getMinimumSuction()) {
-                continue;
-            }
-            int taken = transport.takeEssentia(Aspect.MAGIC, 1, remote);
-            if (taken > 0) {
-                this.essentia += taken;
+            // Чужой аспект не движется (§10).
+            if (from != null && EssentiaFlow.overpowers(this.getSuctionAmount(side), from, remote)
+                    && java.util.Arrays.asList(EssentiaFlow.offered(from, remote)).contains(Aspect.MAGIC)
+                    && from.takeEssentia(Aspect.MAGIC, 1, remote) > 0) {
+                this.essentia++;
                 this.markDirty();
                 return;
             }

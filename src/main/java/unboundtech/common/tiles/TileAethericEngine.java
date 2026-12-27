@@ -47,7 +47,7 @@ public class TileAethericEngine extends TileMachine implements ITickable, IMachi
     /** Запас: пять висов вверх или двадцать вниз. */
     public static final double CAPACITY = 40_000.0;
     /** Приём MV, до 128 EU/t. */
-    private static final int SINK_TIER = 2;
+    public static final int SINK_TIER = 2;
     /** Выдача LV, до 32 EU/t. */
     private static final int SOURCE_TIER = 1;
 

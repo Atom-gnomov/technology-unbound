@@ -45,7 +45,7 @@ import unboundtech.common.items.ItemCartridgeBelt;
 public class TileCartridgeLine extends TileMachine implements ITickable, IMachineButtons {
 
     public static final double CAPACITY = 40_000.0;
-    private static final int TIER = 2;
+    public static final int TIER = 2;
     /** Лента нужна только Пулемёту (T5): пока его нет, собирать её незачем. */
     public static final boolean BELTS = false;
 
@@ -88,7 +88,6 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
     private int beltFilled;
     /** Тип собираемой ленты ({@link EntityFluxBullet}), -1 — не начата. */
     private int beltType = -1;
-    private boolean active;
 
     /** Тип патрона по сырью (§4.1); -1 — не сырьё. */
     public static int rawType(ItemStack stack) {
@@ -125,6 +124,11 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
         if (this.world == null || this.world.isRemote) {
             return;
         }
+        this.showWork(this.assemble());
+    }
+
+    /** Один тик сборки; false — станок стоит. */
+    private boolean assemble() {
         if (this.beltMode && !BELTS) {
             this.leaveBeltMode();
         }
@@ -140,21 +144,18 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
                 this.beltType = -1;
                 this.markDirty();
             } else {
-                this.setActive(false);
-                return;
+                return false;
             }
         }
         if (this.state() != WORKING) {
-            this.setActive(false);   // цикл замирает, начатое не пропадает
-            return;
+            return false;   // цикл замирает, начатое не пропадает
         }
         this.sink.useEnergy(EU_PER_TICK);
-        this.setActive(true);
-        if (++this.progress < CYCLE_TICKS) {
-            return;
+        if (++this.progress >= CYCLE_TICKS) {
+            this.progress = 0;
+            this.finishCycle();
         }
-        this.progress = 0;
-        this.finishCycle();
+        return true;
     }
 
     private static final int NO_CASINGS = 1;
@@ -234,14 +235,6 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
             }
         }
         this.markDirty();
-    }
-
-    private void setActive(boolean value) {
-        if (this.active == value) {
-            return;
-        }
-        this.active = value;
-        BlockMachineBase.setActive(this.world, this.pos, value);
     }
 
     /** Готовая лента, которой некуда было выйти; ни смена режима, ни слом её не губят. */

@@ -7,11 +7,12 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.config.ConfigItems;
+import unboundtech.common.tiles.TileBusNode;
 import unboundtech.common.tiles.TileEssentiaVaultController;
 
 /**
@@ -20,6 +21,10 @@ import unboundtech.common.tiles.TileEssentiaVaultController;
  */
 public class BlockVaultController extends BlockMachineBase {
 
+    public BlockVaultController() {
+        super(TileEssentiaVaultController.TIER);
+    }
+
     private static final int PHIAL_EMPTY = 0;
     private static final int PHIAL_FULL = 1;
     private static final int PHIAL_AMOUNT = 8;
@@ -27,6 +32,18 @@ public class BlockVaultController extends BlockMachineBase {
     @Override
     public TileEntity createNewTileEntity(World world, int meta) {
         return new TileEssentiaVaultController();
+    }
+
+    @Override
+    public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
+        super.onBlockAdded(world, pos, state);
+        TileBusNode.lineChanged();
+    }
+
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        super.breakBlock(world, pos, state);
+        TileBusNode.lineChanged();
     }
 
     /** ПКМ пустым фиалом — 8 единиц первого по алфавиту аспекта (§9). */
@@ -50,8 +67,8 @@ public class BlockVaultController extends BlockMachineBase {
         TileEssentiaVaultController vault = (TileEssentiaVaultController) tile;
         Aspect aspect = vault.firstAspect(PHIAL_AMOUNT);
         if (aspect == null || !vault.takeFromContainer(aspect, PHIAL_AMOUNT)) {
-            player.sendStatusMessage(new TextComponentString(
-                    "§cНакопитель не выдал: нет восьми единиц или нет энергии"), true);
+            player.sendStatusMessage(new TextComponentTranslation(
+                        "unboundtech.message.vault_no_phial"), true);
             return true;
         }
         ItemStack phial = new ItemStack(ConfigItems.itemEssence, 1, PHIAL_FULL);

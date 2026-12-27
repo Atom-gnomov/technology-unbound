@@ -108,6 +108,10 @@ public final class UTResearch {
     /** Нано-Таум: броня из обеих школ (T4). */
     public static final String NANO_THAUM_ARMOR = "NANO_THAUM_ARMOR";
 
+    /** Квантовые пути: выносливость и могущество (T5). */
+    public static final String QUANT_VOID_ARMOR = "QUANT_VOID_ARMOR";
+    public static final String QUANT_ICHOR_ARMOR = "QUANT_ICHOR_ARMOR";
+
     /** Кольца Схемы: атрибуты игрока за 2 EU/t на кольцо. */
     public static final String SCHEMA_RINGS = "SCHEMA_RINGS";
 
@@ -640,15 +644,6 @@ public final class UTResearch {
         // Нано-Таум: Tutamen 14, Machina 12, Praecantatio 10, Potentia 8
         // = 44 (T4), родители — кованый доспех и двигатель. Доспех скрытым
         // родителем: линия к нему прошла бы через половину вкладки.
-        ResearchPage[] nanoPages = {
-                new ResearchPage("unboundtech.research_page.NANO_THAUM_ARMOR.1"),
-                new ResearchPage("unboundtech.research_page.NANO_THAUM_ARMOR.2"),
-                null, null, null, null};
-        if (unboundtech.common.UTRecipesT3.nanoThaum != null) {
-            for (int i = 0; i < 4; i++) {
-                nanoPages[2 + i] = new ResearchPage(unboundtech.common.UTRecipesT3.nanoThaum[i]);
-            }
-        }
         new ResearchItem(
                 NANO_THAUM_ARMOR, CATEGORY,
                 new AspectList().add(Aspect.ARMOR, 14).add(Aspect.MECHANISM, 12)
@@ -658,7 +653,31 @@ public final class UTResearch {
                 .setParents(AETHERIC_ENGINE)
                 .setParentsHidden(TEMPERED_ARMOR, "ARMORFORTRESS", "GOGGLES",
                         "BOOTSTRAVELLER", "VOIDMETAL")
-                .setPages(pages(nanoPages))
+                .setPages(armourPages(NANO_THAUM_ARMOR, unboundtech.common.UTRecipesT3.nanoThaum))
+                .registerResearchItem();
+
+        // Квантовая развилка: 4 аспекта, 56 единиц каждая (T5). Ихорный путь
+        // скрыто требует ихорной ткани и ихория.
+        new ResearchItem(
+                QUANT_VOID_ARMOR, CATEGORY,
+                new AspectList().add(Aspect.VOID, 16).add(Aspect.ARMOR, 16)
+                        .add(Aspect.MAGIC, 14).add(Aspect.METAL, 10),
+                10, 1, 3,
+                new ItemStack(unboundtech.common.UTItems.quantVoidChestplate))
+                .setParents(NANO_THAUM_ARMOR)
+                .setParentsHidden(VOID_IRIDIUM, "VOIDMETAL")
+                .setPages(armourPages(QUANT_VOID_ARMOR, unboundtech.common.UTRecipesT3.quantVoid))
+                .registerResearchItem();
+        new ResearchItem(
+                QUANT_ICHOR_ARMOR, CATEGORY,
+                new AspectList().add(Aspect.AURA, 16).add(Aspect.ARMOR, 14)
+                        .add(Aspect.MAGIC, 14).add(Aspect.GREED, 12),
+                8, 3, 3,
+                new ItemStack(unboundtech.common.UTItems.quantIchorChestplate))
+                .setParents(NANO_THAUM_ARMOR)
+                .setParentsHidden("ICHOR_CLOTH", "ICHORIUM")
+                .setPages(armourPages(QUANT_ICHOR_ARMOR, unboundtech.common.UTRecipesT3.quantIchor,
+                        unboundtech.common.UTRecipesT3.quantRecast))
                 .registerResearchItem();
 
         // Техномаг: лорная запись, объясняющая, почему мод существует
@@ -760,6 +779,7 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.ESSENTIA_VAULT.1"),
                         new ResearchPage("unboundtech.research_page.ESSENTIA_VAULT.2"),
                         new ResearchPage("unboundtech.research_page.ESSENTIA_VAULT.3"),
+                        new ResearchPage("unboundtech.research_page.ESSENTIA_VAULT.4"),
                         unboundtech.common.UTRecipesT3.vaultController == null ? null
                                 : new ResearchPage(
                                         unboundtech.common.UTRecipesT3.vaultController),
@@ -796,6 +816,22 @@ public final class UTResearch {
     }
 
     /** Выбрасывает страницы, которых нет: пустую страницу показывать нельзя. */
+    /** Две страницы текста и по странице на каждый рецепт; отсутствующий набор пропускается. */
+    private static ResearchPage[] armourPages(String key,
+                                              thaumcraft.api.crafting.InfusionRecipe[]... sets) {
+        java.util.List<ResearchPage> kept = new java.util.ArrayList<>();
+        kept.add(new ResearchPage("unboundtech.research_page." + key + ".1"));
+        kept.add(new ResearchPage("unboundtech.research_page." + key + ".2"));
+        for (thaumcraft.api.crafting.InfusionRecipe[] set : sets) {
+            if (set != null) {
+                for (thaumcraft.api.crafting.InfusionRecipe recipe : set) {
+                    kept.add(new ResearchPage(recipe));
+                }
+            }
+        }
+        return kept.toArray(new ResearchPage[0]);
+    }
+
     private static ResearchPage[] pages(ResearchPage... candidates) {
         java.util.List<ResearchPage> kept = new java.util.ArrayList<>();
         for (ResearchPage page : candidates) {

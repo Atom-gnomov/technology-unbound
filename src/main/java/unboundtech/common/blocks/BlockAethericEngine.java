@@ -18,6 +18,7 @@ public class BlockAethericEngine extends BlockMachineBase {
     public static final PropertyBool DRAWING = PropertyBool.create("drawing");
 
     public BlockAethericEngine() {
+        super(TileAethericEngine.SINK_TIER);
         this.setDefaultState(this.getDefaultState().withProperty(DRAWING, Boolean.FALSE));
     }
 

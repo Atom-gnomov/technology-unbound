@@ -2,12 +2,10 @@ package unboundtech.common.tiles;
 
 import ic2.api.energy.prefab.BasicSink;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
-import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IAspectContainer;
@@ -27,6 +25,10 @@ import unboundtech.energy.EnergyCanon;
  * компонентов некуда класть (§10: иначе второй пришлось бы уничтожить —
  * ровно то, чего этот блок существует не делать).
  *
+ * Сырьё идёт снизу, как у центрифуги ТК, а половины уходят через остальные
+ * грани. Тяни машина со всех сторон, она держала бы и выходную трубу, и
+ * половины из неё не ушли бы никогда.
+ *
  * Примордиалы не принимаются вовсе ({@code addEssentia} = 0, своя тяга их
  * не тянет): эквивалент карточного «отдаём обратно», но без цикла
  * принял-вернул. Редстоун глушит, как родную центрифугу.
@@ -36,7 +38,7 @@ public class TileResonantSplitter extends TileMachine
 
     /** §5: буфер 20 000 EU, вход LV. */
     public static final double CAPACITY = 20_000.0;
-    private static final int TIER = 1;
+    public static final int TIER = 1;
 
     /** §5: темп родной центрифуги. */
     public static final int CYCLE_TICKS = 39;
@@ -44,6 +46,7 @@ public class TileResonantSplitter extends TileMachine
     public static final int BUFFER = 8;
 
     private static final int SUCTION = 128;
+    private static final EnumFacing INPUT = EnumFacing.DOWN;
     private static final int ACTIVE_HOLD_TICKS = 100;
 
     private final BasicSink sink = new BasicSink(this, CAPACITY, TIER);
@@ -70,6 +73,7 @@ public class TileResonantSplitter extends TileMachine
         if (this.counter % 20 == 0) {
             this.pullEssentia();
         }
+        this.syncStock();
 
         boolean worked = false;
         if (!this.world.isBlockPowered(this.pos) && this.canOperate()) {
@@ -122,7 +126,6 @@ public class TileResonantSplitter extends TileMachine
         Aspect[] parts = this.input.getComponents();
         this.sink.useEnergy(EnergyCanon.EU_PER_SPLIT);
         this.inputAmount--;
-        Aspect done = this.input;
         if (this.inputAmount <= 0) {
             this.input = null;
         }
@@ -135,9 +138,7 @@ public class TileResonantSplitter extends TileMachine
                 AspectIds.of(parts[0]));
         this.world.addBlockEvent(this.pos, this.getBlockType(), EVENT_SPLIT_RIGHT,
                 AspectIds.of(parts[1]));
-        this.markDirty();
-        // done намеренно не используется дальше — имя оставлено для ясности
-        // диффа с карточкой (§4.1: вход всегда списывается целиком).
+        this.stockChanged();
     }
 
     private void stash(Aspect part) {
@@ -150,35 +151,20 @@ public class TileResonantSplitter extends TileMachine
         }
     }
 
-    /** Тянет составной аспект из труб — тем же приёмом, что порт. */
+    /** Тянет составной аспект снизу, как центрифуга ТК. */
     private void pullEssentia() {
         if (this.inputAmount >= BUFFER) {
             return;
         }
-        for (EnumFacing side : EnumFacing.VALUES) {
-            TileEntity te = ThaumcraftApiHelper.getConnectableTile(this.world,
-                    this.pos.getX(), this.pos.getY(), this.pos.getZ(), side);
-            if (!(te instanceof IEssentiaTransport)) {
-                continue;
-            }
-            IEssentiaTransport transport = (IEssentiaTransport) te;
-            EnumFacing remote = side.getOpposite();
-            if (!transport.canOutputTo(remote) || transport.getEssentiaAmount(remote) <= 0) {
-                continue;
-            }
-            Aspect offered = transport.getEssentiaType(remote);
-            if (!this.acceptsInput(offered)) {
-                continue;
-            }
-            int ours = this.getSuctionAmount(side);
-            if (ours <= transport.getSuctionAmount(remote)
-                    || ours < transport.getMinimumSuction()) {
-                continue;
-            }
-            int taken = transport.takeEssentia(offered, 1, remote);
-            if (taken > 0) {
-                this.input = offered;
-                this.inputAmount += taken;
+        IEssentiaTransport from = EssentiaFlow.neighbour(this.world, this.pos, INPUT);
+        EnumFacing remote = INPUT.getOpposite();
+        if (from == null || !EssentiaFlow.overpowers(this.getSuctionAmount(INPUT), from, remote)) {
+            return;
+        }
+        for (Aspect aspect : EssentiaFlow.offered(from, remote)) {
+            if (this.acceptsInput(aspect) && from.takeEssentia(aspect, 1, remote) > 0) {
+                this.input = aspect;
+                this.inputAmount++;
                 this.markDirty();
                 return;
             }
@@ -248,12 +234,12 @@ public class TileResonantSplitter extends TileMachine
 
     @Override
     public boolean canInputFrom(EnumFacing face) {
-        return face != null;
+        return face == INPUT;
     }
 
     @Override
     public boolean canOutputTo(EnumFacing face) {
-        return face != null;
+        return face != null && face != INPUT;
     }
 
     @Override
@@ -262,22 +248,27 @@ public class TileResonantSplitter extends TileMachine
 
     @Override
     public Aspect getSuctionType(EnumFacing face) {
-        return this.input;   // null = «любой» (фильтрует acceptsInput/addEssentia)
+        // null = «любой» (фильтрует acceptsInput/addEssentia)
+        return face == INPUT ? this.input : null;
     }
 
     @Override
     public int getSuctionAmount(EnumFacing face) {
-        return this.inputAmount < BUFFER ? SUCTION : 0;
+        return face == INPUT && this.inputAmount < BUFFER
+                && !this.world.isBlockPowered(this.pos) ? SUCTION : 0;
     }
 
     @Override
     public int takeEssentia(Aspect aspect, int amount, EnumFacing face) {
+        if (aspect == null || amount <= 0 || face == INPUT) {
+            return 0;
+        }
         if (aspect == this.outA && this.outAmountA > 0) {
             this.outAmountA--;
             if (this.outAmountA <= 0) {
                 this.outA = null;
             }
-            this.markDirty();
+            this.stockChanged();
             return 1;
         }
         if (aspect == this.outB && this.outAmountB > 0) {
@@ -285,7 +276,7 @@ public class TileResonantSplitter extends TileMachine
             if (this.outAmountB <= 0) {
                 this.outB = null;
             }
-            this.markDirty();
+            this.stockChanged();
             return 1;
         }
         return 0;
@@ -293,7 +284,8 @@ public class TileResonantSplitter extends TileMachine
 
     @Override
     public int addEssentia(Aspect aspect, int amount, EnumFacing face) {
-        if (!this.acceptsInput(aspect) || amount <= 0) {
+        // Без грани кладут фиалами; голем кладёт с той грани, на которую ему указали.
+        if (!this.acceptsInput(aspect) || amount <= 0 || face != null && face != INPUT) {
             return 0;
         }
         int accepted = Math.min(amount, BUFFER - this.inputAmount);
@@ -309,12 +301,14 @@ public class TileResonantSplitter extends TileMachine
     /** Наружу показываем выход: трубы забирают компоненты, не сырьё. */
     @Override
     public Aspect getEssentiaType(EnumFacing face) {
-        return this.richestOutput();
+        Aspect richest = this.richestOutput();
+        return face == INPUT || richest == null ? null : EssentiaFlow.offer(this.world, this.pos,
+                face, this.getAspects(), new Aspect[]{richest});
     }
 
     @Override
     public int getEssentiaAmount(EnumFacing face) {
-        return Math.max(this.outAmountA, this.outAmountB);
+        return this.containerContains(this.getEssentiaType(face));
     }
 
     @Override
@@ -359,11 +353,13 @@ public class TileResonantSplitter extends TileMachine
 
     @Override
     public boolean takeFromContainer(Aspect aspect, int amount) {
-        int taken = 0;
-        while (taken < amount && this.takeEssentia(aspect, 1, null) > 0) {
-            taken++;
+        if (!this.doesContainerContainAmount(aspect, amount)) {
+            return false;
         }
-        return taken >= amount;
+        for (int taken = 0; taken < amount; taken++) {
+            this.takeEssentia(aspect, 1, null);
+        }
+        return true;
     }
 
     @Override
@@ -396,6 +392,9 @@ public class TileResonantSplitter extends TileMachine
 
     @Override
     public int containerContains(Aspect aspect) {
+        if (aspect == null) {
+            return 0;
+        }
         if (aspect == this.outA) {
             return this.outAmountA;
         }

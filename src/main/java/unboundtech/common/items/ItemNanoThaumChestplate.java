@@ -8,12 +8,8 @@ import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagByte;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
@@ -29,7 +25,6 @@ public class ItemNanoThaumChestplate extends ItemNanoThaumArmor implements IJetp
 
     /** Надбавка IC2 к расходу электроджетпака. */
     private static final int EXTRA_DRAIN = 6;
-    private static final String TAG_JETPACK_OFF = "UTJetpackOff";
 
     public ItemNanoThaumChestplate(ArmorMaterial material) {
         super(material, EntityEquipmentSlot.CHEST);
@@ -40,18 +35,7 @@ public class ItemNanoThaumChestplate extends ItemNanoThaumArmor implements IJetp
         if (!player.isSneaking()) {
             return super.onItemRightClick(world, player, hand);
         }
-        ItemStack stack = player.getHeldItem(hand);
-        if (!world.isRemote) {
-            boolean turnOn = !this.isJetpackActive(stack);
-            if (turnOn) {
-                stack.getTagCompound().removeTag(TAG_JETPACK_OFF);
-            } else {
-                stack.setTagInfo(TAG_JETPACK_OFF, new NBTTagByte((byte) 1));
-            }
-            player.sendStatusMessage(new TextComponentTranslation(
-                    "unboundtech.message.jetpack_" + (turnOn ? "on" : "off")), true);
-        }
-        return new ActionResult<>(EnumActionResult.SUCCESS, stack);
+        return ArmorSwitch.flip(world, player, hand, ArmorSwitch.JETPACK_OFF, "unboundtech.message.jetpack");
     }
 
     @SideOnly(Side.CLIENT)
@@ -66,8 +50,7 @@ public class ItemNanoThaumChestplate extends ItemNanoThaumArmor implements IJetp
 
     @Override
     public boolean isJetpackActive(ItemStack stack) {
-        NBTTagCompound tag = stack.getTagCompound();
-        return tag == null || !tag.getBoolean(TAG_JETPACK_OFF);
+        return ArmorSwitch.isOn(stack, ArmorSwitch.JETPACK_OFF);
     }
 
     @Override
@@ -87,7 +70,7 @@ public class ItemNanoThaumChestplate extends ItemNanoThaumArmor implements IJetp
 
     @Override
     public double getChargeLevel(ItemStack stack) {
-        return charge(stack) / CAPACITY;
+        return this.charge(stack) / CAPACITY;
     }
 
     @Override

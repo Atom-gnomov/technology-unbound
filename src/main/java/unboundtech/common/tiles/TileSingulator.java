@@ -10,7 +10,6 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.items.ItemStackHandler;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.common.items.wands.ItemWandCasting;
-import unboundtech.common.blocks.BlockMachineBase;
 import unboundtech.common.gui.IMachineButtons;
 import unboundtech.common.gui.MachineSlots;
 import unboundtech.energy.EnergyCanon;
@@ -35,7 +34,7 @@ public class TileSingulator extends TileMachine implements ITickable, IMachineBu
 
     /** §5: буфер 1 000 000 EU, приём EV (2 048 EU/t). */
     public static final double CAPACITY = 1_000_000.0;
-    private static final int TIER = 4;
+    public static final int TIER = 4;
     /** §5: 1 вис за 5 тиков при полном питании. */
     public static final int TICKS_PER_VIS = 5;
 
@@ -69,7 +68,6 @@ public class TileSingulator extends TileMachine implements ITickable, IMachineBu
     /** 0 — авто; 1..6 — примал из {@link #PRIMALS} (индекс−1). */
     private int mode;
     private int counter;
-    private boolean active;
     /** Сколько вис долито за «сессию» (с последней вставки жезла, §9). */
     private int sessionVis;
 
@@ -81,31 +79,30 @@ public class TileSingulator extends TileMachine implements ITickable, IMachineBu
         if (this.world == null || this.world.isRemote) {
             return;
         }
-        if (!this.hasWand()) {
-            this.setActive(false);
-            return;
-        }
-        if (++this.counter < TICKS_PER_VIS) {
-            return;
+        this.showWork(this.charge());
+    }
+
+    /** Раз в пять тиков доливает в жезл; true — в этот тик влито. */
+    private boolean charge() {
+        if (!this.hasWand() || ++this.counter < TICKS_PER_VIS) {
+            return false;
         }
         this.counter = 0;
         Aspect target = this.chooseAspect();
         if (target == null) {
-            this.setActive(false);
-            return;
+            return false;
         }
         ItemWandCasting item = (ItemWandCasting) this.getWand().getItem();
         int pour = this.pour(target);
         double cost = cost(pour);
         if (!this.sink.canUseEnergy(cost)) {
-            this.setActive(false);
-            return;
+            return false;
         }
         item.addRealVis(this.getWand(), target, pour, true);
         this.sink.useEnergy(cost);
         this.sessionVis += pour;
-        this.setActive(true);
         this.markDirty();
+        return true;
     }
 
     /**
@@ -139,14 +136,6 @@ public class TileSingulator extends TileMachine implements ITickable, IMachineBu
             }
         }
         return best;
-    }
-
-    private void setActive(boolean value) {
-        if (this.active == value) {
-            return;
-        }
-        this.active = value;
-        BlockMachineBase.setActive(this.world, this.pos, value);
     }
 
     // ================= жезл =================

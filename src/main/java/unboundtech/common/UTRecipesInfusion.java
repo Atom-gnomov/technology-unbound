@@ -6,6 +6,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.common.config.ConfigItems;
+import thaumcraft.common.items.tinkerer.kami.ItemKamiResource;
 import unboundtech.UTLog;
 import unboundtech.compat.ic2.IC2Handles;
 import unboundtech.research.UTResearch;
@@ -298,22 +299,134 @@ public final class UTRecipesInfusion {
     }
 
     /** Износ и заряд особой вещи снимает вызывающий: пластины IC2 различаются метой. */
-    @SuppressWarnings("unchecked")
     private static InfusionRecipe nanoThaum(net.minecraft.item.Item result, ItemStack nano,
                                             ItemStack lead, net.minecraft.item.Item armour,
                                             ItemStack special) {
         ItemStack voidMetal = new ItemStack(ConfigItems.itemResource, 1, 16);
         ItemStack tempered = new ItemStack(UTItems.temperedIngot);
-        InfusionRecipe recipe = new unboundtech.common.crafting.RecipeNanoThaum(
-                UTResearch.NANO_THAUM_ARMOR, new ItemStack(result), 6,
+        return armourInfusion(UTResearch.NANO_THAUM_ARMOR, result, 6,
                 new AspectList().add(Aspect.MAGIC, 32).add(Aspect.MECHANISM, 24)
                         .add(Aspect.ARMOR, 24).add(Aspect.ENERGY, 16).add(Aspect.METAL, 16),
                 nano,
-                new ItemStack[]{
-                        anyCharge(new ItemStack(armour)), voidMetal, tempered,
-                        new ItemStack(ConfigItems.itemShard, 1, 6),
-                        special.copy(), voidMetal.copy(), tempered.copy(), lead.copy(),
-                });
+                anyCharge(new ItemStack(armour)), voidMetal, tempered,
+                new ItemStack(ConfigItems.itemShard, 1, 6),
+                special.copy(), voidMetal.copy(), tempered.copy(), lead.copy());
+    }
+
+    /** Квантовый костюм IC2: шлем, нагрудник, поножи, ботинки; null, если чего-то нет. */
+    private static ItemStack[] quantumSuit() {
+        ItemStack[] suit = {
+                anyCharge(IC2Handles.item("quantum_helmet")),
+                anyCharge(IC2Handles.item("quantum_chestplate")),
+                anyCharge(IC2Handles.item("quantum_leggings")),
+                anyCharge(IC2Handles.item("quantum_boots"))};
+        for (ItemStack part : suit) {
+            if (part.isEmpty()) {
+                return null;
+            }
+        }
+        return suit;
+    }
+
+    /**
+     * Квант-Пустотный (`quantum_hybrid_armour.md` §6, путь А). Как и у
+     * Нано-Таума, пьедесталов восемь, чтобы их можно было расставить
+     * симметрично: к набору карточки добавлены второй свинец и два слитка
+     * пустотного металла.
+     */
+    public static InfusionRecipe[] registerQuantVoid() {
+        ItemStack lead = IC2Handles.item("plate", "lead");
+        ItemStack[] suit = quantumSuit();
+        if (suit == null || lead.isEmpty()) {
+            UTLog.warn("Quantum Void recipes skipped: IC2 quantum suit or lead plate not found");
+            return null;
+        }
+        // Ранец уже внутри, а Ихорный летает сам: второй IC2 прикрепил бы впустую.
+        ic2.core.item.armor.jetpack.JetpackAttachmentRecipe.blacklistedItems
+                .add(UTItems.quantVoidChestplate);
+        ic2.core.item.armor.jetpack.JetpackAttachmentRecipe.blacklistedItems
+                .add(UTItems.quantIchorChestplate);
+        net.minecraft.item.Item[] results = {UTItems.quantVoidHelmet, UTItems.quantVoidChestplate,
+                UTItems.quantVoidLeggings, UTItems.quantVoidBoots};
+        net.minecraft.item.Item[] voidArmour = {ConfigItems.itemHelmVoid, ConfigItems.itemChestVoid,
+                ConfigItems.itemLegsVoid, ConfigItems.itemBootsVoid};
+        InfusionRecipe[] recipes = new InfusionRecipe[4];
+        for (int i = 0; i < recipes.length; i++) {
+            recipes[i] = armourInfusion(UTResearch.QUANT_VOID_ARMOR, results[i], 12,
+                    new AspectList().add(Aspect.VOID, 48).add(Aspect.MAGIC, 40)
+                            .add(Aspect.ARMOR, 32).add(Aspect.METAL, 24),
+                    suit[i],
+                    anyCharge(new ItemStack(voidArmour[i])),
+                    new ItemStack(UTItems.voidIridium),
+                    new ItemStack(ConfigItems.itemResource, 1, 16),
+                    lead.copy(),
+                    new ItemStack(ConfigItems.itemEldritchObject, 1, 0),
+                    new ItemStack(UTItems.voidIridium),
+                    new ItemStack(ConfigItems.itemResource, 1, 16),
+                    lead.copy());
+        }
+        return recipes;
+    }
+
+    /**
+     * Квант-Ихорный (§6, путь Б). Великого Кристалла Завесы в порте нет, его
+     * место занимают осколки Незера и Края: Завеса лежит между мирами.
+     */
+    public static InfusionRecipe[] registerQuantIchor() {
+        ItemStack lead = IC2Handles.item("plate", "lead");
+        ItemStack[] suit = quantumSuit();
+        if (suit == null || lead.isEmpty() || ConfigItems.itemKamiResource == null) {
+            UTLog.warn("Quantum Ichor recipes skipped: IC2 quantum suit, lead plate or ichor not found");
+            return null;
+        }
+        InfusionRecipe[] recipes = new InfusionRecipe[4];
+        for (int i = 0; i < recipes.length; i++) {
+            recipes[i] = armourInfusion(UTResearch.QUANT_ICHOR_ARMOR, quantIchorPart(i), 15,
+                    new AspectList().add(Aspect.MAGIC, 64).add(Aspect.AURA, 48)
+                            .add(Aspect.ARMOR, 32).add(Aspect.GREED, 24),
+                    suit[i],
+                    kami(ItemKamiResource.ICHORCLOTH), kami(ItemKamiResource.ICHORIUM),
+                    kami(ItemKamiResource.NETHER_SHARD), lead.copy(),
+                    kami(ItemKamiResource.ICHORCLOTH), kami(ItemKamiResource.ICHORIUM),
+                    kami(ItemKamiResource.ENDER_SHARD), lead.copy());
+        }
+        return recipes;
+    }
+
+    /** Мостик §4.4: Пустотная часть становится Ихорной на треть дешевле. Обратного пути нет. */
+    public static InfusionRecipe[] registerQuantRecast() {
+        net.minecraft.item.Item[] sources = {UTItems.quantVoidHelmet, UTItems.quantVoidChestplate,
+                UTItems.quantVoidLeggings, UTItems.quantVoidBoots};
+        InfusionRecipe[] recipes = new InfusionRecipe[4];
+        for (int i = 0; i < recipes.length; i++) {
+            recipes[i] = armourInfusion(UTResearch.QUANT_ICHOR_ARMOR, quantIchorPart(i), 15,
+                    new AspectList().add(Aspect.MAGIC, 45).add(Aspect.AURA, 34)
+                            .add(Aspect.ARMOR, 22).add(Aspect.GREED, 17),
+                    anyCharge(new ItemStack(sources[i])),
+                    kami(ItemKamiResource.ICHORCLOTH), kami(ItemKamiResource.ICHORIUM),
+                    kami(ItemKamiResource.NETHER_SHARD),
+                    kami(ItemKamiResource.ICHORCLOTH), kami(ItemKamiResource.ICHORIUM),
+                    kami(ItemKamiResource.ENDER_SHARD));
+        }
+        return recipes;
+    }
+
+    private static net.minecraft.item.Item quantIchorPart(int index) {
+        return new net.minecraft.item.Item[]{UTItems.quantIchorHelmet, UTItems.quantIchorChestplate,
+                UTItems.quantIchorLeggings, UTItems.quantIchorBoots}[index];
+    }
+
+    private static ItemStack kami(int meta) {
+        return new ItemStack(ConfigItems.itemKamiResource, 1, meta);
+    }
+
+    /** Наполнение, после которого броня сохраняет зачарования, имя и заряд. */
+    @SuppressWarnings("unchecked")
+    private static InfusionRecipe armourInfusion(String research, net.minecraft.item.Item result,
+                                                 int instability, AspectList aspects,
+                                                 ItemStack central, ItemStack... pedestals) {
+        InfusionRecipe recipe = new unboundtech.common.crafting.RecipeArmourInfusion(
+                research, new ItemStack(result), instability, aspects, central, pedestals);
         ThaumcraftApi.getCraftingRecipes().add(recipe);
         return recipe;
     }

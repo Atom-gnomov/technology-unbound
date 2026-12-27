@@ -25,6 +25,7 @@ public final class NodeCache {
 
     public static final int RADIUS = 8;
     private static final int RESCAN_INTERVAL = 100;
+    private static final int FULL_RESCAN_INTERVAL = 1200;
 
     private List<BlockPos> nodes = Collections.emptyList();
     private boolean stale = true;
@@ -38,7 +39,9 @@ public final class NodeCache {
     public List<BlockPos> nodes(World world, BlockPos center, int counter) {
         // Первый скан — сразу: иначе только что поставленная машина стояла бы
         // мёртвой до ближайшей сотни тиков.
-        if (this.stale && (!this.scannedOnce || counter % RESCAN_INTERVAL == 0)) {
+        // Раз в минуту смотрим и без повода: рядом могли поставить новый узел.
+        if (this.stale && (!this.scannedOnce || counter % RESCAN_INTERVAL == 0)
+                || counter % FULL_RESCAN_INTERVAL == 0) {
             this.rescan(world, center);
         }
         return this.nodes;

@@ -16,6 +16,10 @@ import unboundtech.common.tiles.TileCartridgeLine;
  */
 public class BlockCartridgeLine extends BlockMachineBase {
 
+    public BlockCartridgeLine() {
+        super(TileCartridgeLine.TIER);
+    }
+
     @Override
     protected int activeLightLevel() {
         return 7;

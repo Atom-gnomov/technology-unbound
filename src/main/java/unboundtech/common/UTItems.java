@@ -23,7 +23,9 @@ import unboundtech.common.items.ItemFluxCharge;
 import unboundtech.common.items.ItemNanoThaumArmor;
 import unboundtech.common.items.ItemNanoThaumBoots;
 import unboundtech.common.items.ItemNanoThaumChestplate;
-import unboundtech.common.items.ItemQuantumHybridArmor;
+import unboundtech.common.items.ItemQuantIchorArmor;
+import unboundtech.common.items.ItemQuantVoidArmor;
+import unboundtech.common.items.ItemQuantVoidChestplate;
 import unboundtech.common.items.ItemTemperedArmor;
 import unboundtech.common.items.ItemThaumicOverclocker;
 import unboundtech.common.items.ItemTemperedTools;
@@ -162,11 +164,15 @@ public final class UTItems {
     /**
      * Нано-Таум (`nano_thaum_armor.md` §5): очки 4/9/7/4, зачаровываемость 30.
      * Это защита разряженной брони, поглощение считает {@link ItemNanoThaumArmor}.
-     * Квантовые комплекты пока примерочные и берут этот же материал.
      */
     public static final ItemArmor.ArmorMaterial NANO_THAUM = EnumHelper.addArmorMaterial(
             "NANO_THAUM", UnboundTech.MODID + ":nano_thaum", 40,
             new int[]{4, 7, 9, 4}, 30, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 0.5F);
+
+    /** Квант-Гибрид (`quantum_hybrid_armour.md` §5): 4/9/8/4, пока есть заряд. */
+    public static final ItemArmor.ArmorMaterial QUANT_HYBRID = EnumHelper.addArmorMaterial(
+            "QUANT_HYBRID", UnboundTech.MODID + ":quant_hybrid", 40,
+            new int[]{4, 8, 9, 4}, 30, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 0.0F);
 
     private UTItems() {
     }
@@ -194,22 +200,21 @@ public final class UTItems {
         electricScribingTools = make(new ItemElectricScribingTools(), ELECTRIC_SCRIBING);
         fluxCharge = make(new ItemFluxCharge(), FLUX_CHARGE);
         thaumicOverclocker = make(new ItemThaumicOverclocker(), THAUMIC_OVERCLOCKER);
-        quantVoidHelmet = make(new ItemQuantumHybridArmor(NANO_THAUM,
-                EntityEquipmentSlot.HEAD, 0), QUANT_VOID_HELMET);
-        quantVoidChestplate = make(new ItemQuantumHybridArmor(NANO_THAUM,
-                EntityEquipmentSlot.CHEST, 0), QUANT_VOID_CHESTPLATE);
-        quantVoidLeggings = make(new ItemQuantumHybridArmor(NANO_THAUM,
-                EntityEquipmentSlot.LEGS, 0), QUANT_VOID_LEGGINGS);
-        quantVoidBoots = make(new ItemQuantumHybridArmor(NANO_THAUM,
-                EntityEquipmentSlot.FEET, 0), QUANT_VOID_BOOTS);
-        quantIchorHelmet = make(new ItemQuantumHybridArmor(NANO_THAUM,
-                EntityEquipmentSlot.HEAD, 1), QUANT_ICHOR_HELMET);
-        quantIchorChestplate = make(new ItemQuantumHybridArmor(NANO_THAUM,
-                EntityEquipmentSlot.CHEST, 1), QUANT_ICHOR_CHESTPLATE);
-        quantIchorLeggings = make(new ItemQuantumHybridArmor(NANO_THAUM,
-                EntityEquipmentSlot.LEGS, 1), QUANT_ICHOR_LEGGINGS);
-        quantIchorBoots = make(new ItemQuantumHybridArmor(NANO_THAUM,
-                EntityEquipmentSlot.FEET, 1), QUANT_ICHOR_BOOTS);
+        quantVoidHelmet = make(new ItemQuantVoidArmor(QUANT_HYBRID,
+                EntityEquipmentSlot.HEAD), QUANT_VOID_HELMET);
+        quantVoidChestplate = make(new ItemQuantVoidChestplate(QUANT_HYBRID), QUANT_VOID_CHESTPLATE);
+        quantVoidLeggings = make(new ItemQuantVoidArmor(QUANT_HYBRID,
+                EntityEquipmentSlot.LEGS), QUANT_VOID_LEGGINGS);
+        quantVoidBoots = make(new ItemQuantVoidArmor(QUANT_HYBRID,
+                EntityEquipmentSlot.FEET), QUANT_VOID_BOOTS);
+        quantIchorHelmet = make(new ItemQuantIchorArmor(QUANT_HYBRID,
+                EntityEquipmentSlot.HEAD), QUANT_ICHOR_HELMET);
+        quantIchorChestplate = make(new ItemQuantIchorArmor(QUANT_HYBRID,
+                EntityEquipmentSlot.CHEST), QUANT_ICHOR_CHESTPLATE);
+        quantIchorLeggings = make(new ItemQuantIchorArmor(QUANT_HYBRID,
+                EntityEquipmentSlot.LEGS), QUANT_ICHOR_LEGGINGS);
+        quantIchorBoots = make(new ItemQuantIchorArmor(QUANT_HYBRID,
+                EntityEquipmentSlot.FEET), QUANT_ICHOR_BOOTS);
         nanoThaumHelmet = make(new ItemNanoThaumArmor(NANO_THAUM,
                 EntityEquipmentSlot.HEAD), NANO_THAUM_HELMET);
         nanoThaumChestplate = make(new ItemNanoThaumChestplate(NANO_THAUM), NANO_THAUM_CHESTPLATE);
@@ -255,12 +260,8 @@ public final class UTItems {
         ringStride = make(new ItemSchemaRing(ItemSchemaRing.Variant.STRIDE), RING_STRIDE);
         ringBrace = make(new ItemSchemaRing(ItemSchemaRing.Variant.BRACE), RING_BRACE);
 
-        // Ещё не готовы: в мире выдаются командой, во вкладке и JEI их нет.
-        for (Item unfinished : new Item[]{cartridgeBelt,
-                quantVoidHelmet, quantVoidChestplate, quantVoidLeggings, quantVoidBoots,
-                quantIchorHelmet, quantIchorChestplate, quantIchorLeggings, quantIchorBoots}) {
-            unfinished.setCreativeTab(null);
-        }
+        // Лента ждёт пулемёта: в мире выдаётся командой, во вкладке и JEI её нет.
+        cartridgeBelt.setCreativeTab(null);
 
         event.getRegistry().registerAll(all());
     }

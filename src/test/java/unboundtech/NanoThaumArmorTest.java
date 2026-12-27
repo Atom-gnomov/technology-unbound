@@ -18,7 +18,7 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import thaumcraft.api.aspects.AspectList;
-import unboundtech.common.crafting.RecipeNanoThaum;
+import unboundtech.common.crafting.RecipeArmourInfusion;
 import unboundtech.common.items.ItemNanoThaumArmor;
 
 import static org.junit.Assert.assertEquals;
@@ -110,15 +110,17 @@ public class NanoThaumArmorTest {
 
     @Test
     public void infusionShouldKeepEnchantmentsNameAndCharge() {
-        RecipeNanoThaum recipe = new RecipeNanoThaum("X", new ItemStack(armor(EntityEquipmentSlot.HEAD)), 6,
+        RecipeArmourInfusion recipe = new RecipeArmourInfusion("X", new ItemStack(armor(EntityEquipmentSlot.HEAD)), 6,
                 new AspectList(), new ItemStack(Items.IRON_HELMET, 1, Short.MAX_VALUE), new ItemStack[0]);
         ItemStack central = new ItemStack(Items.IRON_HELMET);
         central.addEnchantment(Enchantments.PROTECTION, 4);
         central.setStackDisplayName("Шлем");
         ElectricItem.manager.charge(central, 700_000, 3, true, false);
+        central.getTagCompound().setByte("RS.HARDEN", (byte) 3);
         ItemStack out = (ItemStack) recipe.getRecipeOutput(central);
         assertEquals(4, EnchantmentHelper.getEnchantmentLevel(Enchantments.PROTECTION, out));
         assertEquals("Шлем", out.getDisplayName());
+        assertEquals(3, out.getTagCompound().getByte("RS.HARDEN"));
         assertEquals(700_000, ElectricItem.manager.getCharge(out), 0);
         assertFalse(((ItemStack) recipe.getRecipeOutput()).hasTagCompound());
     }

@@ -52,7 +52,7 @@ public class TileInductionCrucible extends TileMachine
 
     /** §5: буфер 10 000 EU, вход LV. */
     public static final double CAPACITY = 10_000.0;
-    private static final int TIER = 1;
+    public static final int TIER = 1;
     /** §5: 20 EU/t пока горячий; 0 в простое и при редстоуне. */
     public static final int EU_PER_TICK = 20;
     /** §5: ёмкость 100 аспектов суммарно — как у родного тигля. */
@@ -62,6 +62,8 @@ public class TileInductionCrucible extends TileMachine
     public static final int WATER_PER_CRAFT = 50;
     /** §5: до рабочей температуры за 100 тиков (+2/тик до 200). */
     public static final int HEAT_MAX = 200;
+    /** Остыв до этого, чаша перестаёт кипеть; у родного тигля порог тот же. */
+    private static final int HEAT_BOIL = 150;
 
     private final BasicSink sink = new BasicSink(this, CAPACITY, TIER);
     private final FluidTank tank = new FluidTank(TANK_CAPACITY) {
@@ -105,12 +107,14 @@ public class TileInductionCrucible extends TileMachine
         } else if (this.heat > 0) {
             this.heat--;
         }
-        this.setActive(this.isHot());
+        // Закипает на полном жаре, а гаснет позже: на слабом токе жар
+        // колеблется, и без запаса чаша то принимала бы вещи, то нет.
+        this.setActive(this.heat >= HEAT_MAX || this.active && this.heat > HEAT_BOIL);
     }
 
     /** Рабочая температура: чаша принимает предметы. */
     public boolean isHot() {
-        return this.heat >= HEAT_MAX;
+        return this.active;
     }
 
     private void setActive(boolean value) {
@@ -142,7 +146,7 @@ public class TileInductionCrucible extends TileMachine
             }
             CrucibleRecipe rc = ThaumcraftCraftingManager
                     .findMatchingCrucibleRecipe(username, this.aspects, item);
-            if (rc != null && this.tank.getFluidAmount() >= WATER_PER_CRAFT) {
+            if (rc != null && this.tank.getFluidAmount() > 0) {
                 ItemStack out = rc.getRecipeOutput().copy();
                 EntityPlayer p = this.world.getPlayerEntityByName(username);
                 if (p != null) {
@@ -162,7 +166,7 @@ public class TileInductionCrucible extends TileMachine
             if (ot == null || ot.size() == 0) {
                 // Предмет без аспектов: отскок, как у родного тигля.
                 this.bounce(entity);
-                return;
+                break;
             }
             int incoming = 0;
             for (Aspect tag : ot.getAspects()) {
@@ -171,9 +175,9 @@ public class TileInductionCrucible extends TileMachine
             if (this.tagAmount() + incoming > MAX_TAGS) {
                 // §4.2: вежливый отказ вместо spill() — тем же звуком и
                 // импульсом, каким тигель отвергает предметы без аспектов.
-                // Ничего не теряется, флюкса нет.
+                // Флюкса нет, а растворённое до отказа спишется со стопки ниже.
                 this.bounce(entity);
-                return;
+                break;
             }
             for (Aspect tag : ot.getAspects()) {
                 this.aspects.add(tag, ot.getAmount(tag));
@@ -257,7 +261,7 @@ public class TileInductionCrucible extends TileMachine
         return list;
     }
 
-    /** Первый по алфавиту аспект с запасом (для слива и фиала). */
+    /** Первый по алфавиту аспект с запасом (для фиала). */
     public Aspect firstAspect(int atLeast) {
         for (Aspect aspect : this.sortedAspects()) {
             if (this.aspects.getAmount(aspect) >= atLeast) {
@@ -382,13 +386,13 @@ public class TileInductionCrucible extends TileMachine
 
     @Override
     public Aspect getEssentiaType(EnumFacing face) {
-        return this.firstAspect(1);
+        return EssentiaFlow.offer(this.world, this.pos, face, this.aspects, this.sortedAspects());
     }
 
     @Override
     public int getEssentiaAmount(EnumFacing face) {
-        Aspect first = this.firstAspect(1);
-        return first == null ? 0 : this.aspects.getAmount(first);
+        Aspect offered = this.getEssentiaType(face);
+        return offered == null ? 0 : this.aspects.getAmount(offered);
     }
 
     @Override
@@ -516,6 +520,11 @@ public class TileInductionCrucible extends TileMachine
             f[F_OWN + OWN_ASPECTS + 2 * i + 1] = this.aspects.getAmount(held[i]);
         }
         return f;
+    }
+
+    @Override
+    public int comparatorLevel() {
+        return level(this.tagAmount(), MAX_TAGS);
     }
 
     @Override

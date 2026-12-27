@@ -5,6 +5,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -13,20 +14,32 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
-import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
+import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.aspects.IEssentiaTransport;
+import thaumcraft.common.tiles.TileArcaneBoreBase;
+import thaumcraft.common.tiles.TileArcaneFurnaceNozzle;
+import thaumcraft.common.tiles.TileArcaneLampFertility;
+import thaumcraft.common.tiles.TileArcaneLampGrowth;
+import thaumcraft.common.tiles.TileCentrifuge;
+import thaumcraft.common.tiles.TileTube;
+import thaumcraft.common.tiles.TileTubeBuffer;
 import unboundtech.common.blocks.BlockEssentiaConduit;
 import unboundtech.common.gui.AspectIds;
 
 /**
- * Шинный Узел (`05_objects/bus_node.md`): держит по глотку каждого смысла
- * и отправляет их по одной нити, не давая перепутаться, — за плату током.
+ * Шинный Узел (`05_objects/bus_node.md`): передаёт эссенцию нескольких труб
+ * по одному кабелю за плату током.
  *
  * Устройство (§4):
- *  - до 5 сторон под трубы, один канал на трубу, буфер 8 единиц на канал;
+ *  - до 5 сторон под трубы, один канал на трубу;
  *  - направление читается по ТЯГЕ соседей, как у труб ТК (правильный
- *    прецедент §4.1): рядом источник — тянем, рядом потребитель — отдаём;
+ *    прецедент §4.1). Своей тяги у узла нет: он передаёт дальше чужую, на
+ *    единицу слабее, и только на то, что за трубой действительно есть;
+ *  - единица уходит прямо к тому, кто тянет сильнее всех: запас в канале
+ *    запирал бы трубу, как только спрос сменился;
+ *  - накопитель на линии тянет как у себя в порту и отдаёт тем, кто просит
+ *    сильнее него;
  *  - линия — кабели ({@link BlockEssentiaConduit}); пропускная способность
  *    линии = минимальный тир кабеля на пути; каналов меньше, чем труб —
  *    лишние стороны не обслуживаются (🔴 в статусе);
@@ -38,26 +51,49 @@ public class TileBusNode extends TileMachine
 
     /** §5: буфер 4 000 EU, вход LV. */
     public static final double CAPACITY = 4_000.0;
-    private static final int TIER = 1;
+    public static final int TIER = 1;
     /** §5: 20 EU за перекачанную единицу. */
     public static final int EU_PER_UNIT = 20;
-    /** §5: буфер 8 единиц на канал. */
-    public static final int CHANNEL_BUFFER = 8;
+    /** Сколько держит буфер эссенции ТК. */
+    private static final int TUBE_BUFFER = 8;
+    /** Сколько эссенции сторона примет от того, кто кладёт её сам. */
+    private static final int CHANNEL_BUFFER = 8;
     /** §4: обслуживание раз в 10 тиков. */
     public static final int SERVICE_TICKS = 10;
     /** §5: до 5 сторон под трубы. */
     public static final int MAX_PIPE_SIDES = 5;
 
-    private static final int SUCTION = 128;
     private static final int NETWORK_REFRESH_TICKS = 100;
+    /** Раз во столько тиков узел заново смотрит, что лежит за трубами. */
+    private static final int LOOK_TICKS = 40;
     private static final int NETWORK_LIMIT = 512;
 
     private final BasicSink sink = new BasicSink(this, CAPACITY, TIER);
 
-    /** Поканальные буферы: индекс — сторона света. */
+    /**
+     * Запас по сторонам света. Обычно пуст: здесь ждут единица для ламп и
+     * сопел, которые забирают её сами, единица, от которой получатель
+     * отказался в последний миг, и остаток из старых миров.
+     */
     private final Aspect[] bufAspect = new Aspect[6];
     private final int[] bufAmount = new int[6];
 
+    /** Чего и как сильно узел просит через каждую сторону. */
+    private final Aspect[] pullAspect = new Aspect[6];
+    private final int[] pullAmount = new int[6];
+    /** Что лежит за трубой каждой стороны и какая тяга нужна, чтобы это взять. */
+    private final List<Map<Aspect, Integer>> beyond = new ArrayList<>();
+
+    /** Для экрана: что прошло через сторону последним, куда и когда. */
+    private final Aspect[] movedAspect = new Aspect[6];
+    private final int[] movedFlow = new int[6];
+    private final long[] movedAt = new long[6];
+
+    /** Растёт при любой правке линий: узлы сразу перечитывают свою. */
+    private static int lineEdits;
+
+    private int seenEdits;
+    private EnumFacing[] served = new EnumFacing[0];
     private int counter;
     private int pipeCount;
     private int lineChannels;
@@ -75,16 +111,197 @@ public class TileBusNode extends TileMachine
         if (this.counter % SERVICE_TICKS != 0) {
             return;
         }
-        if (this.networkAge >= NETWORK_REFRESH_TICKS) {
+        if (this.networkAge >= NETWORK_REFRESH_TICKS || this.seenEdits != lineEdits) {
             this.refreshNetwork();
         }
-        EnumFacing[] served = this.servedSides();
-        for (EnumFacing side : served) {
-            this.pullFrom(side);
+        this.served = this.servedSides();
+        if (this.beyond.isEmpty() || this.counter % LOOK_TICKS == 0) {
+            this.lookBeyond();
         }
-        for (EnumFacing side : served) {
-            this.deliverFrom(side);
+        List<Outlet> asking = this.sink.canUseEnergy(EU_PER_UNIT)
+                ? this.outlets() : java.util.Collections.<Outlet>emptyList();
+        this.passSuction(asking);
+        for (EnumFacing side : EnumFacing.VALUES) {
+            this.emptyStock(side, asking);
         }
+        for (EnumFacing side : this.served) {
+            this.carryFrom(side, asking);
+        }
+        for (Outlet outlet : asking) {
+            if (outlet.node == this) {
+                this.drawFromVaults(outlet);
+            }
+        }
+    }
+
+    // ================= тяга =================
+
+    /** Тот, кто просит эссенцию: труба или машина у одного из узлов либо накопитель. */
+    private static final class Outlet {
+
+        final int pull;
+        /** Что просит; null — берёт любой аспект. */
+        final Aspect type;
+        final TileBusNode node;
+        final EnumFacing side;
+        final TileEssentiaVaultController vault;
+
+        Outlet(int pull, Aspect type, TileBusNode node, EnumFacing side, TileEssentiaVaultController vault) {
+            this.pull = pull;
+            this.type = type;
+            this.node = node;
+            this.side = side;
+            this.vault = vault;
+        }
+
+        boolean wants(Aspect aspect) {
+            return this.vault != null ? this.vault.busHasRoom(aspect)
+                    : (this.type == null || this.type == aspect) && this.node.accepts(this.side, aspect);
+        }
+
+        /** Примет ли прямо сейчас: занятая труба просит, но места в ней нет. */
+        boolean ready() {
+            if (this.vault != null) {
+                return true;
+            }
+            IEssentiaTransport to = this.node.neighbour(this.side);
+            if (to instanceof TileTubeBuffer) {
+                return ((TileTubeBuffer) to).aspects.visSize() < TUBE_BUFFER;
+            }
+            return helpsItself(to) ? this.node.bufAmount[this.side.getIndex()] <= 0
+                    : !(to instanceof TileTube) || to.getEssentiaAmount(this.side.getOpposite()) <= 0;
+        }
+
+        boolean give(Aspect aspect) {
+            return this.vault != null ? this.vault.busInsert(aspect) : this.node.giveOut(this.side, aspect);
+        }
+    }
+
+    /** Лампы, сопло печи и бур забирают эссенцию сами, а положить в них нельзя. */
+    private static boolean helpsItself(IEssentiaTransport to) {
+        return to instanceof TileArcaneLampGrowth || to instanceof TileArcaneLampFertility
+                || to instanceof TileArcaneFurnaceNozzle || to instanceof TileArcaneBoreBase;
+    }
+
+    /** Кто просит любой аспект, но берёт не всякий: ради него тянуть чужое нельзя. */
+    private boolean accepts(EnumFacing side, Aspect aspect) {
+        IEssentiaTransport to = this.neighbour(side);
+        if (to instanceof TileCentrifuge) {
+            return !aspect.isPrimal();
+        }
+        return !(to instanceof TileResonantSplitter || to instanceof TileVaultGolemPort)
+                || ((IAspectContainer) to).doesContainerAccept(aspect);
+    }
+
+    private boolean giveOut(EnumFacing side, Aspect aspect) {
+        IEssentiaTransport to = this.neighbour(side);
+        if (helpsItself(to)) {
+            if (this.bufAmount[side.getIndex()] > 0) {
+                return false;
+            }
+            this.bufAspect[side.getIndex()] = aspect;
+            this.bufAmount[side.getIndex()] = 1;
+            this.markDirty();
+        } else if (to == null || to.addEssentia(aspect, 1, side.getOpposite()) <= 0) {
+            return false;
+        }
+        this.moved(side, aspect, FLOW_OUT);
+        return true;
+    }
+
+    private void moved(EnumFacing side, Aspect aspect, int flow) {
+        this.movedAspect[side.getIndex()] = aspect;
+        this.movedFlow[side.getIndex()] = flow;
+        this.movedAt[side.getIndex()] = this.world.getTotalWorldTime();
+    }
+
+    private IEssentiaTransport neighbour(EnumFacing side) {
+        return EssentiaFlow.neighbour(this.world, this.pos, side);
+    }
+
+    private void lookBeyond() {
+        this.beyond.clear();
+        List<EnumFacing> pipes = java.util.Arrays.asList(this.served);
+        for (EnumFacing side : EnumFacing.VALUES) {
+            this.beyond.add(pipes.contains(side) ? EssentiaFlow.reach(this.world, this.pos, side)
+                    : java.util.Collections.<Aspect, Integer>emptyMap());
+        }
+    }
+
+    /** Просит через каждую трубу то из лежащего за ней, что нужнее всего остальным. */
+    private void passSuction(List<Outlet> asking) {
+        for (EnumFacing side : EnumFacing.VALUES) {
+            Aspect best = null;
+            int pull = 1;
+            for (Map.Entry<Aspect, Integer> entry : this.beyond.get(side.getIndex()).entrySet()) {
+                Aspect aspect = entry.getKey();
+                List<Outlet> takers = this.strongest(asking, aspect, side);
+                int wanted = takers.isEmpty() ? 0 : takers.get(0).pull;
+                // На это тяги не хватит, а просьба заперла бы трубу для остального.
+                if (wanted - 1 < entry.getValue()) {
+                    continue;
+                }
+                // Поровну — первым идёт аспект, который раньше по алфавиту (§4.2).
+                if (wanted > pull || best != null && wanted == pull
+                        && aspect.getTag().compareTo(best.getTag()) < 0) {
+                    best = aspect;
+                    pull = wanted;
+                }
+            }
+            this.pullAspect[side.getIndex()] = best;
+            this.pullAmount[side.getIndex()] = pull - 1;
+        }
+    }
+
+    /** Все, кто на шине просит эссенцию; самые жадные первыми. */
+    private List<Outlet> outlets() {
+        List<Outlet> all = new ArrayList<>();
+        this.addOutlets(all);
+        for (BlockPos at : this.endpoints) {
+            TileEntity te = this.endpoint(at);
+            if (te instanceof TileBusNode) {
+                ((TileBusNode) te).addOutlets(all);
+            } else if (te instanceof TileEssentiaVaultController) {
+                all.add(new Outlet(TileEssentiaVaultController.SUCTION, null, null, null,
+                        (TileEssentiaVaultController) te));
+            }
+        }
+        all.sort((a, b) -> Integer.compare(b.pull, a.pull));
+        return all;
+    }
+
+    private void addOutlets(List<Outlet> all) {
+        for (EnumFacing side : this.served) {
+            IEssentiaTransport to = this.neighbour(side);
+            EnumFacing remote = side.getOpposite();
+            int pull = to == null || !to.canInputFrom(remote) ? 0 : to.getSuctionAmount(remote);
+            // Труба с тягой не больше нашей лишь отражает нашу же просьбу.
+            if (pull > (to instanceof TileTube ? this.pullAmount[side.getIndex()] : 0)) {
+                all.add(new Outlet(pull, to.getSuctionType(remote), this, side, null));
+            }
+        }
+    }
+
+    /**
+     * Кто из просящих тянет аспект сильнее всех. Остальные ждут, как и в трубах
+     * ТК: иначе взятое с большой силой, например из банки с биркой, доставалось
+     * бы слабому накопителю. Обратно в сторону-источник {@code except} не отдаём.
+     */
+    private List<Outlet> strongest(List<Outlet> sorted, Aspect aspect, EnumFacing except) {
+        List<Outlet> best = new ArrayList<>();
+        for (Outlet outlet : sorted) {
+            if ((outlet.node != this || outlet.side != except)
+                    && (best.isEmpty() || outlet.pull == best.get(0).pull) && outlet.wants(aspect)) {
+                best.add(outlet);
+            }
+        }
+        return best;
+    }
+
+    /** Конец линии; из выгруженного чанка не отвечает никто. */
+    private TileEntity endpoint(BlockPos at) {
+        TileEntity te = this.world.isBlockLoaded(at) ? this.world.getTileEntity(at) : null;
+        return te == this ? null : te;
     }
 
     /**
@@ -109,180 +326,106 @@ public class TileBusNode extends TileMachine
 
     /** Труба — сосед-транспорт, не принадлежащий самой шине. */
     private boolean isPipe(EnumFacing side) {
-        BlockPos at = this.pos.offset(side);
-        if (BlockEssentiaConduit.joins(this.world, at)) {
-            return false;
-        }
-        TileEntity te = this.world.getTileEntity(at);
-        return te instanceof IEssentiaTransport;
+        return !BlockEssentiaConduit.joins(this.world, this.pos.offset(side))
+                && this.neighbour(side) != null;
     }
 
-    /** ВХОД: забираем из трубы в буфер стороны — если шине это нужно. */
-    private void pullFrom(EnumFacing side) {
-        if (this.bufAmount[side.getIndex()] >= CHANNEL_BUFFER) {
-            return;
+    // ================= перекачка =================
+
+    private static boolean deliver(Aspect aspect, List<Outlet> takers) {
+        for (Outlet taker : takers) {
+            if (taker.ready() && taker.give(aspect)) {
+                return true;
+            }
         }
-        TileEntity te = ThaumcraftApiHelper.getConnectableTile(this.world,
-                this.pos.getX(), this.pos.getY(), this.pos.getZ(), side);
-        if (!(te instanceof IEssentiaTransport)) {
-            return;
-        }
-        IEssentiaTransport transport = (IEssentiaTransport) te;
-        EnumFacing remote = side.getOpposite();
-        if (!transport.canOutputTo(remote) || transport.getEssentiaAmount(remote) <= 0) {
-            return;
-        }
-        Aspect offered = transport.getEssentiaType(remote);
-        if (offered == null) {
-            return;
-        }
-        int idx = side.getIndex();
-        if (this.bufAspect[idx] != null && this.bufAspect[idx] != offered
-                && this.bufAmount[idx] > 0) {
-            return;   // канал занят другим аспектом
-        }
-        if (this.getSuctionAmount(side) <= transport.getSuctionAmount(remote)
-                || this.getSuctionAmount(side) < transport.getMinimumSuction()) {
-            return;
-        }
-        // Тянем только то, что шине есть куда девать — иначе узел
-        // превращается в пылесос без выхлопа.
-        if (!this.hasDemand(offered, side)) {
-            return;
-        }
-        int taken = transport.takeEssentia(offered, 1, remote);
-        if (taken > 0) {
-            this.bufAspect[idx] = offered;
-            this.bufAmount[idx] += taken;
-            this.markDirty();
-        }
+        return false;
     }
 
-    /** ВЫХОД: буфер стороны → потребитель (локальный или через линию). */
-    private void deliverFrom(EnumFacing side) {
+    /** Раздаёт то, что лежит в самом узле. */
+    private void emptyStock(EnumFacing side, List<Outlet> asking) {
         int idx = side.getIndex();
         Aspect aspect = this.bufAspect[idx];
-        if (aspect == null || this.bufAmount[idx] <= 0) {
+        // §4: нет EU — перекачка встаёт, запас сохраняется
+        if (aspect == null || this.bufAmount[idx] <= 0 || !this.sink.canUseEnergy(EU_PER_UNIT)) {
             return;
         }
-        if (!this.sink.canUseEnergy(EU_PER_UNIT)) {
-            return;   // §4: нет EU — перекачка встаёт, буферы сохраняются
+        IEssentiaTransport to = this.neighbour(side);
+        if (helpsItself(to) && to.getSuctionType(side.getOpposite()) == aspect
+                || !deliver(aspect, this.strongest(asking, aspect, side))) {
+            return;
         }
-        if (this.pushLocal(aspect, side) || this.pushRemote(aspect)) {
-            this.sink.useEnergy(EU_PER_UNIT);
-            this.bufAmount[idx]--;
-            if (this.bufAmount[idx] <= 0) {
-                this.bufAspect[idx] = null;
-            }
-            this.markDirty();
+        this.sink.useEnergy(EU_PER_UNIT);
+        if (--this.bufAmount[idx] <= 0) {
+            this.bufAspect[idx] = null;
         }
+        this.markDirty();
     }
 
-    /** Потребитель на другой стороне ЭТОГО узла. */
-    private boolean pushLocal(Aspect aspect, EnumFacing except) {
-        for (EnumFacing side : EnumFacing.VALUES) {
-            if (side == except || !this.isPipe(side)) {
+    /** Куда положить единицу, если её никто не примет; -1 — некуда. */
+    private int stockFor(Aspect aspect, EnumFacing side) {
+        int spare = -1;
+        for (EnumFacing at : EnumFacing.VALUES) {
+            int idx = at.getIndex();
+            boolean free = this.bufAmount[idx] <= 0
+                    || this.bufAspect[idx] == aspect && this.bufAmount[idx] < CHANNEL_BUFFER;
+            if (free && (at == side || spare < 0) && !helpsItself(this.neighbour(at))) {
+                spare = idx;
+            }
+        }
+        return spare;
+    }
+
+    /** Единица из трубы или хранилища сразу к самому сильному потребителю. */
+    private void carryFrom(EnumFacing side, List<Outlet> asking) {
+        IEssentiaTransport from = this.neighbour(side);
+        EnumFacing remote = side.getOpposite();
+        if (from == null || !this.sink.canUseEnergy(EU_PER_UNIT)
+                || !EssentiaFlow.overpowers(this.getSuctionAmount(side), from, remote)) {
+            return;
+        }
+        // Хранилище показывает весь запас, но сила нашей тяги рассчитана на один аспект.
+        boolean store = from instanceof IAspectContainer && !(from instanceof TileTube);
+        for (Aspect aspect : EssentiaFlow.offered(from, remote)) {
+            if (store && aspect != this.pullAspect[side.getIndex()]) {
                 continue;
             }
-            if (this.pushInto(aspect, side)) {
-                return true;
+            List<Outlet> takers = this.strongest(asking, aspect, side);
+            int spare = this.stockFor(aspect, side);
+            // Сначала берём, потом отдаём: сосед может отказать, и отданное взялось бы из ниоткуда.
+            if (spare < 0 || takers.stream().noneMatch(Outlet::ready)
+                    || from.takeEssentia(aspect, 1, remote) <= 0) {
+                continue;
             }
+            this.sink.useEnergy(EU_PER_UNIT);
+            this.moved(side, aspect, FLOW_IN);
+            if (!deliver(aspect, takers)) {
+                this.bufAspect[spare] = aspect;
+                this.bufAmount[spare]++;
+            }
+            this.markDirty();
+            return;
         }
-        return false;
     }
 
-    /** Потребитель на дальнем конце линии: чужой узел или накопитель. */
-    private boolean pushRemote(Aspect aspect) {
-        for (BlockPos at : this.endpoints) {
-            TileEntity te = this.world.getTileEntity(at);
-            if (te instanceof TileEssentiaVaultController) {
-                if (((TileEssentiaVaultController) te).busInsert(aspect)) {
-                    return true;
-                }
-            } else if (te instanceof TileBusNode && te != this) {
-                if (((TileBusNode) te).acceptFromLine(aspect)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /** Линия просит пристроить единицу: отдаём своей трубе с тягой. */
-    boolean acceptFromLine(Aspect aspect) {
-        for (EnumFacing side : this.servedSides()) {
-            if (this.pushInto(aspect, side)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean pushInto(Aspect aspect, EnumFacing side) {
-        TileEntity te = ThaumcraftApiHelper.getConnectableTile(this.world,
-                this.pos.getX(), this.pos.getY(), this.pos.getZ(), side);
-        if (!(te instanceof IEssentiaTransport)) {
-            return false;
-        }
-        IEssentiaTransport transport = (IEssentiaTransport) te;
-        EnumFacing remote = side.getOpposite();
-        if (!transport.canInputFrom(remote)
-                || transport.getSuctionAmount(remote) <= 0) {
-            return false;   // направление решает тяга соседа (§4.1)
-        }
-        Aspect wanted = transport.getSuctionType(remote);
-        if (wanted != null && wanted != aspect) {
-            return false;
-        }
-        return transport.addEssentia(aspect, 1, remote) > 0;
-    }
-
-    /** Есть ли на шине спрос на аспект (не считая стороны-источника). */
-    private boolean hasDemand(Aspect aspect, EnumFacing origin) {
-        for (EnumFacing side : EnumFacing.VALUES) {
-            if (side != origin && this.isPipe(side)) {
-                TileEntity te = this.world.getTileEntity(this.pos.offset(side));
-                if (te instanceof IEssentiaTransport) {
-                    IEssentiaTransport t = (IEssentiaTransport) te;
-                    EnumFacing remote = side.getOpposite();
-                    Aspect wanted = t.getSuctionType(remote);
-                    if (t.canInputFrom(remote) && t.getSuctionAmount(remote) > 0
-                            && (wanted == null || wanted == aspect)) {
-                        return true;
-                    }
-                }
-            }
+    /** Просят сильнее, чем тянет накопитель, — он отдаёт, и сам платит за выдачу. */
+    private void drawFromVaults(Outlet asking) {
+        if (asking.pull <= TileEssentiaVaultController.SUCTION || !asking.ready()
+                || !this.sink.canUseEnergy(EU_PER_UNIT)) {
+            return;
         }
         for (BlockPos at : this.endpoints) {
-            TileEntity te = this.world.getTileEntity(at);
-            if (te instanceof TileEssentiaVaultController) {
-                if (((TileEssentiaVaultController) te).busHasRoom(aspect)) {
-                    return true;
-                }
-            } else if (te instanceof TileBusNode && te != this) {
-                if (((TileBusNode) te).wantsFromLine(aspect)) {
-                    return true;
+            TileEntity te = this.endpoint(at);
+            if (!(te instanceof TileEssentiaVaultController)) {
+                continue;
+            }
+            TileEssentiaVaultController vault = (TileEssentiaVaultController) te;
+            for (Aspect aspect : vault.sortedAspects()) {
+                if (asking.wants(aspect) && vault.canGive(1) && asking.give(aspect)) {
+                    vault.takeEssentia(aspect, 1, null);
+                    return;
                 }
             }
         }
-        return false;
-    }
-
-    /** Тянет ли какая-то из наших труб этот аспект. */
-    boolean wantsFromLine(Aspect aspect) {
-        for (EnumFacing side : this.servedSides()) {
-            TileEntity te = this.world.getTileEntity(this.pos.offset(side));
-            if (te instanceof IEssentiaTransport) {
-                IEssentiaTransport t = (IEssentiaTransport) te;
-                EnumFacing remote = side.getOpposite();
-                Aspect wanted = t.getSuctionType(remote);
-                if (t.canInputFrom(remote) && t.getSuctionAmount(remote) > 0
-                        && (wanted == null || wanted == aspect)) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     /**
@@ -292,6 +435,7 @@ public class TileBusNode extends TileMachine
      */
     private void refreshNetwork() {
         this.networkAge = 0;
+        this.seenEdits = lineEdits;
         this.endpoints = new ArrayList<>();
         this.lineChannels = 0;
         Set<BlockPos> seen = new HashSet<>();
@@ -299,7 +443,8 @@ public class TileBusNode extends TileMachine
         int minChannels = Integer.MAX_VALUE;
         for (EnumFacing side : EnumFacing.VALUES) {
             BlockPos at = this.pos.offset(side);
-            if (this.world.getBlockState(at).getBlock() instanceof BlockEssentiaConduit) {
+            if (this.world.isBlockLoaded(at)
+                    && this.world.getBlockState(at).getBlock() instanceof BlockEssentiaConduit) {
                 queue.add(at);
             }
         }
@@ -330,9 +475,9 @@ public class TileBusNode extends TileMachine
         this.lineChannels = minChannels == Integer.MAX_VALUE ? 0 : minChannels;
     }
 
-    /** Сосед-кабель поставлен/сломан — линию надо перечитать. */
-    public void invalidateNetwork() {
-        this.networkAge = NETWORK_REFRESH_TICKS;
+    /** Поставили или сломали кабель, узел либо накопитель. */
+    public static void lineChanged() {
+        lineEdits++;
     }
 
     // ================= IEssentiaTransport: сторона труб =================
@@ -358,13 +503,12 @@ public class TileBusNode extends TileMachine
 
     @Override
     public Aspect getSuctionType(EnumFacing face) {
-        return null;
+        return face == null ? null : this.pullAspect[face.getIndex()];
     }
 
     @Override
     public int getSuctionAmount(EnumFacing face) {
-        return face != null && this.bufAmount[face.getIndex()] < CHANNEL_BUFFER
-                ? SUCTION : 0;
+        return face == null ? 0 : this.pullAmount[face.getIndex()];
     }
 
     @Override
@@ -427,7 +571,7 @@ public class TileBusNode extends TileMachine
 
     // ================= экран =================
 
-    /** Собственные поля: трубы, каналы, концы линии и тройки «вид, номер, запас» по сторонам. */
+    /** Собственные поля: трубы, каналы, концы линии и тройки «вид, аспект, движение» по сторонам. */
     public static final int OWN_PIPES = 0;
     public static final int OWN_CHANNELS = 1;
     public static final int OWN_ENDS = 2;
@@ -438,6 +582,14 @@ public class TileBusNode extends TileMachine
     public static final int SIDE_PIPE = 1;
     public static final int SIDE_IDLE_PIPE = 2;
     public static final int SIDE_CABLE = 3;
+
+    /** Что происходит с эссенцией на этой стороне. */
+    public static final int FLOW_NONE = 0;
+    public static final int FLOW_IN = 1;
+    public static final int FLOW_OUT = 2;
+    public static final int FLOW_WAIT = 3;
+    /** Столько тиков экран ещё показывает прошедшую единицу. */
+    private static final int FLOW_SHOWN = 60;
 
     private static final int NO_CABLE = 1;
     private static final int NO_PIPES = 2;
@@ -472,14 +624,18 @@ public class TileBusNode extends TileMachine
         f[F_OWN + OWN_PIPES] = this.pipeCount;
         f[F_OWN + OWN_CHANNELS] = this.channels();
         f[F_OWN + OWN_ENDS] = this.endpoints.size();
-        List<EnumFacing> served = java.util.Arrays.asList(this.servedSides());
+        List<EnumFacing> served = java.util.Arrays.asList(this.served);
         for (EnumFacing side : EnumFacing.VALUES) {
             int at = F_OWN + OWN_SIDES + 3 * side.getIndex();
             f[at] = BlockEssentiaConduit.joins(this.world, this.pos.offset(side)) ? SIDE_CABLE
                     : !this.isPipe(side) ? SIDE_EMPTY
                     : served.contains(side) ? SIDE_PIPE : SIDE_IDLE_PIPE;
-            f[at + 1] = AspectIds.of(this.bufAspect[side.getIndex()]);
-            f[at + 2] = this.bufAmount[side.getIndex()];
+            int idx = side.getIndex();
+            boolean fresh = this.movedAspect[idx] != null
+                    && this.world.getTotalWorldTime() - this.movedAt[idx] <= FLOW_SHOWN;
+            Aspect waiting = this.pullAspect[idx] != null ? this.pullAspect[idx] : this.bufAspect[idx];
+            f[at + 1] = AspectIds.of(fresh ? this.movedAspect[idx] : waiting);
+            f[at + 2] = fresh ? this.movedFlow[idx] : waiting != null ? FLOW_WAIT : FLOW_NONE;
         }
         return f;
     }

@@ -19,8 +19,8 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.translation.I18n;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import unboundtech.common.UTItems;
 import unboundtech.common.entities.EntityFluxBullet;
@@ -103,8 +103,8 @@ public class ItemFluxRevolver extends Item {
             if (!world.isRemote) {
                 world.playSound(null, player.posX, player.posY, player.posZ,
                         SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.PLAYERS, 0.4f, 1.6f);
-                player.sendStatusMessage(new TextComponentString(
-                        "§7Барабан пуст — Shift-ПКМ с патронами в инвентаре"), true);
+                player.sendStatusMessage(new TextComponentTranslation(
+                        "unboundtech.tooltip.revolver_empty"), true);
             }
             player.getCooldownTracker().setCooldown(this, SHOT_COOLDOWN_TICKS);
             return;
@@ -157,8 +157,8 @@ public class ItemFluxRevolver extends Item {
                 this.unload(stack, player, type, have);
                 return;
             }
-            player.sendStatusMessage(new TextComponentString(
-                    "§cВ инвентаре нет патронов"), true);
+            player.sendStatusMessage(new TextComponentTranslation(
+                    "unboundtech.message.no_ammo"), true);
             return;
         }
         int foundType = ((ItemCartridge) found.getItem()).bulletType;
@@ -200,7 +200,7 @@ public class ItemFluxRevolver extends Item {
         setAmmo(stack, type, 0);
         player.getCooldownTracker().setCooldown(this,
                 RELOAD_TICKS_PER_ROUND * have);
-        player.sendStatusMessage(new TextComponentString("§eБарабан разряжен"), true);
+        player.sendStatusMessage(new TextComponentTranslation("unboundtech.message.revolver_unloaded"), true);
     }
 
     // ================= NBT барабана =================

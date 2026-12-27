@@ -9,9 +9,11 @@ import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import thaumcraft.api.TileThaumcraft;
 import thaumcraft.api.aspects.Aspect;
+import unboundtech.common.blocks.BlockMachineBase;
 import unboundtech.common.gui.AspectIds;
 
 /**
@@ -37,8 +39,16 @@ public abstract class TileMachine extends TileThaumcraft {
 
     private static final int VIEW_SIZE = 64;
 
+    /** Машина не мигает: светится ещё столько тиков после последней работы. */
+    private static final int WORK_HOLD_TICKS = 100;
+    /** Как часто запас эссенции показывается клиентам. */
+    private static final int STOCK_SYNC_TICKS = 10;
+
     /** Клиентская копия снимка. */
     private final int[] view = new int[VIEW_SIZE];
+
+    private int workHold;
+    private boolean stockChanged;
 
     /** Снимок живых полей; только сервер. Порядок после F_OWN задаёт машина. */
     public abstract int[] snapshot();
@@ -63,6 +73,42 @@ public abstract class TileMachine extends TileThaumcraft {
     /** Места ячеек на экране: x и y подряд, по порядку номеров. */
     public int[] slotPlaces() {
         return new int[0];
+    }
+
+    /** Сигнал компаратора, 0–15: по ячейкам, как у машин IC2. */
+    public int comparatorLevel() {
+        ItemStackHandler slots = this.slots();
+        return slots == null ? 0 : ItemHandlerHelper.calcRedstoneFromInventory(slots);
+    }
+
+    /** Сигнал для запаса: единица уже от первой капли, пятнадцать у полного. */
+    protected static int level(int amount, int capacity) {
+        return amount <= 0 || capacity <= 0 ? 0 : 1 + 14 * Math.min(amount, capacity) / capacity;
+    }
+
+    /** Каждый тик: работала ли машина. Зажигает и гасит блок с задержкой. */
+    protected final void showWork(boolean working) {
+        if (working) {
+            this.workHold = WORK_HOLD_TICKS;
+        } else if (this.workHold > 0) {
+            this.workHold--;
+        }
+        BlockMachineBase.setActive(this.world, this.pos, this.workHold > 0);
+    }
+
+    /** Запас эссенции изменился: сохранить и показать тем, кто смотрит через очки. */
+    protected final void stockChanged() {
+        this.markDirty();
+        this.stockChanged = true;
+    }
+
+    /** Каждый тик сервера: отсылает изменившийся запас, но не чаще двух раз в секунду. */
+    protected final void syncStock() {
+        if (this.stockChanged && this.world.getTotalWorldTime() % STOCK_SYNC_TICKS == 0) {
+            this.stockChanged = false;
+            IBlockState state = this.world.getBlockState(this.pos);
+            this.world.notifyBlockUpdate(this.pos, state, state, 2);
+        }
     }
 
     /** Заготовка снимка с общими полями. */

@@ -16,6 +16,10 @@ import unboundtech.common.tiles.TileBusNode;
  */
 public class BlockBusNode extends BlockMachineBase {
 
+    public BlockBusNode() {
+        super(TileBusNode.TIER);
+    }
+
     private static final AxisAlignedBB NODE_AABB =
             new AxisAlignedBB(2 / 16.0, 2 / 16.0, 2 / 16.0,
                     14 / 16.0, 14 / 16.0, 14 / 16.0);
@@ -23,6 +27,18 @@ public class BlockBusNode extends BlockMachineBase {
     @Override
     public TileEntity createNewTileEntity(World world, int meta) {
         return new TileBusNode();
+    }
+
+    @Override
+    public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
+        super.onBlockAdded(world, pos, state);
+        TileBusNode.lineChanged();
+    }
+
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        super.breakBlock(world, pos, state);
+        TileBusNode.lineChanged();
     }
 
     @Override

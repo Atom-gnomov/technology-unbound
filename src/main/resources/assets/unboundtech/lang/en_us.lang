@@ -7,38 +7,38 @@ tile.unboundtech.aetheric_engine.name=Aetheric Engine
 tc.research_category.UNBOUNDTECH=Industrial Magic
 
 tc.research_name.THAUM_IC2_INTRO=Industrial Magic
-tc.research_text.THAUM_IC2_INTRO=Two languages of one energy
-unboundtech.research_page.THAUM_IC2_INTRO.1=Scanning the machine, you expected emptiness — crude iron, a dead mechanism. Instead the thaumometer trembled: power flows within. Not Vis — something else, steady and indifferent, like a river without a source. The engineers call it "EU".<BR><BR>The discovery is unsettling and alluring at once. Two forces drive this world, and until now you commanded only one.
-unboundtech.research_page.THAUM_IC2_INTRO.2=A direct connection is impossible: Vis is alive and capricious, EU is deathly stable. A wire soldered to a crystal yields nothing but sparks and a burnt smell.<BR><BR>But where two languages meet, a translator can always be found. Master both forces — and the bridge will be built.
+tc.research_text.THAUM_IC2_INTRO=Vis and electricity
+unboundtech.research_page.THAUM_IC2_INTRO.1=While examining one of the mechanists' machines through your thaumometer you noticed energy moving inside it. It is not vis, and none of the aspects you know describe it. The mechanists call it EU.<BR>Unlike vis, EU flows easily through metal wires and can be stored for as long as you like. You believe that the two forces can be made to work together.
+unboundtech.research_page.THAUM_IC2_INTRO.2=Unfortunately your first experiments have shown that vis and EU cannot be connected directly. A wire pressed against a crystal only sparks and gives off an unpleasant smell.<BR>You will most likely need a special device to turn one energy into the other. To build it you will have to study both.
 
 tc.research_name.LORE_EU_AND_VIS=EU and Vis
-tc.research_text.LORE_EU_AND_VIS=Why they cannot connect directly
-unboundtech.research_page.LORE_EU_AND_VIS.1=EU is discrete, countable, obedient. Vis is continuous, aspected, wilful. One flows through wires, the other through meanings.<BR><BR>Every translator takes a fee. Experiments show that any conversion cycle scatters at least three quarters of the power. A perpetual engine on the border of magic and machinery is impossible — and that is probably for the best.
+tc.research_text.LORE_EU_AND_VIS=How they differ
+unboundtech.research_page.LORE_EU_AND_VIS.1=You have compared both energies and made a list of the differences.<BR>EU can be measured precisely and every unit of it is the same as any other. Vis is always tied to an aspect and does not get along with metal.<BR>Turning one energy into the other always causes losses. If you turn vis into EU and back again, no more than a quarter will remain. Sadly, this is not a way to get endless energy.
 
 tc.research_name.LORE_ELAN_VITAL=Elan Vital
-tc.research_text.LORE_ELAN_VITAL=Why magic destabilizes circuitry
-unboundtech.research_page.LORE_ELAN_VITAL.1=A saturated aura meddles with delicate circuits: signals drift, contacts spark, machines grow "moody". Engineers blame the humidity. You know the truth.<BR><BR>The aura is a living medium, and electricity is foreign to it. Until you find a way to insulate one from the other, keep fine electronics away from nodes of power.
+tc.research_text.LORE_ELAN_VITAL=Why instruments fail
+unboundtech.research_page.LORE_ELAN_VITAL.1=The mechanists have long complained that their delicate instruments give false readings near aura nodes. They usually blame the damp.<BR>The aura itself is in fact the cause. The stronger the node, the more it affects the circuits.<BR>You have not yet found a material that would protect the instruments from the aura. An alloy that combines the properties of magical and mundane metals might do the job.
 
 tc.research_name.THAUM_ORE_MACERATION=Macerating Magical Ores
-tc.research_text.THAUM_ORE_MACERATION=The macerator versus cinnabar
-unboundtech.research_page.THAUM_ORE_MACERATION.1=The macerator holds no reverence for magic: to it, cinnabar is merely soft stone. But the result speaks for itself — one ore yields twice the quicksilver of smelting.<BR><BR>Amber-bearing and silver ores submit just as readily. Even the infused stone of the six elements is ground into pure shards — three from every block, more than a Fortune pick will knock loose.
-unboundtech.research_page.THAUM_ORE_MACERATION.2=The taint deserves a special note: the extractor squeezes a springy polymer mass out of taint slime and tendrils, indistinguishable from rubber. Corruption made useful — there is something deeply wrong about that. And profitable.
+tc.research_text.THAUM_ORE_MACERATION=Twice the quicksilver
+unboundtech.research_page.THAUM_ORE_MACERATION.1=The mechanists' macerator handles magical ores very well. It produces twice as much quicksilver from cinnabar as a normal furnace does. Amber and silver ore work the same way.<BR>Crystal-infused stone is broken down into shards, three from each block. Even a pickaxe with Fortune usually yields less.
+unboundtech.research_page.THAUM_ORE_MACERATION.2=The extractor has its uses too. If you put slime or a taint tendril into it, you will get a springy material that is no different from ordinary rubber.<BR>You have examined it with your thaumometer several times and found no trace of taint. You still would not make tableware out of it.
 
 tc.research_name.ALUMENTUM_FUEL=Alumentum: Machine Fuel
-tc.research_text.ALUMENTUM_FUEL=Magical coal in an iron firebox
-unboundtech.research_page.ALUMENTUM_FUEL.1=The generator is omnivorous: it cares little whether coal burns in its firebox or a clot of pure flame. Alumentum burns long and steady — one piece lasts a good while, and the EU meter climbs noticeably faster.<BR><BR>Just do not let the buffer overflow: alumentum resents having nowhere to put its strength.
-unboundtech.research_page.ALUMENTUM_FUEL.2=Measurements, for those who keep accounts.<BR><BR>One lump of alumentum runs a generator for eighty seconds and yields 16,000 EU — four times what coal gives, which is 4,000 and gone in twenty.<BR><BR>The generator puts out its 10 EU a tick whatever you feed it; alumentum wins on density, not on power. A chest of alumentum carries the same force as four chests of coal — that, and not speed, is why it is worth hauling instead.
+tc.research_text.ALUMENTUM_FUEL=Burns longer than coal
+unboundtech.research_page.ALUMENTUM_FUEL.1=Alumentum burns very well in a furnace, so you decided to try it in the mechanists' generator. You were pleased with the result.<BR>A single piece burns for 80 seconds and produces 16,000 EU. You would need four pieces of coal to get the same amount of energy.
+unboundtech.research_page.ALUMENTUM_FUEL.2=It should be noted that this does not make the generator any more powerful. It produces 10 EU per tick on any fuel, alumentum simply lasts much longer.<BR>It is best suited for places where fuel has to be carried from far away.<BR>When the generator is full it stops burning fuel, so no alumentum will be wasted.
 
 # Phase 3a — converters
 tc.research_name.VIS_TO_EU_GENERATOR=Aetheric Engine
-tc.research_text.VIS_TO_EU_GENERATOR=Vis into current and back
+tc.research_text.VIS_TO_EU_GENERATOR=Vis into power and back again
 tc.research_name.EU_TO_VIS_ENGINE=Old Note on the Engine
-tc.research_text.EU_TO_VIS_ENGINE=The newer treatise already covers it
-unboundtech.research_page.AETHERIC_ENGINE.1=Between the aura and the wire there is a slope, and vis rolls down it of its own accord. Two separate machines were once built for the descent and the climb, until someone took both apart and found the same coil inside. It only needed turning round.<BR><BR>The engine is set not far from a node. Its panel, or a touch of the wrench, decides which way it drives the power, and the current already stored stays where it is.
-unboundtech.research_page.AETHERIC_ENGINE.2=Down. The machine siphons a thread of Ignis or Potentia from the node, lets it drop through a thaumic coil, and catches what escapes as honest current.<BR><BR>A fifth of every aspect is left untouched: drink deeper and the node withers, and a withered node feeds no one. A fat node gives up its surplus quickly, then settles to a thin trickle that never ends. That trickle is the honest yield.
-unboundtech.research_page.AETHERIC_ENGINE.3=Up. Pushing power back uphill costs dearly: four units of current for every one the descent would have paid. The engine floods a depleted node with raw force, and the aura itself shapes it into whichever aspect is missing.<BR><BR>A node that would take an hour to mend itself refills in a few minutes. But only to its own capacity: reviving a fading node is another study entirely.
-unboundtech.research_page.AETHERIC_ENGINE.4=The descent in numbers. One vis yields 2,000 EU, and the machine takes no more than one a second. A low-voltage (LV) line carries off 32 EU a tick at most; the rest is banked, up to 40,000 EU, twenty vis deep.<BR><BR>It senses eight blocks in every direction and will not touch a node in a jar. Two machines drinking vis within sixteen blocks of each other fight over one resonance, and both fall silent.
-unboundtech.research_page.AETHERIC_ENGINE.5=The climb in numbers. One vis costs 8,000 EU, again no more than one a second. Intake is a medium-voltage (MV) line, up to 128 EU a tick: at full supply that is a vis every three seconds against the node's own thirty.<BR><BR>The round trip returns a quarter of what it took; the rest leaves as heat and hum. Two such machines will not make a perpetual engine, though many have tried.
+tc.research_text.EU_TO_VIS_ENGINE=Outdated notes
+unboundtech.research_page.AETHERIC_ENGINE.1=You have built a device that turns vis into EU, and EU back into vis if needed. You have named it the §lAetheric Engine§r.<BR>The Engine must be placed no further than 8 blocks from an aura node. You can change the direction it works in on its panel or by clicking on it with a wrench. The stored energy is kept.<BR>The Engine cannot use nodes that have been placed in a jar.
+unboundtech.research_page.AETHERIC_ENGINE.2=To produce power the Engine takes §cIgnis§0 or Potentia from the node, one point per second. Each point gives 2,000 EU.<BR>It always leaves at least a fifth of each aspect in the node, so it cannot drain a node completely. After that the Engine will wait for the node to recover.<BR>Power is supplied at low voltage (LV), up to 32 EU per tick. The Engine can store 40,000 EU.
+unboundtech.research_page.AETHERIC_ENGINE.3=If you reverse the Engine it will use up EU and return vis to the node. You do not have to choose an aspect, the Engine restores whatever the node is missing.<BR>One point of vis costs 8,000 EU. This is four times more than the Engine gets out of it, but the node recovers in minutes instead of an hour.<BR>You cannot raise a node above its normal capacity this way. Sadly, you cannot bring back a node that has disappeared either.
+unboundtech.research_page.AETHERIC_ENGINE.4=While refilling a node the Engine accepts medium voltage (MV), up to 128 EU per tick. At full power it produces one point of vis roughly every three seconds.<BR>A weaker power source will work as well, you will just have to wait longer.
+unboundtech.research_page.AETHERIC_ENGINE.5=Two Engines that draw vis within 16 blocks of each other will interfere, and both will stop working.<BR>Engines that refill nodes are not affected.<BR>You have tried placing two Engines working in opposite directions side by side to get free energy. Only a quarter was left after each cycle and the experiment had to be abandoned.
 unboundtech.gui.aetheric_engine.mode.0=Into node
 unboundtech.gui.aetheric_engine.mode.0.help=Spends EU to refill the vis the node is missing
 unboundtech.gui.aetheric_engine.mode.1=From node
@@ -51,31 +51,31 @@ unboundtech.status.aetheric_engine.no_fuel=The node has neither Ignis nor Potent
 unboundtech.status.aetheric_engine.drained=The node has given all it can. Waiting for it to recover.
 unboundtech.status.aetheric_engine.drawing=Drawing vis. The node regrows 1 vis about every 30 seconds.
 tc.research_name.LORE_RESONANCE_LIMITS=Resonance Limits
-tc.research_text.LORE_RESONANCE_LIMITS=Why machines will not stand together
-unboundtech.research_page.LORE_RESONANCE_LIMITS.1=Two machines drinking from one node do not share it — they beat against each other. Each coil twists the aura the other is trying to read, and the pair produce nothing but a faint whine and a headache.<BR><BR>Sixteen blocks is the measured distance at which the interference dies away. Not a law of nature so much as an engineering scar: every thaumaturge who ignored it has rebuilt their workshop wider.
+tc.research_text.LORE_RESONANCE_LIMITS=Do not place them side by side
+unboundtech.research_page.LORE_RESONANCE_LIMITS.1=Two Aetheric Engines drawing vis next to each other will not work. Each of them distorts the aura around it and the other can no longer tune itself to the node.<BR>You have taken some measurements. The interference disappears once they are more than 16 blocks apart.<BR>Keep this in mind before you build a large workshop. Moving it afterwards is rather tiresome.
 
 tc.research_name.THAUMODYNAMIC_TABLES=Thaumodynamic Tables
-tc.research_text.THAUMODYNAMIC_TABLES=Rates, throughputs and prices
-unboundtech.research_page.THAUMODYNAMIC_TABLES.1=Set down in a column so nobody has to work it out twice.<BR><BR>Vis into current: 2,000 EU per unit.<BR>Current into vis: 8,000 EU per unit.<BR>Current into wand vis: 10,000 EU (the Singulator's work).<BR><BR>From which follows the important, unwelcome part: the loop node into current and back returns exactly a quarter of what went in. Three quarters leave as heat, hum and the smell of scorched insulation. A perpetual engine is impossible not because it is forbidden, but because the arithmetic refuses — and no amount of tuning mends that, only breaks it.
-unboundtech.research_page.THAUMODYNAMIC_TABLES.2=The same again, in units an engineer already trusts.<BR><BR>Coal in a generator: 4,000 EU.<BR>Alumentum: 16,000 EU — exactly four coal.<BR>One vis from a node: 2,000 EU — half a coal.<BR>A nitor block at a Stirling: 10 EU a tick, forever and free.<BR><BR>Put plainly, a lump of alumentum is worth eight vis. Eight vis out of a node means four minutes of waiting, while the alumentum burns through in eighty seconds — and it had to be brewed from something in the first place.<BR><BR>Accept the conclusion early: magic is not cheaper than machinery here. It simply never runs out.
-unboundtech.research_page.THAUMODYNAMIC_TABLES.3=And throughput, which is what actually decides things.<BR><BR>Aetheric Engine, descending: up to 100 EU/t in bursts, 32 out on LV.<BR>The same over the long run, once the surplus is gone:<BR>— ordinary node: 3 EU/t (a vis every half minute);<BR>— bright node: 5 EU/t;<BR>— pale node: 2 EU/t;<BR>— fading node: nothing, and nothing ever after.<BR><BR>Climbing: 128 EU/t intake, a vis every three seconds.<BR><BR>Three units of current a tick looks absurd beside a bank of solar panels. Then again, panels stop at dusk, while a node shines on unattended and asks for no fuel. Do not build on one node — build on many, one engine each, no closer than sixteen blocks apart.
+tc.research_text.THAUMODYNAMIC_TABLES=Some boring numbers
+unboundtech.research_page.THAUMODYNAMIC_TABLES.1=You have collected the results of all your measurements in one place.<BR><BR>1 vis in a node gives 2,000 EU<BR>8,000 EU give 1 vis in a node<BR>10,000 EU give 1 vis in a wand<BR><BR>The last one is done by the Singulator.<BR>If you turn vis into EU and back again, a quarter of it will remain.
+unboundtech.research_page.THAUMODYNAMIC_TABLES.2=For comparison you have measured some ordinary sources of energy as well.<BR><BR>Coal: 4,000 EU<BR>Alumentum: 16,000 EU<BR>1 vis from a node: 2,000 EU<BR>Nitor and a Stirling generator: 10 EU per tick<BR><BR>As you can see, magic is not very profitable if you have plenty of coal nearby. Its main advantage is that it does not run out.
+unboundtech.research_page.THAUMODYNAMIC_TABLES.3=At first the Engine uses the surplus stored in the node and supplies up to 32 EU per tick. After that everything depends on how fast the node recovers:<BR><BR>bright node: 5 EU per tick<BR>normal node: 3 EU per tick<BR>pale node: 2 EU per tick<BR>fading node: nothing<BR><BR>A large workshop will need several nodes with an Engine for each of them.
 
 tc.research_name.NITOR_HEAT=Nitor: Eternal Warmth
-tc.research_text.NITOR_HEAT=A flame that needs no fuel
-unboundtech.research_page.NITOR_HEAT.1=The Stirling engine wants heat, and nitor has nothing else to offer. Set a captured flame flush against the engine's intake and it yields a steady trickle of warmth — a modest twenty heat units a tick, but it has never once asked for fuel.<BR><BR>The engineers' boilers roar and gulp coal; the nitor simply burns, patient as a candle in a shrine. Weak, eternal, and quietly smug about both.
-unboundtech.research_page.NITOR_HEAT.2=The sum is simple: a Stirling turns two units of heat into one of current, so nitor comes out at 10 EU a tick. Precisely what a coal generator manages — except that coal runs out and nitor does not.<BR><BR>Over a single day it gathers 240,000 EU, and all it asks is to be placed once. Want more? Place more candles: unlike engines at nodes, they do not interfere with one another.
+tc.research_text.NITOR_HEAT=Heat without fuel
+unboundtech.research_page.NITOR_HEAT.1=A Stirling generator does not care where its heat comes from, so you decided to do without fuel and place some §lnitor§r next to it.<BR>Nitor produces 20 units of heat per tick. Place it right next to the side of the generator that accepts heat.<BR>This setup will work forever and does not need to be looked after.
+unboundtech.research_page.NITOR_HEAT.2=A Stirling generator turns two units of heat into one unit of power, so one nitor gives 10 EU per tick. A coal-fired generator produces just as much.<BR>This adds up to 240,000 EU per day. If you need more, simply place several of these generators. Unlike Aetheric Engines they do not interfere with each other.
 
 # Module asp — Advanced Solar Panels detected
 tc.research_name.SOLAR_SUNNARIUM=Sunnarium: The Captured Sun
-tc.research_text.SOLAR_SUNNARIUM=Solar alchemy of the engineers
-unboundtech.research_page.SOLAR_SUNNARIUM.1=The engineers have done what alchemists only dreamed of: locked sunlight inside metal. Sunnarium warms the palm and refuses to dim even in a windowless cellar. The thaumometer is unambiguous — pure Lux bound with Potentia.<BR><BR>Which means the crucible will take it. Drop sunnarium into the melt when a recipe hungers for light or power: a costly source, but the sun never runs dry.
-unboundtech.research_page.SOLAR_SUNNARIUM.2=Their solar panels deserve study as well — each tier hums with more trapped daylight than the last, and the quantum ones read almost like something not of this world.<BR><BR>A note for the future: once the converters are built, sunnarium promises a gentler path to iridium wand components. The workshop journal has a page reserved.
+tc.research_text.SOLAR_SUNNARIUM=Solid sunlight
+unboundtech.research_page.SOLAR_SUNNARIUM.1=The mechanists have learned to gather sunlight and turn it into a solid substance called §lsunnarium§r. Your thaumometer shows that it contains a lot of Lux and Potentia.<BR>This makes it a very convenient source of both aspects. Sunnarium can be dissolved in a crucible like any other item.
+unboundtech.research_page.SOLAR_SUNNARIUM.2=The mechanists' solar panels contain these aspects as well. The more advanced the panel, the more of them it holds, although dissolving a quantum panel for its essentia would be rather wasteful.<BR>You have a feeling that sunnarium may prove useful when working with iridium. You have left some space in the book for future notes.
 
 # Module mets — More Electric Tools detected
 tc.research_name.TECHNO_MATERIALS=Titanium, Niobium and Living Metal
-tc.research_text.TECHNO_MATERIALS=New metals under the thaumometer
-unboundtech.research_page.TECHNO_MATERIALS.1=The toolmakers' workshop has delivered a whole shelf of new materials: stubborn titanium, cold-drinking niobium, superconducting weaves, circuits dense as honeycomb. The thaumometer reads them eagerly — Metallum in abundance, Potentia in the alloys, strict Ordo in the lattices.<BR><BR>Study them all: an aspect gathered from a scan is an aspect you need not hunt elsewhere.
-unboundtech.research_page.TECHNO_MATERIALS.2=One find stands apart: nano living metal. The instrument shows Victus — life — inside a factory-made alloy. Either the engineers have crossed a line, or the border between golem craft and machinery was never as solid as the books claim.<BR><BR>Their laser weapons, meanwhile, hint at what a Tesla focus might one day become.
+tc.research_text.TECHNO_MATERIALS=More metals to scan
+unboundtech.research_page.TECHNO_MATERIALS.1=The mechanists use many metals that are not mentioned in any book on thaumaturgy. You have examined titanium, niobium, superconductors and several kinds of circuits.<BR>As expected the metals contain a lot of Metallum. The superconductors hold Potentia and the circuits hold Machina and Cognitio.<BR>Be sure to scan them with your thaumometer. It is an easy way to gather more research aspects.
+unboundtech.research_page.TECHNO_MATERIALS.2=Living nanometal surprised you the most. Your thaumometer found Victus in it, even though it was made in an ordinary factory. The mechanists insist that it is not alive, though they do not sound very sure about it.<BR>Their laser weapons are worth a closer look too. A similar principle could be used in a wand focus.
 
 # ============================ Tier T2 ============================
 # Tempered thaumium and everything forged from it.
@@ -92,94 +92,93 @@ item.unboundtech.tempered_shovel.name=Tempered Thaumium Shovel
 item.unboundtech.tempered_hoe.name=Tempered Thaumium Hoe
 item.unboundtech.electric_scribing_tools.name=Electric Scribing Tools
 
-unboundtech.tooltip.tempered_ingot=The blast furnace takes thaumium, the crucible takes steel. Same ingot
+unboundtech.tooltip.tempered_ingot=Thaumium in a blast furnace or steel in a crucible
 unboundtech.tooltip.tempered_tool=Durability 1873 - 20% above diamond
 unboundtech.tooltip.tempered_armor=Full set: vis cost +20%
 unboundtech.tooltip.electric_scribing=Notes remaining
 
 tc.research_name.TEMPERED_THAUMIUM=Tempered Thaumium
-tc.research_text.TEMPERED_THAUMIUM=A metal that holds both current and magic
-unboundtech.research_page.TEMPERED_THAUMIUM.1=Tempering is always a loss.<BR><BR>The blast furnace holds thaumium at a heat no crucible ever reached, under a pressure that rebuilds its lattice. Strength arrives, but part of the Praecantatio burns away: what was an even lilac glow sets into rare violet flecks in a grey body.<BR><BR>Alchemists call it spoilage, engineers call it stabilisation. Both are right: no wand will ever come of this metal, but it holds a machine casing without buckling under current.
-unboundtech.research_page.TEMPERED_THAUMIUM.2=There are two roads, and they come from opposite sides.<BR><BR>The magical road: take a finished thaumium ingot and send it into the blast furnace. Five minutes and a tankful of compressed air - exactly what the furnace asks for ordinary steel, not a tick longer.<BR><BR>The technical road: take a steel ingot and drop it into the crucible. Steel is already dead; magic is not poured into it but fused in - hence the stabilisers. Permutatio rebuilds the lattice, Vitreus holds the shape as it cools. The recipe is on the next page.<BR><BR>The ingot is the same either way, and both stack together. Take whichever road runs through the half of your workshop that already exists.
+tc.research_text.TEMPERED_THAUMIUM=Stronger than usual
+unboundtech.research_page.TEMPERED_THAUMIUM.1=Thaumium accepts magic easily, but it is too soft for machine parts. You have found a way to fix this.<BR>If thaumium is kept in a blast furnace long enough, some of its magic burns away and the metal becomes much stronger. The resulting §ltempered thaumium§r handles both vis and electric current well.<BR>It can no longer be used for wands, but it is perfect for machine casings, tools and armor.
+unboundtech.research_page.TEMPERED_THAUMIUM.2=There are two ways to make tempered thaumium.<BR>The first is to put a thaumium ingot into the mechanists' blast furnace. Just like steel it needs compressed air and about five minutes.<BR>The second is to throw a steel ingot into a crucible with the right aspects. You will find the recipe at the end of this entry.<BR>Both ways give exactly the same metal.
 
 tc.research_name.TEMPERED_ARMOR=Forged Plate
-tc.research_text.TEMPERED_ARMOR=Armour you hammer, not armour you infuse
-unboundtech.research_page.TEMPERED_ARMOR.1=Fortress armour is forged on an altar, and the vis lays each plate where it belongs. Tempered thaumium allows no such thing: its shape was set by the furnace, not by will. The smith swings a hammer where a thaumaturge would merely wish - and you can see it the moment you pick the suit up. It is crude. The plates are thicker, the seams show, the runes ran crooked and hold vis worse than they might have.<BR><BR>On the other hand, you can wear it the day after your furnace starts.<BR><BR>Count it honestly. Twenty-four armour across the set against diamond's twenty, and that is the only line you win. Toughness is halved, the enchanting table offers short dull lists, and every casting in this suit costs a fifth more. This is not a better diamond suit. It is a different one.
+tc.research_text.TEMPERED_ARMOR=Heavy but reliable
+unboundtech.research_page.TEMPERED_ARMOR.1=Tempered thaumium makes for some decent armor. No infusion is needed, a crafting table is enough.<BR>A full set gives 24 points of protection, 4 more than diamond. Unfortunately it does not hold up against heavy blows as well as diamond does and it is not easily enchanted.
 
 tc.research_name.TEMPERED_TOOLS=Tempered Thaumium Tools
-tc.research_text.TEMPERED_TOOLS=A workhorse, not a wand
-unboundtech.research_page.TEMPERED_TOOLS.1="Tempered thaumium remembers both the anvil and the crucible. A tool made of it does not cut stone - it persuades it: no sparks, no shriek, just the stubbornness of metal that has already survived a blast furnace. Mages complain there is little magic left in it. It will outlive three of their wands."
-unboundtech.research_page.TEMPERED_TOOLS.2=Where it stands in the line, by the numbers.<BR><BR>Thaumium tools: 500 durability, enchantability 18, the occasional favour from the metal.<BR>Void: 600 durability, enchantability 20, mends itself.<BR>Diamond: 1561 durability, enchantability 10.<BR>Ours: 1873 durability, enchantability 10, no favours at all.<BR><BR>So it outlasts everything a thaumaturge owns, and beats diamond by a fifth. It was paid for with research, a long haul of metalwork and a ceiling on enchanting: no amount of books will wring a good pickaxe out of it. There are no special effects and there will not be - that ground belongs to the order's own tools.
+tc.research_text.TEMPERED_TOOLS=Built to last
+unboundtech.research_page.TEMPERED_TOOLS.1=Tools made from tempered thaumium have no special abilities, but they last for a very long time. Their durability is 1873, a fifth more than diamond.<BR>The pickaxe can mine any block that a diamond one can.
+unboundtech.research_page.TEMPERED_TOOLS.2=You have compared the durability and enchantability of several materials:<BR><BR>Thaumium: 500 and 18<BR>Void metal: 600 and 20<BR>Diamond: 1561 and 10<BR>Tempered thaumium: 1873 and 10<BR><BR>Normal thaumium is the better choice for good enchantments, while the tempered one is for those who are tired of making new pickaxes.
 
 tc.research_name.ELECTRIC_SCRIBING=Electric Scribing Tools
-tc.research_text.ELECTRIC_SCRIBING=A pen that writes with a discharge
-unboundtech.research_page.ELECTRIC_SCRIBING.1=A pen that writes not with ink but with a discharge: the needle leaves a thin scorched line on the parchment, and such notes outlast handwritten ones. A charge does not last long — but it returns for nothing, so long as an engineers' charging pad stands nearby. They find this obvious; my colleagues find it humiliating.<BR><BR>Four thousand of their units of power, fifty for every insight, eighty notes from a full charge. An ordinary inkwell wins by its reserves; this one wins because its reserves need no husbanding.
+tc.research_text.ELECTRIC_SCRIBING=No ink required
+unboundtech.research_page.ELECTRIC_SCRIBING.1=You were tired of refilling your inkwell all the time, so you built an instrument that burns your notes onto the page with an electric spark.<BR>Each note uses 50 EU and a full charge of 4,000 EU is enough for 80 of them.<BR>You will soon get used to the smell of burnt paper.
 
 
 # --- Machine screens ---
 
 # --- "How to use" pages ---
-unboundtech.research_page.TEMPERED_THAUMIUM.3=I have walked both roads myself.<BR><BR>The blast furnace takes a thaumium ingot as readily as iron: five minutes of heat, a tankful of compressed air, and out of the fire comes a grey metal flecked with frozen lilac. The crucible asks differently: a steel ingot, four measures of Praecantatio and a pair each of Permutatio and Vitreus — steel is already dead, and magic must be fused into it, not poured.<BR><BR>From this metal I forge plate and tool alike; the casings of the resonance engines are built of it too. The anvil takes it like an old friend, and mends it with the same ingot.<BR><BR>My machines obey a plain engineer's wrench. A light touch turns the casing or changes the machine's temper; a firm press lifts it whole, with everything it has gathered.
+unboundtech.research_page.TEMPERED_THAUMIUM.3=Tools and armor made from this metal can be repaired with more of its ingots on an ordinary anvil.<BR>All machines built from tempered thaumium can be handled with the mechanists' wrench. Click on a side to turn the machine around, or on its front to pick it up. If a machine has several modes the wrench will switch between them, and you have to sneak to pick it up.<BR>The newer kind of wrench is used to dig machines out like a pickaxe. Only a wrench keeps the stored energy, a pickaxe destroys it.
 
-unboundtech.research_page.TEMPERED_ARMOR.2=Forged at a plain bench in the familiar layout: five ingots for the helm, eight for the breastplate, seven for the greaves, four for the boots — twenty-four for the full suit. The anvil mends it with the same metal, though rough reforging shakes the enchantments loose.<BR><BR>I felt the price the very first evening: in the full suit every casting draws a fifth more from the wand than it ought. To one who does not cast, the armour costs nothing — save for how grudgingly the burnt-out metal accepts a charm.
+unboundtech.research_page.TEMPERED_ARMOR.2=You will need 24 ingots for a full set. It can be repaired on an anvil with tempered thaumium.<BR>This armor has one drawback you should remember. The metal hinders the flow of vis, so while you are wearing a full set everything you do with a wand costs 20% more vis.
 
-unboundtech.research_page.TEMPERED_TOOLS.3=Forged like any tool: three ingots and two hafts for the pick and for the axe, two and one for the blade, one and two for the spade, two and two for the hoe.<BR><BR>The pick bites obsidian — whatever yields to diamond yields to it. The anvil mends it with a tempered ingot. Charms settle on it grudgingly: the enchanting table offers short, miserly lists, and the best I ever managed came through infusion.<BR><BR>This metal grants no favours. All its virtue is stubbornness.
+unboundtech.research_page.TEMPERED_TOOLS.3=The recipes are the same as for ordinary tools, just use tempered thaumium instead of iron. The same metal is used to repair them on an anvil.<BR>The enchanting table rarely offers anything good for them. If you need a particular enchantment, use infusion enchanting.
 
-unboundtech.research_page.ELECTRIC_SCRIBING.2=I keep it among the rest of my writing things. The research table reaches for the first inkwell it finds — the old one, to avoid confusion, went into a chest.<BR><BR>Any charger of the engineers restores it, from the humble battery box to their tall vaults. The glow of the vial tells how much writing remains; when it runs dry it neither spoils nor empties for good — it lies mute until returned to the current.
+unboundtech.research_page.ELECTRIC_SCRIBING.2=Place the electric scribing tools in your research table instead of the normal ones.<BR>If you carry both, new research notes will be written with whichever is found first in your inventory, so it is best to put the old one away.<BR>They can be charged in any of the mechanists' charging devices, even the simplest one. They do not break when the charge runs out, you just cannot write with them.
 
 
 
 # --- Tier T3: Flux Condenser ---
 tile.unboundtech.flux_condenser.name=Flux Condenser
 item.unboundtech.flux_charge.name=Flux Charge
-unboundtech.tooltip.flux_charge=Safe to carry. Unwise to drop
+unboundtech.tooltip.flux_charge=Keep away from fire and lava
 
 tc.research_name.FLUX_CONDENSER=Flux Condenser
-tc.research_text.FLUX_CONDENSER=Corruption pays its debts
-unboundtech.research_page.FLUX_CONDENSER.1=The murk the scrubber boils off is not refuse — it is frightened magic. It strains toward anywhere at all, and if one offers it copper coils instead of empty air, it goes into them almost gratefully. The Mechanists joke that this is the only case on record of corruption paying its debts.<BR><BR>Scrubbing flux used to be a chore: the scrubber demanded vis and attention, and hoarded murk nobody wanted. Now the chain has an end — and the end has a meter.
-unboundtech.research_page.FLUX_CONDENSER.2=The device stands behind the scrubber: a pipe from its face, and the two of them settle the rest between themselves. The condenser draws only the frightened Praecantatio; any other aspect in the pipe simply does not move.<BR><BR>A unit of murk becomes two thousand units of the engineers' power, down a low-voltage line like a modest generator. No fortune will come of it: the scrubber yields murk grudgingly, and the flow runs thinner than any honest machine's. It is payment for the chore, not a vein of ore.<BR><BR>When the condenser has nowhere to put its own current it stops drawing — and the murk waits patiently in the pipe, losing nothing.
-unboundtech.research_page.FLUX_CONDENSER.3=A light touch of the wrench turns it to its other work — thickening. Four measures of murk and a little of its own current, and the device pushes out a heavy faceted clot: a Flux Charge.<BR><BR>It is the only known way to carry corruption in a pocket. The clot is calm while whole; but fire and lava split the casing, and a cloud of flux gas rises where it perished. The arquebus masters have already asked after these charges — there is ammunition in them.<BR><BR>Do not mistake thickening for profit: every clot forgoes eight thousand units of power and spends two more atop. Corruption grows dearer when tamed.
+tc.research_text.FLUX_CONDENSER=Putting flux to use
+unboundtech.research_page.FLUX_CONDENSER.1=A flux scrubber cleans the air and slowly gathers Praecantatio, which you usually have no use for. You have come up with a device that turns this essentia into electricity.<BR>Fighting flux will now not only save your workshop, but also give you a bit of energy.
+unboundtech.research_page.FLUX_CONDENSER.2=Connect the §lFlux Condenser§r to a scrubber with essentia tubes. It only accepts Praecantatio, other aspects will stay in the tube.<BR>Each point gives 2,000 EU, which is supplied at low voltage (LV). Scrubbers are slow, so do not expect a lot of power.<BR>When the Condenser is full it stops drawing essentia. It will stay in the tube and will not be lost.
+unboundtech.research_page.FLUX_CONDENSER.3=A wrench switches the Condenser to making §lFlux Charges§r. Each one takes 4 points of Praecantatio and 2,000 EU from the device's own storage, so let it gather some energy first. In this mode it does not supply power to the network. The finished Charge will appear on top.<BR>A Flux Charge is safe to carry, but fire and lava destroy it and leave a cloud of flux gas behind. Storing them next to a furnace is not recommended.
 
-unboundtech.research_page.THAUMODYNAMIC_TABLES.4=Added later, in a different ink.<BR><BR>Murk from the scrubber: 2,000 EU a unit — the condenser, the end of the flux chain.<BR>A Flux Charge: four murk and two thousand of current, ten thousand in equivalence.<BR><BR>Murk is the only aspect the machines will take back. All else, once turned essentia, stays essentia.
+unboundtech.research_page.THAUMODYNAMIC_TABLES.4=The invention of the Flux Condenser has forced you to extend the table.<BR><BR>1 Praecantatio from a flux scrubber: 2,000 EU<BR>Flux Charge: 4 Praecantatio and 2,000 EU<BR><BR>You have not yet learned to get power from other kinds of essentia.
 
 # --- Tier T3: Thaumic Overclocker ---
 item.unboundtech.thaumic_overclocker.name=Thaumic Overclocker
 unboundtech.tooltip.overclocker.time=time
 unboundtech.tooltip.overclocker.power=power draw
 unboundtech.tooltip.overclocker.hot=Overheated, ticks to cool
-unboundtech.tooltip.overclocker.empty=Essentia spent — machine at its own pace
+unboundtech.tooltip.overclocker.empty=No essentia, the machine runs at normal speed
 
 tc.research_name.THAUMIC_OVERCLOCKER=Thaumic Overclocker
-tc.research_text.THAUMIC_OVERCLOCKER=Speed for essentia, not for shouting
-unboundtech.research_page.THAUMIC_OVERCLOCKER.1=Copper and redstone make a mechanism hurry by shouting current at it. Thaumium goes another way: it shows the mechanism what it could be — and the mechanism hurries of its own accord. This costs less than shouting; but the sight makes the machine run hot, and when it runs hot too long, that familiar murk seeps from the seams.<BR><BR>The price is taken out of the current entirely: the device drinks Machina and Motus — a measure of each for every half-minute of zeal. When the essentia runs dry the mechanism simply returns to its own pace, not a whit slower than before.
-unboundtech.research_page.THAUMIC_OVERCLOCKER.2=A comparison, written down after a week at the macerator.<BR><BR>The engineers' plate drives a machine to seven tenths of its time and demands six tenths more current on top. Mine drives it to six tenths and asks a fifth. All told, an operation costs seventy-two hundredths of its old price — faster AND cheaper, at any count of plates.<BR><BR>They may be mixed with the engineers' kind, the multipliers honestly multiply — but it is a poor bargain: their plate still drinks current the old way. Choose a school.<BR><BR>A machine takes four. Four means fourfold thirst, and fourfold murk when they overheat.
-unboundtech.research_page.THAUMIC_OVERCLOCKER.3=On overheating, learned the hard way.<BR><BR>An hour of unbroken zeal and the plate goes mute: for half a minute the machine returns to its own pace, and a cloud of flux gas rises above it. Then everything resumes on its own.<BR><BR>A workshop labouring at half strength never overheats: rest cools twice as fast as work warms. Unbroken zeal loses less than a tenth of its winnings to the muting — but the murk comes and comes, and it must go somewhere. Thus one device drags the next behind it.<BR><BR>Refill by touching a jar of Machina or Motus; the device takes no other aspect. Pulling a hot plate to cool it in a pocket will not do: the heat is locked inside and fades only above a resting machine.
+tc.research_text.THAUMIC_OVERCLOCKER=Need for speed
+unboundtech.research_page.THAUMIC_OVERCLOCKER.1=The mechanists speed up their machines with small circuits that make them use a lot more power. You have made a similar device out of thaumium that uses essentia instead.<BR>The §lThaumic Overclocker§r is placed in a machine like any other upgrade. While the machine is working it uses one point of Machina and one of Motus every 30 seconds. When the essentia runs out the machine will simply return to its normal speed.
+unboundtech.research_page.THAUMIC_OVERCLOCKER.2=A normal overclocker reduces the processing time to 70%, but raises power usage by 60%. Yours reduces it to 60% and power usage only goes up by 20%. Each operation ends up almost a third cheaper.<BR>A machine can hold up to four of them. They can be mixed with normal ones, although this makes them less efficient.<BR>To refill an overclocker, click with it on a jar of Machina or Motus. It holds 32 points of each aspect.
+unboundtech.research_page.THAUMIC_OVERCLOCKER.3=Unfortunately the overclocker gets hot. After five minutes of continuous work it will shut down for 30 seconds and release a bit of flux gas, after which it will start working again.<BR>While the machine is idle it cools down twice as fast as it heats up, so short breaks are enough to avoid overheating.<BR>There is no point in taking a hot overclocker out of the machine. It does not cool down in your bag, you have checked.
 
-unboundtech.research_page.FLUX_CONDENSER.4=A note in the margin: murk comes from more than the scrubber. An overheated overclocker plate breathes it out right above its machine — and a condenser nearby turns that lapse into current too. Greed, chores and profit have closed into a ring.
+unboundtech.research_page.FLUX_CONDENSER.4=A scrubber gathers flux no matter where it came from. An overheated Thaumic Overclocker for example releases flux gas right above the machine.<BR>Place a scrubber and a Condenser nearby and you will get some of the spent energy back.
 
 # --- Tier T3: Resonant Splitter ---
 tile.unboundtech.resonant_splitter.name=Resonant Splitter
 
 tc.research_name.RESONANT_SPLITTER=Resonant Splitter
-tc.research_text.RESONANT_SPLITTER=Both quarrellers walk away whole
-unboundtech.research_page.RESONANT_SPLITTER.1=A compound aspect is not a blend but a quarrel: two meanings stuck together out of weariness. The centrifuge parts them by brawling, and the loser perishes. Resonance is politer — it gives each quarreller a note of its own, and both walk away whole.<BR><BR>The notes, admittedly, must be bought with electricity.
-unboundtech.research_page.RESONANT_SPLITTER.2=The ledger against the old centrifuge, drawn up over an evening at both.<BR><BR>The centrifuge takes a unit of compound and returns one component — whichever wins; the other dies in the scuffle. Free, but half goes nowhere.<BR><BR>The splitter takes the same unit and returns BOTH components, always and predictably — at twelve hundred units of the engineers' power per parting. The pace is identical: thirty-nine heartbeats to the unit.<BR><BR>From ten units of Metallum the old machine makes ten random halves; resonance makes ten Terra and ten Vitreus, exactly.
-unboundtech.research_page.RESONANT_SPLITTER.3=Notes on handling.<BR><BR>It will not take the primal essences at all: there is nothing in them to part, and no suction is declared for them. A pipe of Ignis passes by without noticing it.<BR><BR>The output holds eight measures of each component; when there is nowhere to put even one of them, the work does not begin at all. This is deliberate: to begin and discard the second component would be to become that very centrifuge.<BR><BR>An empty phial pressed to the casing carries off eight measures of whichever component has gathered more. A vein of redstone mutes the resonance — same as with the old machine.
+tc.research_text.RESONANT_SPLITTER=Nothing goes to waste
+unboundtech.research_page.RESONANT_SPLITTER.1=An alchemical centrifuge separates compound essentia, but half of it is lost in the process. This has always bothered you.<BR>You have discovered that essentia exposed to a sound of the right pitch falls apart into both of its components without any loss. Producing such a sound does require electricity however.
+unboundtech.research_page.RESONANT_SPLITTER.2=The §lResonant Splitter§r turns each point of compound essentia into one point of each of its two components. This uses 1,200 EU. Low voltage (LV) is enough.<BR>It works as fast as a centrifuge. A centrifuge would turn 10 points of Metallum into 10 random ones, while the Splitter gives you 10 §2Terra§0 and 10 Vitreus.
+unboundtech.research_page.RESONANT_SPLITTER.3=Just like with a centrifuge, the essentia has to flow in from below. The results can be drawn from any other side. It is best to run a separate tube for each component, otherwise they will get in each other's way.<BR>It holds 8 points of each component. If there is no room for one of them, the work will stop. An empty phial can be used to collect them as well.<BR>The Splitter does not accept primal aspects. A redstone signal turns it off.
 
 # --- T4: Nano-Thaum armour ---
 item.unboundtech.nano_thaum_helmet.name=Nano-Thaum Helmet
 item.unboundtech.nano_thaum_chestplate.name=Nano-Thaum Chestplate
 item.unboundtech.nano_thaum_leggings.name=Nano-Thaum Leggings
 item.unboundtech.nano_thaum_boots.name=Nano-Thaum Boots
-unboundtech.tooltip.nano_thaum_proto=Appearance prototype: T5 mechanics come later
 
 # --- Induction Crucible (T3) ---
 tile.unboundtech.induction_crucible.name=Induction Crucible
 tc.research_name.INDUCTION_CRUCIBLE=Induction Crucible
-tc.research_text.INDUCTION_CRUCIBLE=A crucible that holds no grudge
-unboundtech.research_page.INDUCTION_CRUCIBLE.1=Fire argues with water, and in that argument everything in the pot falls apart: iron forgets it was a sword. Every hundred heartbeats the old crucible chews up a grain of what it holds, and devours primal essences outright — sometimes belching flux. It is not a store; it is a slow grinder.<BR><BR>An induction rim does not argue — it heats the water itself, evenly and silently. In such water meanings keep as long as you like, and nothing boils out into the world.
-unboundtech.research_page.INDUCTION_CRUCIBLE.2=Four punishments of the old crucible lifted — for twenty units of engineering power per heartbeat.<BR><BR>First: no fire beneath; the rim heats itself, a hundred heartbeats from cold to boil.<BR><BR>Second: nothing decays in storage. What you put in stays put, compound meanings included — which is why the Splitter drinks from it so gladly.<BR><BR>Third: an overfull basin does not spit flux — it politely bounces offerings back.<BR><BR>Fourth: leftovers can be DRAINED — into tubes, jars, to golems, always in alphabetical order of meanings.
-unboundtech.research_page.INDUCTION_CRUCIBLE.3=Notes on handling.<BR><BR>It brews everything the old crucible brews, by the same recipes: the basin is the same, only the frame differs. A craft costs fifty measures of water from a thousand-measure tank; a bucket pressed to the frame tops it up or takes it back.<BR><BR>An empty phial carries away eight measures of the first meaning, alphabetically, that has enough to spare.<BR><BR>A redstone vein silences the rim and the basin cools — the contents stay intact. A wrench takes the frame apart with everything inside; a pickaxe spills it on the floor, though at least without flux.
+tc.research_text.INDUCTION_CRUCIBLE=No fire, no flux
+unboundtech.research_page.INDUCTION_CRUCIBLE.1=An ordinary crucible is a lot of trouble. It needs a fire, the essentia in it decays over time, and if you put in too much you will soon be surrounded by flux.<BR>You have replaced the fire with a coil that heats the water with electricity. It turns out that essentia behaves much better when it is heated evenly.
+unboundtech.research_page.INDUCTION_CRUCIBLE.2=The §lInduction Crucible§r uses 20 EU per tick at low voltage (LV) and starts to boil after about 5 seconds.<BR>Essentia does not decay in it and does not create flux. If the crucible is full, it will simply give the extra items back.<BR>You can also connect tubes to it to draw off the dissolved essentia. A tube takes the aspect that is needed at its other end.
+unboundtech.research_page.INDUCTION_CRUCIBLE.3=All normal crucible recipes work here as well. Each one uses 50 mB of water and the crucible holds 1,000 mB. Water can be added with a bucket or through a pipe.<BR>An empty phial takes 8 points of the first aspect in the list.<BR>A redstone signal turns off the heating. The essentia is kept.<BR>If you break the crucible with a pickaxe everything in it is lost. A wrench picks it up together with the essentia.
 
 # --- Essentia Bus and Vault (T3) ---
 tile.unboundtech.bus_node.name=Bus Node
@@ -190,15 +189,16 @@ tile.unboundtech.essentia_vault_casing.name=Vault Casing
 tile.unboundtech.essentia_vault_controller.name=Vault Controller
 tile.unboundtech.essentia_vault_golem_port.name=Vault Golem Port
 tc.research_name.ESSENTIA_BUS=Essentia Bus
-tc.research_text.ESSENTIA_BUS=A crossroads taught a timetable
-unboundtech.research_page.ESSENTIA_BUS.1=A tube is honest and stupid: it carries what is pulled and says nothing of the rest. One meaning at a time — and an estate of twenty meanings grows over with tubes like ivy.<BR><BR>The node is a crossroads taught a timetable. It keeps a sip of every meaning and sends them down a single thread without letting them tangle — and charges its due in current: twenty units of power per sip delivered.
-unboundtech.research_page.ESSENTIA_BUS.2=The thread between nodes is the conduit: a glass vein in a tempered thaumium braid where meanings walk single file, each on its own facet. Mechanists call it fibre optics; thaumaturges call it discipline.<BR><BR>The cleaner the glass, the more lanes: a plain vein carries two, one with a vis crystal four, one braided in carbon fibre eight. The lane count shows right on the end face.<BR><BR>The conduit itself charges nothing — the sending node pays.
-unboundtech.research_page.ESSENTIA_BUS.3=Notes on handling.<BR><BR>The node reads suction like a tube: a thirsty neighbour gets, a full one gives. There are no separate inlets and outlets.<BR><BR>Five faces take tubes, the sixth takes the thread; every tube gets its own lane with an eight-sip buffer. More tubes than lanes — the extras wait, and the node complains honestly when asked with an empty hand.<BR><BR>Service is always alphabetical by meaning — no luck involved.
+tc.research_text.ESSENTIA_BUS=Fewer tubes
+unboundtech.research_page.ESSENTIA_BUS.1=The more kinds of essentia you use, the more tubes you have to lay. Soon there will be no room left to walk in your workshop.<BR>You have found a way to send several kinds of essentia through a single cable. A §lBus Node§r has to be placed at both ends. Sending one point of essentia costs 20 EU. Low voltage (LV) is enough.
+unboundtech.research_page.ESSENTIA_BUS.2=The nodes are connected with §lessentia conduit§r. It is made of glass and tempered thaumium and keeps different aspects from mixing.<BR>There are three kinds of conduit. With the first each node can serve two tubes, with the second four and with the third all five. If you mix them on one line, the weakest one counts.<BR>The conduit itself needs no energy. It is only used up by the node that sends the essentia.
+unboundtech.research_page.ESSENTIA_BUS.3=Connect the conduit to any side of the node and tubes to the remaining five.<BR>There is nothing to set up. The node only takes what is needed by someone at the other end, just like ordinary tubes do. Remember that a jar with a label draws essentia more strongly than one without.<BR>If there are more tubes than the conduit can serve, the extra ones will not work. Click on the node with an empty hand to see if everything is in order.
 tc.research_name.ESSENTIA_VAULT=Essentia Vault
-tc.research_text.ESSENTIA_VAULT=A library sorted into shelves
-unboundtech.research_page.ESSENTIA_VAULT.1=Twenty-seven plates, and inside — a silence sorted into shelves. Every meaning lies apart, labelled, arguing with no neighbour.<BR><BR>Golems run here as to a library: take, carry, return. The library, however, goes dark the moment the wire is pulled — and then nobody takes anything.
-unboundtech.research_page.ESSENTIA_VAULT.2=Stack a cube three by three by three: twenty-five blind casings, a controller in the middle of one face looking outward, and exactly one golem alcove on any side.<BR><BR>It holds three thousand eight hundred and forty sips, but no more than nine hundred and sixty of one meaning: a store of everything at once, not a bucket for one. Fifteen old Reservoirs would fit in here whole. They, admittedly, ask for no current.
-unboundtech.research_page.ESSENTIA_VAULT.3=Notes on handling.<BR><BR>Every occupied shelf costs one unit of power per heartbeat; every sip in or out costs twenty. Current gone — the library goes dark entirely: nothing in, nothing out.<BR><BR>One meaning clogged — the rest flow on; everything clogged — the controller glows red.<BR><BR>An empty phial at the controller carries away eight sips of the first meaning alphabetically. A wrench lifts the controller with all its contents; a pickaxe loses them.
+tc.research_text.ESSENTIA_VAULT=A very big jar
+unboundtech.research_page.ESSENTIA_VAULT.1=Your shelves of jars take up more and more space, so you have decided to build one big storage for all your essentia.<BR>The §lEssentia Vault§r stores many different aspects at once and only needs a single tube. Golems can use it as well if you build in a port for them.<BR>The Vault needs electricity to work. Low voltage (LV) is enough.
+unboundtech.research_page.ESSENTIA_VAULT.2=Build a 3x3x3 cube out of 25 casings, one controller and one golem port. The controller must be in the center of one of the four sides, facing outwards, and the port can take the place of any casing.<BR>The Vault holds 3,840 points of essentia, but no more than 960 of any one aspect.<BR>For comparison, a normal jar holds 64 points.
+unboundtech.research_page.ESSENTIA_VAULT.3=Each stored aspect uses 1 EU per tick and each point of essentia that goes in or out costs 20 EU. If the power runs out the essentia is kept, but you will not be able to get to it until the power is restored.<BR>An empty phial takes 8 points of the first aspect in alphabetical order.<BR>Use a wrench to remove the controller and the contents will stay inside it. A pickaxe will destroy all the essentia.
+unboundtech.research_page.ESSENTIA_VAULT.4=Tubes can be connected to the controller or to the port. You can also bring essentia conduit to the controller, and then the Vault will supply every node on the line.<BR>The Vault draws essentia more strongly than a normal jar, but not as strongly as a labelled one. It will empty jars without a label and fill the ones that have it. Attach labels to all the jars you wish to keep full.
 
 # --- Flux Revolver and ammunition (T3) ---
 item.unboundtech.casing.name=Casing
@@ -212,108 +212,108 @@ item.unboundtech.cartridge_belt.name=Cartridge Belt
 item.unboundtech.resonance_amulet.name=Resonance Amulet
 item.unboundtech.tesla_girdle.name=Tesla Girdle
 unboundtech.tooltip.runic_charge=Runic charge:
-unboundtech.tooltip.bauble_dead=buffer empty - not counted toward the shield
-unboundtech.tooltip.shield_price=Shield point: 1000 EU
-unboundtech.tooltip.resonance_amulet=Below 20% health heals 1 HP/s for 5000 EU; charges Schema Rings
-unboundtech.tooltip.tesla_girdle=When the shield eats a blow: 6 damage to the attacker and two nearby, 5000 EU
+unboundtech.tooltip.bauble_dead=Out of charge, gives no shielding
+unboundtech.tooltip.shield_price=One point of shield: 1000 EU
+unboundtech.tooltip.resonance_amulet=Heals below 20% health (5000 EU per second) and charges Schema Rings
+unboundtech.tooltip.tesla_girdle=Strikes back when the shield absorbs a hit: 6 damage to the attacker and two targets nearby, 5000 EU
 tc.research_name.PROTECTIVE_BAUBLES=Protective Baubles
-tc.research_text.PROTECTIVE_BAUBLES=A runic shield from the wall socket
-unboundtech.research_page.PROTECTIVE_BAUBLES.1=A runic shield holds because a master once cut a sign and the sign never tired. The Mechanists cannot not tire - but they can feed.<BR><BR>Their amulet holds twice as long and strikes back, but asks what every one of their things asks: that someone remembers to charge it. A thousand electric units per point of shield, and not one drop of vis.
-unboundtech.research_page.PROTECTIVE_BAUBLES.2=The amulet carries fourteen points, the girdle twelve; drained, they carry nothing and the shield sags at once. The amulet also tops up Schema Rings and, if health falls below a fifth, lifts a heart a second until you are out; then it rests half a minute.<BR><BR>The girdle answers whoever's blow ate the shield: six by lightning to the attacker and two beside him. It does not answer arrows or falls - striking at nothing is not something a belt can do.<BR><BR>Thaumcraft's runic baubles stay better for anyone who walks with a full wand. They can be worn together with ours - but then you pay twice: vis to the engine and electricity to us.
-unboundtech.tooltip.vis_edge.1=Leaves an unfinished action in the wound
-unboundtech.tooltip.vis_edge.2=Crafting: blade + edge. Wrench removal does not refund the edge
-unboundtech.tooltip.cartridge_belt=Machinegun feed. Cannot be taken apart
+tc.research_text.PROTECTIVE_BAUBLES=Electric runic shielding
+unboundtech.research_page.PROTECTIVE_BAUBLES.1=Normal runic jewelry restores its shield with vis from your wand. You have created an amulet and a girdle that can make do with electricity.<BR>Each restored point of shielding costs 1,000 EU. If you are carrying a wand the shield will still draw a little vis from it, out of habit.<BR>Without a charge these items do nothing at all.
+unboundtech.research_page.PROTECTIVE_BAUBLES.2=The §lResonance Amulet§r gives 14 points of shielding and recharges any Schema Rings you are wearing. If you have less than a fifth of your health left it will heal you back up to that point, using up 5,000 EU per second, and then rest for half a minute.<BR>The §lTesla Girdle§r gives 12 points of shielding. When the shield absorbs a hit, the girdle strikes the attacker and two creatures near it with lightning.<BR>You can wear them together with normal runic items, but their share of the shield still requires vis, and power is used up as well.
+unboundtech.tooltip.vis_edge.1=The wound keeps dealing damage after a hit
+unboundtech.tooltip.vis_edge.2=Combine with an electric blade on a crafting table. Lost when removed with a wrench
+unboundtech.tooltip.cartridge_belt=Ammunition for a machine gun. Cannot be taken apart
 tc.research_name.CARTRIDGE_PRESS=Cartridge Line
-tc.research_text.CARTRIDGE_PRESS=The one-armed room closes
+tc.research_text.CARTRIDGE_PRESS=Ammunition made easy
 tc.research_name.VIS_EDGE=Vis Edge
-tc.research_text.VIS_EDGE=A wound that keeps happening
-unboundtech.research_page.CARTRIDGE_PRESS.1=The shop where cartridges were rolled by hand was called "the one-armed room". The Line was born not of greed but of arithmetic: a master with two hands rolls three hundred cartridges a shift and spends them in two minutes of battle.<BR><BR>The machine counts worse than the master, but it never tires and never wonders what exactly it is assembling.
-unboundtech.research_page.CARTRIDGE_PRESS.2=Casings in one tray, feedstock in the other: whatever you load is what you get. Eight casings and eight measures at a time, and twelve cartridges drop out.<BR><BR>There is no trick to it: a hand spills a third of the charge past the casing, and the machine spills nothing. It takes four thousand units of power a batch. It asks no vis of a wand: the magic has already been paid, in the casing and in the bench itself.
-unboundtech.research_page.VIS_EDGE.1=A good blow ends when the blade leaves. The vis edge disagrees: it leaves a piece of unfinished action in the wound, and the wound keeps happening on its own.<BR><BR>The masters say this is impolite. The masters, however, never fought the things the edge was made for.
-unboundtech.research_page.VIS_EDGE.2=Fitted at a plain crafting bench onto any charged blade — the nano sabre and its kin. Two heartbeats later the wound plays out twenty points; two more — ten and a short burn. A repeat strike merely resets the count: crowds hardly notice the edge, a single carcass does.<BR><BR>Every strike draws two hundred charge units from the blade on top of the usual. An edge removed with a wrench is not refunded.
-unboundtech.research_page.VOID_IRIDIUM.1=Void metal dislikes existing: it pulls the edge of the world toward itself and keeps collapsing inward. Iridium is the stubbornest metal known — it does not bend and does not argue.<BR><BR>They cannot be alloyed. They can only be set side by side in an infusion and left until each decides it has won.
-unboundtech.research_page.VOID_IRIDIUM.2=The resulting ingot is cold and lags slightly behind your fingers. At its middle is a region that, strictly speaking, is not there; staring at it is not recommended.<BR><BR>Everything meant to work in both systems at once — wand cores, quantum suits — begins with this ingot. Grinding it is pointless: too dense.
-unboundtech.research_page.IRIDIUM_WAND_CAP.1=Iridium does not conduct vis — it CONFUSES it. Charge inside behaves as if it cannot decide where it is, and in that indecision vis recognises itself.<BR><BR>The Mechanists wrote about this at length, with formulas; the thaumaturges read it, took offence, and wrote it shorter: "a metal where magic feels at home, because home is a mess too".
-unboundtech.research_page.IRIDIUM_WAND_CAP.2=The cap gives a discount no one else has: three quarters of the price on any vis, and nearly a third off Order and Entropy — the two faces of that same quantum mess.<BR><BR>The infusion yields them in pairs: caps are always needed in twos.
-unboundtech.research_page.SINGULATOR.1=Charging a wand from a wall socket is roughly like teaching a bird to fly with a slingshot. It works. The bird objects.<BR><BR>The Mechanists learned to compress electricity until it starts behaving like vis — and apparently there is no difference at all between "behaving like" and "being".
-unboundtech.research_page.SINGULATOR.2=Poke a wand into the cradle on top — and ten thousand electric units become one unit of vis. Every quarter second, as long as there is something to pay with.<BR><BR>The device tops up the emptiest of the six primals; the buttons on the panel will order it to pour one. A full wand is taken back with a sneaking touch of an empty hand.
-unboundtech.research_page.SINGULATOR.3=It is still cheaper to charge a node with the Engine and wait for regeneration: the Singulator sells time, not kilowatts.<BR><BR>A full silverwood-core wand costs six million units and two and a half minutes — noticeable, but no longer a monument.
-unboundtech.tooltip.void_iridium=Keeps its charge in the Void
+tc.research_text.VIS_EDGE=It gets worse
+unboundtech.research_page.CARTRIDGE_PRESS.1=Making cartridges by hand takes a long time, and they are used up very quickly. You have built a §lCartridge Line§r that will do it for you.<BR>Place some casings and a material in it. The material decides which cartridges you will get.
+unboundtech.research_page.CARTRIDGE_PRESS.2=The Line makes 12 cartridges out of 8 casings and 8 units of material. By hand you would only get 8.<BR>Each batch takes 5 seconds and 4,000 EU, medium voltage (MV) will do. The machine does not need any vis.<BR>Hoppers can insert casings and material from above and from the sides and take out finished cartridges from below.
+unboundtech.research_page.VIS_EDGE.1=You have learned to apply a thin layer of vis to the mechanists' electric blades. When you hit something, part of it stays in the wound and keeps causing damage.<BR>It does not work right away, so weak creatures usually die before that. The effect is far more noticeable on strong opponents.
+unboundtech.research_page.VIS_EDGE.2=Combine a §lVis Edge§r with a nano saber or a similar weapon on an ordinary crafting table.<BR>Two seconds after the hit the target will take 20 points of damage. Two seconds later it takes another 10 and burns for a short while. A new hit starts the countdown again.<BR>Each hit uses an additional 200 EU.<BR>The edge can be removed with a wrench, but it cannot be used again.
+unboundtech.research_page.VOID_IRIDIUM.1=The mechanists' iridium is incredibly strong, and void metal is able to hold enormous amounts of energy. Combining the two would be very useful, but they do not mix when melted.<BR>Infusion helped you to solve this problem. You have named the resulting metal §lVoid Iridium§r.
+unboundtech.research_page.VOID_IRIDIUM.2=The ingot is cold and noticeably heavier than it looks. If you stare at its center for too long you start to feel dizzy, so it is better not to.<BR>Void Iridium is needed for the most complex devices, where vis meets large currents. It is used to make wand caps, the Singulator and Quantum-Void Armor.<BR>The macerator is unable to grind it.
+unboundtech.research_page.IRIDIUM_WAND_CAP.1=You have noticed that iridium barely hinders the flow of vis. The mechanists explain this by the behavior of the tiniest particles and have filled several pages with formulas. You read them twice and then decided to simply make a wand cap out of iridium.
+unboundtech.research_page.IRIDIUM_WAND_CAP.2=§lIridium caps§r reduce the cost of all vis to 75%, and of §7Ordo§0 and §8Perditio§0 to 65%.<BR>A single infusion gives you two caps, which is just enough for one wand.
+unboundtech.research_page.SINGULATOR.1=Charging wands from nodes is not always convenient, especially if there are no good ones nearby. You have built a machine that turns electricity into vis right inside a wand.<BR>This takes a great deal of energy, so the §lSingulator§r should only be connected to a powerful source. It can handle extreme voltage (EV).
+unboundtech.research_page.SINGULATOR.2=Click on the Singulator with a wand to place it inside. Every 10,000 EU is turned into one point of vis, up to four points per second.<BR>By default the Singulator restores the aspect that the wand has the least of. You can also choose an aspect yourself on the panel.<BR>To take the wand back, sneak and click on the machine with an empty hand.
+unboundtech.research_page.SINGULATOR.3=Refilling a node with an Aetheric Engine is slightly cheaper, but it takes more time.<BR>Fully charging an empty silverwood wand will cost you 6,000,000 EU and take two and a half minutes. Think about it before you connect the Singulator to your only solar panel.
+unboundtech.tooltip.void_iridium=An alloy of iridium and void metal
 tc.research_name.VOID_IRIDIUM=Void Iridium
-tc.research_text.VOID_IRIDIUM=The metal that decided it had won
+tc.research_text.VOID_IRIDIUM=Do not stare at it
 tc.research_name.CAP_iridium=Iridium Wand Cap
-tc.research_text.CAP_iridium=A metal where magic feels at home
+tc.research_text.CAP_iridium=Expensive but worth it
 tc.research_name.SINGULATOR=Singulator
-tc.research_text.SINGULATOR=A wand from the wall socket
+tc.research_text.SINGULATOR=Plug in your wand
 item.unboundtech.cartridge_incendiary.name=Incendiary Cartridge
 item.unboundtech.cartridge_illuminating.name=Illuminating Cartridge
 item.unboundtech.flux_revolver.name=Flux Revolver
 tile.unboundtech.photon_light.name=Light
-unboundtech.tooltip.casing=Empty. Decides exactly when the flash happens
-unboundtech.tooltip.cartridge_ball=An iron ball in a casing: the barrel's full blow, nothing more and nothing less
-unboundtech.tooltip.cartridge_incendiary=Alumentum in a casing: sets the target alight for five seconds
-unboundtech.tooltip.cartridge_illuminating=Nitor in a casing: a minute of light at the point of impact, half damage
-unboundtech.tooltip.revolver_empty=Drum empty — Sneak-use to reload
+unboundtech.tooltip.casing=Fits any cartridge
+unboundtech.tooltip.cartridge_ball=Full damage, no special properties
+unboundtech.tooltip.cartridge_incendiary=Sets the target on fire for 5 seconds
+unboundtech.tooltip.cartridge_illuminating=Leaves a light for one minute, deals half damage
+unboundtech.tooltip.revolver_empty=The drum is empty. Shift+right-click to load
 unboundtech.tooltip.revolver_damage=Base damage
 tc.research_name.FLUX_REVOLVER=Flux Revolver
-tc.research_text.FLUX_REVOLVER=Not powerful. Predictable
-unboundtech.research_page.FLUX_REVOLVER.1=The first thing an apprentice does upon earning the right to handle alumentum is put it in a tube and see what happens. The second is learning from a master how to do that and keep the hand.<BR><BR>The revolver stands exactly between the first and the second: it is not powerful, it is PREDICTABLE — and for a first barrel that matters more.<BR><BR>The first mechanists loaded barrels with raw alumentum, and the first mechanists did not live long. The casing is not about convenience: it decides exactly when the flash happens.
-unboundtech.research_page.FLUX_REVOLVER.2=The drum holds six charges of one kind — it refuses to mix. Changing kinds means emptying the drum entirely; seating each charge takes time, and a dozen-odd heartbeats for a full drum are felt.<BR><BR>The projectile flies, and it can be seen: alchemy, not lightning. Half the casings fall at your feet — bend down and gather them, a tempered ingot yields only eight.
-unboundtech.research_page.FLUX_REVOLVER.3=Two kinds of charge for now.<BR><BR>Incendiary — alumentum in a casing: full force, and five seconds of fire.<BR><BR>Illuminating — nitor in a casing: half force, but it leaves a minute of light where it lands. Shoot into the dark — and the dark ends.<BR><BR>The grip will do for a knock — but that is courtesy, not fencing.
+tc.research_text.FLUX_REVOLVER=Six shots and a bit of magic
+unboundtech.research_page.FLUX_REVOLVER.1=Alumentum explodes on impact, and you have decided to make use of this in a weapon. Your first experiments were rather dangerous, so the charge is now placed in a sturdy casing made of tempered thaumium.<BR>To fire them you have built the §lFlux Revolver§r. It is not very powerful, but at least it is safe for its owner.
+unboundtech.research_page.FLUX_REVOLVER.2=The drum holds 6 cartridges of the same kind. To load the revolver, sneak and right-click with it. Each cartridge takes less than a second.<BR>If you want to use another kind of cartridge you will have to unload the drum first.<BR>About half of the casings survive the shot. You can pick them up and use them again. One ingot of tempered thaumium makes 8 casings.
+unboundtech.research_page.FLUX_REVOLVER.3=The §lBall Cartridge§r deals full damage and has no special properties.<BR>The §lIncendiary Cartridge§r contains alumentum and sets the target on fire for 5 seconds.<BR>The §lIlluminating Cartridge§r contains nitor. It deals half the damage, but leaves a light where it hits for one minute. This is very handy in large caves.
 
 # --- Schema Rings (T3) ---
 item.unboundtech.ring_frame.name=Ring of Frame
 item.unboundtech.ring_drive.name=Ring of Drive
 item.unboundtech.ring_stride.name=Ring of Stride
 item.unboundtech.ring_brace.name=Ring of Brace
-unboundtech.tooltip.ring_frame=Reminds the body of soundness: two hearts and toughness against piercing
-unboundtech.tooltip.ring_drive=Reminds the hands of speed: a faster, one-heavier strike
-unboundtech.tooltip.ring_stride=Reminds the legs of lightness: an eighth over each step
-unboundtech.tooltip.ring_brace=Reminds the feet of roots: half the shoves miss, two measures of armour
-unboundtech.tooltip.ring_upkeep=Eats two units of power per heartbeat; drained — silent, but whole
+unboundtech.tooltip.ring_frame=Two additional hearts, tougher armor
+unboundtech.tooltip.ring_drive=Faster and slightly stronger attacks
+unboundtech.tooltip.ring_stride=Walking speed +12%
+unboundtech.tooltip.ring_brace=Half knockback, +2 armor
+unboundtech.tooltip.ring_upkeep=Uses 2 EU per tick. Does nothing without a charge
 tc.research_name.SCHEMA_RINGS=Schema Rings
-tc.research_text.SCHEMA_RINGS=The body agrees — while there is something to remind it with
-unboundtech.research_page.SCHEMA_RINGS.1=A ring does not conjure. A ring REMINDS the body of what it could have been, had it been built to a blueprint rather than as it happened. The body, strangely, agrees — while the ring has something to remind it with.<BR><BR>Four blueprints: Frame holds life, Drive holds the strike, Stride holds the step, Brace holds the line. The stone in the setting tells you which one you hold.
-unboundtech.research_page.SCHEMA_RINGS.2=The price is two units of engineering power per heartbeat from each ring. A pair eats more than the Aetheric Engine gives at a steady pace: your own engine will not feed them — you need a grid or a reserve. Any low-tier charger fills a ring.<BR><BR>Drained — the body forgets the reminder at once, but the ring is whole: power returns, and so does the memory.
-unboundtech.research_page.SCHEMA_RINGS.3=Notes on handling.<BR><BR>Two identical rings do not argue with the body twice: the second stays silent.<BR><BR>These rings grant no runic shield at all — that is their price. The old runic rings give a shield; these give the body itself. Two slots — choose.<BR><BR>Taking off the Ring of Frame, the body honestly returns the extra hearts — but never what you live by.
+tc.research_text.SCHEMA_RINGS=Pick a finger
+unboundtech.research_page.SCHEMA_RINGS.1=You have created four rings that use electricity to improve the abilities of the body.<BR>The §lRing of Frame§r adds two hearts and makes your armor tougher.<BR>The §lRing of Drive§r speeds up your attacks and makes them slightly stronger.<BR>The §lRing of Stride§r increases your walking speed by an eighth.<BR>The §lRing of Brace§r halves knockback and adds 2 points of armor.
+unboundtech.research_page.SCHEMA_RINGS.2=Each ring uses 2 EU per tick and its full charge of 100,000 EU lasts for almost 42 minutes. Rings can be charged in any charging device.<BR>When the charge runs out the ring stops working, but it does not break.<BR>The Resonance Amulet can recharge the rings while you are wearing them.
+unboundtech.research_page.SCHEMA_RINGS.3=Two identical rings work as one, so it is better to wear different ones.<BR>These rings do not give any runic shielding. You will have to choose between them and normal runic rings.<BR>If you take off the Ring of Frame or let its charge run out, you will lose the additional hearts, but this cannot kill you.
 
 # --- Focus of Charge (T3) ---
 item.unboundtech.focus_charge.name=Focus of Charge
 tc.research_name.FOCUS_CHARGE=Focus of Charge
-tc.research_text.FOCUS_CHARGE=A portable socket of dubious provenance
-unboundtech.research_page.FOCUS_CHARGE.1=The first thaumaturge to point a wand at a machine expected it to get angry. The machine ate its fill.<BR><BR>Ever since, shop ledgers list the wand as "a portable socket of dubious provenance", and the Guild's ledgers list it as "a disgrace".
-unboundtech.research_page.FOCUS_CHARGE.2=The focus pours the wand's vis into engineering power: a thousand units per measure of vis, Order and Fire in equal parts. Half what the Aetheric Engine pays: such is the price of fieldwork.<BR><BR>Point it at a machine and the machine feeds. Point it at nothing and everything you wear feeds, along with whatever is in your other hand. The more things drink at once, the faster the wand runs dry.<BR><BR>The focus never takes back: a socket, not a pump.
+tc.research_text.FOCUS_CHARGE=Portable power
+unboundtech.research_page.FOCUS_CHARGE.1=You have discovered that vis from a wand can be turned into electricity and sent straight into a machine. For this you have created a special wand focus.<BR>The §lFocus of Charge§r lets you charge machines and tools far away from your workshop. The mechanists consider this bad manners, but often ask to borrow it.
+unboundtech.research_page.FOCUS_CHARGE.2=Each point of vis gives 1,000 EU. It uses equal amounts of §cIgnis§0 and §7Ordo§0. This is half of what an Aetheric Engine would give you.<BR>Point your wand at a machine to charge it. If there is no machine in front of you, the focus will charge the armor and baubles you are wearing and the item in your other hand.<BR>This focus cannot turn electricity back into vis.
 
 # --- Techno-Spirit and Charged Spark (T3) ---
 entity.unboundtech.techno_spirit.name=Techno-Spirit
 item.unboundtech.charged_spark.name=Charged Spark
-unboundtech.tooltip.charged_spark=Keeps while carried; dropped, it slowly fades
+unboundtech.tooltip.charged_spark=Disappears after 2 minutes on the ground
 tc.research_name.TECHNO_SPIRITS=Techno-Spirits
-tc.research_text.TECHNO_SPIRITS=Mechanists insist it is not yet life
-unboundtech.research_page.TECHNO_SPIRITS.1=Where current runs for years past a node, the air begins to imitate. First it is just a spark out of rhythm, then a spark that hangs in the air longer than it should — and then it is looking at you.<BR><BR>Mechanists insist it is not yet life. Thaumaturges say nothing — they have seen such things before.
-unboundtech.research_page.TECHNO_SPIRITS.2=The spirit is not wicked — it is hungry. It drifts to a working machine and feeds on its rhythm; strike it and it snaps back with a discharge and flees.<BR><BR>But do not suffer them out of politeness: an unpunished spirit calls a second, the second a third, up to five in a yard. A walk through the shop every few minutes with anything in hand is enough — a chased spirit forgets to call its kin.<BR><BR>The owner of a full nano-thaumic suit will know no peace: to a spirit he is himself a great walking machine by a node.
-unboundtech.research_page.TECHNO_SPIRITS.3=A slain spirit always sheds a Charged Spark — a clot of current locked in a film of vis. No hand holds more than eight, and dropped on the ground one melts away in minutes.<BR><BR>There is nowhere to spend Sparks yet. But Guild records mention gates that open to nothing else — do not throw them away.
+tc.research_text.TECHNO_SPIRITS=Are they alive?
+unboundtech.research_page.TECHNO_SPIRITS.1=If machines work near an aura node for a long time, flying sparks sometimes appear around them. You have named them §ltechno-spirits§r.<BR>Your thaumometer confirms that they are similar to wisps, but instead of pure vis they consist mostly of electricity. It is not yet clear whether they are alive.
+unboundtech.research_page.TECHNO_SPIRITS.2=Techno-spirits circle around working machines and never attack first. If you hit one, it will answer with a discharge and fly away.<BR>If you leave them alone more will slowly appear, up to five at a time. Chasing them away now and then is enough.<BR>They mistake a full set of Nano-Thaum or either of the quantum armors for a machine. Be prepared for an attack if you wear one.
+unboundtech.research_page.TECHNO_SPIRITS.3=A defeated techno-spirit leaves behind a §lCharged Spark§r. Only 8 of them fit in a stack, and a Spark thrown on the ground will disappear after two minutes.<BR>You have not found a use for it yet, but its aspects are so unusual that it would be a shame to throw it away.
 
 # --- Technomancer Villager (T3) ---
 entity.Villager.technomancer=Technomancer
 tc.research_name.TECHNOMANCER=Exile of Two Schools
-tc.research_text.TECHNOMANCER=Curses both sides equally
-unboundtech.research_page.TECHNOMANCER.1=The tower threw him out for measuring vis with an ammeter. The workshop — because a machine spoke in his presence. Now he lives on the outskirts, in a shed under a tin roof, mending for both schools what they broke in each other. He takes emeralds and curses both sides equally.
-unboundtech.research_page.TECHNOMANCER.2=Thaumaturges reject science: the measurable denies revelation, and calculation cheapens years given to the knowing of meanings. Mechanists pay in kind: what cannot be taken apart does not, for them, exist.<BR><BR>The technomancer is the one who refused to choose, and so is needed by neither. Had the schools spoken to each other, the bridge between them would have been built without you.<BR><BR>He gladly buys up Charged Sparks — he of all people knows their worth. He will sell them to no one, at any price.
+tc.research_text.TECHNOMANCER=A strange trader
+unboundtech.research_page.TECHNOMANCER.1=Far away from any village you may come across a small shed with an iron roof. The strange trader who lives there calls himself a §lTechnomancer§r and repairs everything from generators to wands.<BR>The thaumaturges expelled him for measuring vis with an ammeter. The mechanists did not want to work with him either, but he did not say why.
+unboundtech.research_page.TECHNOMANCER.2=For emeralds the Technomancer sells phials, nitor, shards and even the mechanists' overclockers. In return he buys copper, alumentum and tempered thaumium.<BR>He is also happy to buy the Charged Sparks left behind by techno-spirits. He will not say what he needs them for.
 
 # --- Flux Arquebus and T4 cartridges ---
 item.unboundtech.flux_arquebus.name=Flux Arquebus
 item.unboundtech.cartridge_vis.name=Vis Cartridge
 item.unboundtech.cartridge_flux.name=Flux Cartridge
-unboundtech.tooltip.cartridge_vis=A phial of vis in a casing: half the blow passes any armour
-unboundtech.tooltip.cartridge_flux=A Flux Charge in a casing: a cloud of murk at the point of impact, friend or foe
-unboundtech.tooltip.arquebus_loaded=Chambered
-unboundtech.tooltip.arquebus_empty=Barrel empty — Sneak-use with a cartridge in inventory
+unboundtech.tooltip.cartridge_vis=Half of the damage goes through any armor
+unboundtech.tooltip.cartridge_flux=Leaves a cloud of flux gas that harms everyone
+unboundtech.tooltip.arquebus_loaded=Loaded
+unboundtech.tooltip.arquebus_empty=The barrel is empty. Shift+right-click to load
 tc.research_name.FLUX_ARQUEBUS=Flux Arquebus
-tc.research_text.FLUX_ARQUEBUS=One shot that decides
-unboundtech.research_page.FLUX_ARQUEBUS.1=The revolver forgives: six tries, and one will land. The arquebus does not forgive and does not ask forgiveness. One charge, a long faceted barrel, and forty heartbeats to seat the next — shoot as if the shot were your last, because it is.<BR><BR>In return it strikes twice as far, four times as true, and through: the first taker gets the full blow, the second behind him — half. No mechanist barrel can do that.
-unboundtech.research_page.FLUX_ARQUEBUS.2=It cannot be assembled on a bench: this is a work, not a trinket. The infusion altar takes your revolver whole — polite predictability and all — and draws it out into a cubit and a half of faceted barrel on a greatwood stock.<BR><BR>The recoil shoves in earnest: mind the cliff edge. Casings still fall at your feet — bend down.
-unboundtech.research_page.FLUX_ARQUEBUS.3=Two new charges for the long barrel.<BR><BR>The vis cartridge — a full phial in a casing: half the blow passes any armour, as vis itself does.<BR><BR>The flux cartridge — thickened murk: a cloud of flux gas rises at the point of impact, and it does not care who stands in it. Do not shoot at your own feet. Seriously.
+tc.research_text.FLUX_ARQUEBUS=Reach out and touch someone
+unboundtech.research_page.FLUX_ARQUEBUS.1=The revolver is good at short range, but sometimes you would like to hit an enemy before it notices you. For this you have created the long-barreled §lFlux Arquebus§r.<BR>It hits twice as hard, shoots much farther and is far more accurate. The bullet goes right through the first target and deals half its damage to the next one. Unfortunately the barrel only holds a single cartridge and reloading takes two seconds.
+unboundtech.research_page.FLUX_ARQUEBUS.2=The arquebus is created by infusion with a Flux Revolver as its base. It is loaded in the same way.<BR>It has a strong recoil, so firing it at the edge of a cliff is a bad idea. As before, you can sometimes recover the casings.
+unboundtech.research_page.FLUX_ARQUEBUS.3=Along with the arquebus you have invented two more kinds of cartridges.<BR>The §lVis Cartridge§r contains essentia. Half of its damage goes through any armor.<BR>The §lFlux Cartridge§r contains a Flux Charge and leaves a cloud of flux gas where it hits. The gas harms everyone including you, so do not fire it at your own feet.
 
 # --- Quantum Hybrid armour (prototype, both paths) ---
 item.unboundtech.quant_void_helmet.name=Quantum-Void Helmet
@@ -324,27 +324,25 @@ item.unboundtech.quant_ichor_helmet.name=Quantum-Ichor Helmet
 item.unboundtech.quant_ichor_chestplate.name=Quantum-Ichor Chestplate
 item.unboundtech.quant_ichor_leggings.name=Quantum-Ichor Leggings
 item.unboundtech.quant_ichor_boots.name=Quantum-Ichor Boots
-unboundtech.tooltip.quant_void=Darkness that glows only when breached
-unboundtech.tooltip.quant_ichor=Gold whose pulse never fades
 
 # --- Mechanist Mortar (T5) ---
 tile.unboundtech.mechanist_mortar.name=Mechanist Mortar
 tc.research_name.MECHANIST_MORTAR=Mechanist Mortar
-tc.research_text.MECHANIST_MORTAR=Walls will not save you. A roof will
-unboundtech.research_page.MECHANIST_MORTAR.1=Every weapon strikes where the shooter looks. The mortar strikes where the shooter does not: the shell climbs into the sky and falls from above, and the wall a target hides behind means nothing. A roof means everything.<BR><BR>A cast-iron drum on three legs, a barrel cocked at the sky, and a boom that shakes the yard. Seen from afar on any base, it reads as one word: defence.
-unboundtech.research_page.MECHANIST_MORTAR.2=Three tempers, changed with a wrench or on its panel.<BR><BR>Manual: crouch and take hold of it bare-handed. The barrel follows your eyes, and a circle on the ground shows where the burst will fall. Swing your arm and the shell is away, as far as a hundred and twenty-eight blocks. Crouch again and it lets you go. Inside that circle it cannot tell a monster from a cow.<BR><BR>Sentry: it seeks the thickest crowd of monsters within thirty-two blocks and hurts only them, half as often and two cartridges a shot. In the third temper every person but the one who placed it is a foe too.
-unboundtech.research_page.MECHANIST_MORTAR.3=Notes on handling.<BR><BR>Each shot drinks five hundred units of middle-vein power. Three blocks of sky must stand over the barrel. It takes cartridges from the hand or a hopper, one kind at a time.<BR><BR>The burst covers four blocks around: full force at the heart, a third at the rim. It spoils no ground.<BR><BR>Creatures born beside a spawner cage it despises, and spends not one cartridge on them. And remember: one mortar to a yard, a second will not stand.
+tc.research_text.MECHANIST_MORTAR=Mind your head
+unboundtech.research_page.MECHANIST_MORTAR.1=Sometimes your enemies hide behind walls where neither a wand nor an arquebus can reach them. The §lMechanist Mortar§r fires upwards and its shell falls on the target almost straight down.<BR>Walls offer no protection from it, only a roof does. For the same reason there must be at least three free blocks above the mortar itself.
+unboundtech.research_page.MECHANIST_MORTAR.2=The mortar has three modes. You can change them on the panel or with a wrench.<BR>In manual mode, sneak and click on the mortar with an empty hand to take aim. A circle on the ground will show you where the shell will land. You can fire at a distance of up to 128 blocks.<BR>In automatic mode the mortar fires at monsters within 32 blocks by itself. The third mode adds all players except the owner to its targets.
+unboundtech.research_page.MECHANIST_MORTAR.3=Each shot uses 500 EU at medium voltage (MV). Manual mode takes one cartridge and automatic mode two. You can load it by hand or with a hopper, but only with one kind at a time.<BR>The explosion harms creatures within 4 blocks and does not damage buildings. In manual mode it does not spare your livestock either.<BR>The mortar ignores monsters from a spawner. There can only be one mortar in a chunk.
 death.attack.unboundtech.tesla=%1$s was struck by %2$s's Tesla Girdle
 tc.research_name.NANO_THAUM_ARMOR=Nano-Thaum
-tc.research_text.NANO_THAUM_ARMOR=A crime against the purity of thaumaturgy
-unboundtech.research_page.NANO_THAUM_ARMOR.1=Nanofibre stops a blow while there is current in it. Thaumium always stops a blow, only not as well. I have stitched one through the other: veins of tempered thaumium lie between the layers of fibre, and the runes we are taught to draw on skin I drew on a circuit board. They work better there.<BR><BR>A charged set swallows almost any blow, and spends less current on it than nanofibre does alone. Without charge it is merely sturdy plate.
-unboundtech.research_page.NANO_THAUM_ARMOR.2=The helmet took in the Goggles of Revealing, the chestplate a Mechanist jetpack, the soles a pair of Boots of the Traveller. I laid lead under the fibre: in the full set one may stand beside uranium.<BR><BR>The charge of the nanofibre passes into the new piece. Enchantments on the things set upon the pedestals are lost, and so is any jetpack strapped to the fibre before.<BR><BR>There is a price. Vis drains a little faster, and the sparks that feed around my machines no longer tell me from a machine. In the full set they come for me, and they sting.
+tc.research_text.NANO_THAUM_ARMOR=Magic meets technology
+unboundtech.research_page.NANO_THAUM_ARMOR.1=The mechanists' nano armor offers good protection, but uses a lot of energy. You have reinforced it with threads of tempered thaumium and covered its circuits with protective runes.<BR>A full set of the new armor absorbs 92% of all damage as long as it holds a charge. Each point of damage costs 4,000 EU and each piece can store 2,000,000 EU. Without a charge it protects you almost as well as tempered thaumium armor.
+unboundtech.research_page.NANO_THAUM_ARMOR.2=The helmet reveals nodes and aspects and lets you see in the dark, the chestplate has a built-in jetpack and the boots work just like the Boots of the Traveller. A full set also protects you from radiation.<BR>Unfortunately it increases vis costs by 8% as well, and techno-spirits will mistake you for a machine.<LINE>The charge, name and enchantments of the nano armor are kept. Enchantments on the items placed on the pedestals and a jetpack attached to the nano armor are lost.
 unboundtech.tooltip.nano_thaum.absorb=The full set absorbs 92% of damage while charged
 unboundtech.tooltip.nano_thaum.head=Reveals nodes and aspects, grants night vision
 unboundtech.tooltip.nano_thaum.chest=Electric jetpack inside, cannot be knocked back
 unboundtech.tooltip.nano_thaum.jetpack=Shift+right-click while holding: toggle the jetpack
-unboundtech.tooltip.nano_thaum.legs=Carries almost a third of the set's protection
-unboundtech.tooltip.nano_thaum.feet=Walks like the Boots of the Traveller
+unboundtech.tooltip.nano_thaum.legs=Provide 30% of the set's protection
+unboundtech.tooltip.nano_thaum.feet=Work like the Boots of the Traveller
 unboundtech.tooltip.nano_thaum.set=The full set blocks radiation, but angers techno-spirits
 unboundtech.message.jetpack_on=Jetpack on
 unboundtech.message.jetpack_off=Jetpack off
@@ -382,13 +380,13 @@ unboundtech.gui.flux_condenser.mode.0.help=1 Praecantatio → %s EU
 unboundtech.gui.flux_condenser.mode.1=Charge
 unboundtech.gui.flux_condenser.mode.1.help=4 Praecantatio + %s EU → Flux Charge
 unboundtech.status.resonant_splitter.redstone=Switched off by redstone.
-unboundtech.status.resonant_splitter.no_input=Waiting for a compound aspect by tube. Primals cannot be split.
+unboundtech.status.resonant_splitter.no_input=Waiting for a compound aspect from below. Primals cannot be split.
 unboundtech.status.resonant_splitter.output_full=Output is full. Pipe the halves away or use a phial.
 unboundtech.status.resonant_splitter.output_foreign=Another aspect is left in the output. Clear it to go on.
 unboundtech.status.resonant_splitter.saving=Saving %s EU for one split.
 unboundtech.status.resonant_splitter.working=Splitting the aspect in two.
 unboundtech.gui.resonant_splitter.what=Aspect → two parts
-unboundtech.gui.resonant_splitter.help=An alchemical centrifuge returns one random half, this one keeps both. Pipe an aspect in, take the halves by tube or empty phial.
+unboundtech.gui.resonant_splitter.help=An alchemical centrifuge returns one random half, this one keeps both. Pipe an aspect in from below, take the halves from the other sides or with an empty phial.
 unboundtech.gui.resonant_splitter.buffer=Holds %s
 unboundtech.gui.resonant_splitter.input=A compound aspect goes here
 unboundtech.gui.resonant_splitter.output=A half will appear here
@@ -399,24 +397,32 @@ unboundtech.status.induction_crucible.heating=Heating up: %s%%. Do not throw ite
 unboundtech.status.induction_crucible.full=Full. Pipe the essentia away or use a phial.
 unboundtech.status.induction_crucible.working=Boiling. Throw items in from above.
 unboundtech.gui.induction_crucible.what=Items → essentia
-unboundtech.gui.induction_crucible.help=A crucible heated by EU. Essentia neither decays nor turns to flux. Tubes and phials take the first aspect listed.
+unboundtech.gui.induction_crucible.help=A crucible heated by EU. Essentia neither decays nor turns to flux. Tubes take the aspect they need, a phial takes the first one listed.
 unboundtech.gui.induction_crucible.water=Water: %s of %s mB
 unboundtech.gui.induction_crucible.heat=Heat: %s%%
 unboundtech.gui.induction_crucible.total=Essentia: %s of %s
 unboundtech.gui.induction_crucible.more=More aspects: %s
-unboundtech.status.bus_node.no_cable=No essentia cable. Connect one to any side.
+unboundtech.status.bus_node.no_cable=No essentia conduit. Connect one to any side.
 unboundtech.status.bus_node.no_pipes=Cable found, but no tubes. Attach one to a free side.
-unboundtech.status.bus_node.few_channels=%s tubes, but the cable carries %s. Use a better cable.
+unboundtech.status.bus_node.few_channels=%s tubes, but the conduit carries %s. Use a better one.
 unboundtech.status.bus_node.no_ends=Nothing on the far end. Add a second node or a Vault.
 unboundtech.status.bus_node.no_energy=Out of power: each unit costs %s EU.
 unboundtech.status.bus_node.working=Working: %s tubes, %s ends on the line.
-unboundtech.gui.bus_node.what=Tubes on one cable
-unboundtech.gui.bus_node.help=Gathers essentia from tubes and sends it by cable to other nodes and Vaults. Each side keeps its own aspect, nothing mixes.
+unboundtech.gui.bus_node.what=Tubes on one conduit
+unboundtech.gui.bus_node.help=Collects essentia from tubes and sends it over the conduit to other nodes and the Vault. It only asks for what someone needs and gives it to whoever draws hardest.
 unboundtech.gui.bus_node.line=line
 unboundtech.gui.bus_node.kind.0=empty
 unboundtech.gui.bus_node.kind.1=tube in use
 unboundtech.gui.bus_node.kind.2=tube has no channel
-unboundtech.gui.bus_node.kind.3=line cable
+unboundtech.gui.bus_node.kind.3=line conduit
+unboundtech.gui.bus_node.flow.0=no essentia moving
+unboundtech.gui.bus_node.flow.0.short=-
+unboundtech.gui.bus_node.flow.1=takes from here
+unboundtech.gui.bus_node.flow.1.short=takes
+unboundtech.gui.bus_node.flow.2=gives here
+unboundtech.gui.bus_node.flow.2.short=gives
+unboundtech.gui.bus_node.flow.3=asks, nothing came yet
+unboundtech.gui.bus_node.flow.3.short=waits
 unboundtech.gui.bus_node.side.0=Down
 unboundtech.gui.bus_node.side.0.short=Down
 unboundtech.gui.bus_node.side.1=Up
@@ -436,7 +442,7 @@ unboundtech.status.essentia_vault_controller.full=Full. It will take no more.
 unboundtech.status.essentia_vault_controller.empty=Empty and ready.
 unboundtech.status.essentia_vault_controller.working=Storing. Uses %s EU per tick, one per aspect.
 unboundtech.gui.essentia_vault_controller.what=Essentia storage
-unboundtech.gui.essentia_vault_controller.help=Keeps many aspects in one place. Connect by tube or essentia cable. Golems use the port.
+unboundtech.gui.essentia_vault_controller.help=Keeps many aspects in one place. Connect by tube or essentia conduit. Golems use the port. Fills labelled jars and empties unlabelled ones.
 unboundtech.gui.essentia_vault_controller.total=Used: %s of %s
 unboundtech.gui.essentia_vault_controller.limit=At most %s of one aspect
 unboundtech.gui.essentia_vault_controller.more=More aspects: %s
@@ -455,7 +461,7 @@ unboundtech.gui.singulator.auto.help=Top up whatever is lowest
 unboundtech.gui.singulator.only=Pour only %s
 unboundtech.status.cartridge_line.no_casings=Not enough casings: a batch takes %s.
 unboundtech.status.cartridge_line.no_raw=Not enough filling: a batch takes %s.
-unboundtech.status.cartridge_line.output_full=Take the finished goods, there is no room.
+unboundtech.status.cartridge_line.output_full=Take the finished cartridges, there is no room for more.
 unboundtech.status.cartridge_line.other_belt=This belt was started with another filling.
 unboundtech.status.cartridge_line.no_energy=Out of power: needs %s EU per tick.
 unboundtech.status.cartridge_line.working=Making cartridges.
@@ -485,7 +491,7 @@ unboundtech.status.mechanist_mortar.aim_blocked=Something blocks the arc, pick a
 unboundtech.status.mechanist_mortar.aim_taken=Someone else took aim
 unboundtech.status.mechanist_mortar.aim_released=You stepped away from the mortar
 unboundtech.gui.mechanist_mortar.what=Plunging area fire
-unboundtech.gui.mechanist_mortar.help=The shell drops from above onto a circle 4 blocks in radius. Walls do not help, roofs do. Hoppers can feed it.
+unboundtech.gui.mechanist_mortar.help=The shell drops from above onto a circle 4 blocks in radius. Walls offer no protection, a roof does. Hoppers can feed it.
 unboundtech.gui.mechanist_mortar.ammo=Any cartridges, one kind at a time
 unboundtech.gui.mechanist_mortar.per_shot=Per shot: %s
 unboundtech.gui.mechanist_mortar.reloading=Reloading
@@ -503,3 +509,30 @@ unboundtech.gui.mechanist_mortar.sky.clear=Clear above the barrel
 unboundtech.gui.mechanist_mortar.sky.blocked=Blocked above, needs 3 clear blocks
 unboundtech.message.focus_charge.block=This machine needs no charge right now
 unboundtech.message.focus_charge.worn=Nothing to charge: nothing you hold or wear will take power
+
+# Квант-гибридная броня
+tc.research_name.QUANT_VOID_ARMOR=Quantum-Void Armor
+tc.research_text.QUANT_VOID_ARMOR=A quantum suit and some void metal
+unboundtech.research_page.QUANT_VOID_ARMOR.1=You have managed to combine the mechanists' quantum suit with armor made of void metal.<BR>The resulting armor runs on electricity. As long as it holds a charge, a full set absorbs 95% of all damage. Each point of absorbed damage costs 15,000 EU and each piece can store 20,000,000 EU.<BR>It lets you run just as fast, jump just as high and fly with the built-in jetpack, while the helmet supplies air and food and removes poison. The armor also protects you from magic and other attacks that ordinary armor is useless against.
+unboundtech.research_page.QUANT_VOID_ARMOR.2=The chestplate slowly heals its wearer. Once every second it uses 100 EU to restore half a heart.<BR>Unfortunately void metal still has its usual drawbacks. Each piece you wear adds one point of Warp, and a full set increases vis costs by 16%.<BR>The armor never wears out, but it offers no protection at all without a charge.<LINE>The charge, name and enchantments of the quantum armor are kept. Enchantments on the items placed on the pedestals are lost.
+tc.research_name.QUANT_ICHOR_ARMOR=Quantum-Ichor Armor
+tc.research_text.QUANT_ICHOR_ARMOR=No more charging benches
+unboundtech.research_page.QUANT_ICHOR_ARMOR.1=Ichor turns out to be an excellent source of energy. By infusing a quantum suit with it you have created armor that never needs to be recharged.<BR>Like Quantum-Void Armor, a full set absorbs 95% of all damage. You can still run, jump and breathe under water as you could in the quantum suit.<BR>Unfortunately there is no way to transfer this energy into machines or tools.
+unboundtech.research_page.QUANT_ICHOR_ARMOR.2=The chestplate allows you to fly freely. To turn flight on or off, sneak and right-click while holding the chestplate.<BR>A full set protects you from all the effects of Warp. The Warp itself does not go away however, and you will notice it again as soon as you remove a single piece.<BR>A full set increases vis costs by 24%.<LINE>Quantum-Void Armor can be turned into Quantum-Ichor Armor. This is cheaper than starting from scratch, but the process cannot be reversed.
+unboundtech.tooltip.quant.absorb=The full set absorbs 95% of damage while charged
+unboundtech.tooltip.quant.head=Night vision, air supply, cures poison and wither
+unboundtech.tooltip.quant.chest=Extinguishes fire, prevents knockback
+unboundtech.tooltip.quant.legs=Increases sprinting speed
+unboundtech.tooltip.quant.feet=High jumps, absorbs fall damage
+unboundtech.tooltip.quant_void.pierce=Protects from magic and armor-piercing attacks
+unboundtech.tooltip.quant_void.heal=Heals half a heart per second for 100 EU
+unboundtech.tooltip.quant_ichor.warp=The full set protects from Warp
+unboundtech.tooltip.quant_ichor.flight=Shift+right-click while holding: toggle flight
+unboundtech.tooltip.channels=Tubes per node: up to %s
+unboundtech.message.flight_on=Flight on
+unboundtech.message.flight_off=Flight off
+unboundtech.message.crucible_no_phial=§cThe crucible does not hold 8 points of any aspect
+unboundtech.message.no_ammo=§cYou have no cartridges
+unboundtech.message.revolver_unloaded=§eThe drum has been unloaded
+unboundtech.message.splitter_no_phial=§cThere are not 8 points of either component
+unboundtech.message.vault_no_phial=§cNo aspect has 8 points, or there is not enough power

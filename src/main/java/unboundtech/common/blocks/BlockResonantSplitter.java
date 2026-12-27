@@ -7,7 +7,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -16,6 +16,10 @@ import unboundtech.common.tiles.TileResonantSplitter;
 
 /** Резонансный Расщепитель: составной → оба компонента (`resonant_splitter.md`). */
 public class BlockResonantSplitter extends BlockMachineBase {
+
+    public BlockResonantSplitter() {
+        super(TileResonantSplitter.TIER);
+    }
 
     /** Мета фиала: 0 — пустой, 1 — полный (см. {@code ItemEssence}). */
     private static final int PHIAL_EMPTY = 0;
@@ -56,8 +60,8 @@ public class BlockResonantSplitter extends BlockMachineBase {
         TileResonantSplitter splitter = (TileResonantSplitter) tile;
         Aspect aspect = splitter.richestOutput();
         if (aspect == null || !splitter.doesContainerContainAmount(aspect, PHIAL_AMOUNT)) {
-            player.sendStatusMessage(new TextComponentString(
-                    "§cВ выходе нет полных восьми единиц одного компонента"), true);
+            player.sendStatusMessage(new TextComponentTranslation(
+                        "unboundtech.message.splitter_no_phial"), true);
             return true;
         }
         splitter.takeFromContainer(aspect, PHIAL_AMOUNT);

@@ -14,8 +14,8 @@ import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.translation.I18n;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import unboundtech.common.UTItems;
 import unboundtech.common.entities.EntityFluxBullet;
@@ -92,8 +92,8 @@ public class ItemFluxArquebus extends Item {
             if (!world.isRemote) {
                 world.playSound(null, player.posX, player.posY, player.posZ,
                         SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.PLAYERS, 0.4f, 1.2f);
-                player.sendStatusMessage(new TextComponentString(
-                        "§7Ствол пуст — Shift-ПКМ с патроном в инвентаре"), true);
+                player.sendStatusMessage(new TextComponentTranslation(
+                        "unboundtech.tooltip.arquebus_empty"), true);
             }
             player.getCooldownTracker().setCooldown(this, RECOIL_TICKS);
             return;
@@ -148,8 +148,8 @@ public class ItemFluxArquebus extends Item {
             }
         }
         if (!player.world.isRemote) {
-            player.sendStatusMessage(new TextComponentString(
-                    "§cВ инвентаре нет патронов"), true);
+            player.sendStatusMessage(new TextComponentTranslation(
+                    "unboundtech.message.no_ammo"), true);
         }
     }
 

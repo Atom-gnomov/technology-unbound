@@ -5,6 +5,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
+import net.minecraft.util.text.translation.I18n;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
@@ -45,8 +48,12 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
             "facing", EnumFacing.Plane.HORIZONTAL);
     public static final PropertyBool ACTIVE = PropertyBool.create("active");
 
-    protected BlockMachineBase() {
+    /** Тир напряжения, который машина держит на входе. */
+    private final int tier;
+
+    protected BlockMachineBase(int tier) {
         super(Material.IRON);
+        this.tier = tier;
         this.setHardness(3.0f);
         this.setResistance(15.0f);
         this.setSoundType(net.minecraft.block.SoundType.METAL);
@@ -201,6 +208,35 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
         }
     }
 
+    // ================= подсказка и компаратор =================
+
+    @Override
+    public void addInformation(ItemStack stack, @Nullable World world,
+                               List<String> lines, ITooltipFlag flag) {
+        lines.add(tierLine(this.tier));
+    }
+
+    /** Строка о напряжении теми же словами, что у машин IC2. */
+    static String tierLine(int tier) {
+        return TextFormatting.GRAY
+                + I18n.translateToLocalFormatted("ic2.item.tooltip.PowerTier", tier);
+    }
+
+    @Override
+    public boolean hasComparatorInputOverride(IBlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
+        return comparatorLevel(world, pos);
+    }
+
+    static int comparatorLevel(World world, BlockPos pos) {
+        TileEntity tile = world.getTileEntity(pos);
+        return tile instanceof TileMachine ? ((TileMachine) tile).comparatorLevel() : 0;
+    }
+
     // ================= IWrenchable: разборка ключом =================
     //
     // Интерфейс реализует именно БЛОК (все методы принимают World+BlockPos) —
@@ -271,14 +307,53 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
         return Collections.singletonList(wrenchDrop(this, te));
     }
 
+    // Новый ключ IC2 машины не снимает, а добывает, как кирка камень. Без трёх
+    // методов ниже он ломал бы нашу пятнадцать секунд и не оставлял ничего.
+
+    /** Скорость ключа: железный инструмент. */
+    private static final float WRENCH_SPEED = 6.0F;
+
+    static boolean isWrench(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem().getToolClasses(stack).contains("wrench");
+    }
+
+    static float wrenchProgress(float hardness) {
+        return WRENCH_SPEED / hardness / 30.0F;
+    }
+
+    @Override
+    public boolean canHarvestBlock(IBlockAccess world, BlockPos pos, EntityPlayer player) {
+        return isWrench(player.getHeldItemMainhand()) || super.canHarvestBlock(world, pos, player);
+    }
+
+    @Override
+    public float getPlayerRelativeBlockHardness(IBlockState state, EntityPlayer player,
+                                                World world, BlockPos pos) {
+        return isWrench(player.getHeldItemMainhand())
+                ? wrenchProgress(state.getBlockHardness(world, pos))
+                : super.getPlayerRelativeBlockHardness(state, player, world, pos);
+    }
+
+    @Override
+    public void harvestBlock(World world, EntityPlayer player, BlockPos pos, IBlockState state,
+                             @Nullable TileEntity te, ItemStack stack) {
+        if (isWrench(stack)) {
+            spawnAsEntity(world, pos, wrenchDrop(this, te));
+        } else {
+            super.harvestBlock(world, player, pos, state, te, stack);
+        }
+    }
+
     static ItemStack wrenchDrop(Block block, TileEntity te) {
         ItemStack drop = new ItemStack(block);
         if (te instanceof TileMachine) {
             NBTTagCompound saved = new NBTTagCompound();
             ((TileMachine) te).writeWrenchNBT(saved);
-            // stable_39: func_82582_d = isEmpty(); hasNoTags() — имя из
-            // snapshot-маппингов, на нашей сборке его нет.
-            if (!saved.isEmpty()) {
+            // Пустая машина ничем не отличается от новой и ложится в ту же стопку.
+            NBTTagCompound blank = new NBTTagCompound();
+            TileEntity fresh = ((BlockContainer) block).createNewTileEntity(te.getWorld(), 0);
+            ((TileMachine) fresh).writeWrenchNBT(blank);
+            if (!saved.equals(blank)) {
                 NBTTagCompound tag = new NBTTagCompound();
                 tag.setTag(WRENCH_TAG, saved);
                 drop.setTagCompound(tag);

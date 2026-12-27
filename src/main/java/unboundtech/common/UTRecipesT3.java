@@ -53,6 +53,10 @@ public final class UTRecipesT3 {
     public static thaumcraft.api.crafting.InfusionRecipe singulator;
     /** Шлем, нагрудник, поножи, ботинки; null, если вещей IC2 не нашлось. */
     public static thaumcraft.api.crafting.InfusionRecipe[] nanoThaum;
+    /** Квантовые пути в том же порядке, и переплавка Пустотного в Ихорный. */
+    public static thaumcraft.api.crafting.InfusionRecipe[] quantVoid;
+    public static thaumcraft.api.crafting.InfusionRecipe[] quantIchor;
+    public static thaumcraft.api.crafting.InfusionRecipe[] quantRecast;
 
     public static void register() {
         fluxCondenser = registerFluxCondenser();
@@ -76,6 +80,10 @@ public final class UTRecipesT3 {
         teslaGirdle = UTRecipesInfusion.registerTeslaGirdle();
         // T4: броня последней (`03_progression.md` §3)
         nanoThaum = UTRecipesInfusion.registerNanoThaum();
+        // T5: развилка квантовой брони
+        quantVoid = UTRecipesInfusion.registerQuantVoid();
+        quantIchor = UTRecipesInfusion.registerQuantIchor();
+        quantRecast = quantIchor == null ? null : UTRecipesInfusion.registerQuantRecast();
     }
 
     /**

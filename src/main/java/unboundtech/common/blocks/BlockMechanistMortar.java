@@ -1,5 +1,8 @@
 package unboundtech.common.blocks;
 
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.client.util.ITooltipFlag;
+import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.block.BlockContainer;
@@ -142,6 +145,48 @@ public class BlockMechanistMortar extends BlockContainer
                     && ((TileMechanistMortar) te).isAimedBy(event.getEntityPlayer())) {
                 event.setCanceled(true);
             }
+        }
+    }
+
+    // ================= то же, что у машин на BlockMachineBase =================
+
+    @Override
+    public void addInformation(ItemStack stack, @Nullable World world,
+                               List<String> lines, ITooltipFlag flag) {
+        lines.add(BlockMachineBase.tierLine(TileMechanistMortar.TIER));
+    }
+
+    @Override
+    public boolean hasComparatorInputOverride(IBlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
+        return BlockMachineBase.comparatorLevel(world, pos);
+    }
+
+    @Override
+    public boolean canHarvestBlock(IBlockAccess world, BlockPos pos, EntityPlayer player) {
+        return BlockMachineBase.isWrench(player.getHeldItemMainhand())
+                || super.canHarvestBlock(world, pos, player);
+    }
+
+    @Override
+    public float getPlayerRelativeBlockHardness(IBlockState state, EntityPlayer player,
+                                                World world, BlockPos pos) {
+        return BlockMachineBase.isWrench(player.getHeldItemMainhand())
+                ? BlockMachineBase.wrenchProgress(state.getBlockHardness(world, pos))
+                : super.getPlayerRelativeBlockHardness(state, player, world, pos);
+    }
+
+    @Override
+    public void harvestBlock(World world, EntityPlayer player, BlockPos pos, IBlockState state,
+                             @Nullable TileEntity te, ItemStack stack) {
+        if (BlockMachineBase.isWrench(stack)) {
+            spawnAsEntity(world, pos, BlockMachineBase.wrenchDrop(this, te));
+        } else {
+            super.harvestBlock(world, player, pos, state, te, stack);
         }
     }
 

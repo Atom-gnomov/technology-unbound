@@ -10,6 +10,10 @@ import unboundtech.common.tiles.TileFluxCondenser;
 /** Флюкс-Конденсатор: Praecantatio со скруббера → EU (`flux_condenser.md`). */
 public class BlockFluxCondenser extends BlockMachineBase {
 
+    public BlockFluxCondenser() {
+        super(TileFluxCondenser.TIER);
+    }
+
     @Override
     protected int activeLightLevel() {
         return 7;

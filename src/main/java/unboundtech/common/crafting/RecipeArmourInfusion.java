@@ -6,10 +6,13 @@ import net.minecraft.nbt.NBTTagCompound;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.crafting.InfusionRecipe;
 
-/** Наполнение, которое переносит на новую броню зачарования, имя и заряд нано-брони. */
-public final class RecipeNanoThaum extends InfusionRecipe {
+/** Наполнение, которое переносит на новую броню зачарования, руническое усиление, имя и заряд прежней. */
+public final class RecipeArmourInfusion extends InfusionRecipe {
 
-    public RecipeNanoThaum(String research, ItemStack output, int instability, AspectList aspects,
+    /** Последний ключ: уровень рунического усиления ТК ({@code InfusionRunicAugmentRecipe}). */
+    private static final String[] KEPT = {"ench", "display", "RS.HARDEN"};
+
+    public RecipeArmourInfusion(String research, ItemStack output, int instability, AspectList aspects,
                            ItemStack central, ItemStack[] components) {
         super(research, output, instability, aspects, central, components);
     }
@@ -21,7 +24,7 @@ public final class RecipeNanoThaum extends InfusionRecipe {
             return output;
         }
         NBTTagCompound from = input.getTagCompound();
-        for (String key : new String[]{"ench", "display"}) {
+        for (String key : KEPT) {
             if (from.hasKey(key)) {
                 output.setTagInfo(key, from.getTag(key).copy());
             }

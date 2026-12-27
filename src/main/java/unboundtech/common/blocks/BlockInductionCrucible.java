@@ -14,8 +14,8 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.IBlockAccess;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
@@ -32,6 +32,10 @@ import unboundtech.common.tiles.TileInductionCrucible;
  * порта (полный куб предметы не ловит: они лежат на поверхности).
  */
 public class BlockInductionCrucible extends BlockMachineBase {
+
+    public BlockInductionCrucible() {
+        super(TileInductionCrucible.TIER);
+    }
 
     private static final AxisAlignedBB BOWL_AABB =
             new AxisAlignedBB(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
@@ -123,8 +127,8 @@ public class BlockInductionCrucible extends BlockMachineBase {
             TileInductionCrucible crucible = (TileInductionCrucible) tile;
             Aspect aspect = crucible.firstAspect(PHIAL_AMOUNT);
             if (aspect == null) {
-                player.sendStatusMessage(new TextComponentString(
-                        "§cВ тигле нет полных восьми единиц одного аспекта"), true);
+                player.sendStatusMessage(new TextComponentTranslation(
+                        "unboundtech.message.crucible_no_phial"), true);
                 return true;
             }
             crucible.takeFromContainer(aspect, PHIAL_AMOUNT);

@@ -13,7 +13,10 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
+import unboundtech.common.tiles.TileBusNode;
 
 /**
  * Эссентиальный Кабель (`05_objects/essentia_conduit.md`): пассивная
@@ -52,11 +55,25 @@ public class BlockEssentiaConduit extends Block {
 
     /** Кабель стыкуется только со своими: кабель, узел, контроллер (§2). */
     public static boolean joins(IBlockAccess world, BlockPos pos) {
+        if (world instanceof World && !((World) world).isBlockLoaded(pos)) {
+            return false;
+        }
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
         return block instanceof BlockEssentiaConduit
                 || block instanceof BlockBusNode
                 || block instanceof BlockVaultController;
+    }
+
+    @Override
+    public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
+        TileBusNode.lineChanged();
+    }
+
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        super.breakBlock(world, pos, state);
+        TileBusNode.lineChanged();
     }
 
     @Override
@@ -123,6 +140,7 @@ public class BlockEssentiaConduit extends Block {
     @Override
     public void addInformation(ItemStack stack, @Nullable World world,
                                List<String> lines, ITooltipFlag flag) {
-        lines.add("§7Каналов: " + this.channels);
+        lines.add(TextFormatting.GRAY + I18n.translateToLocalFormatted(
+                "unboundtech.tooltip.channels", this.channels));
     }
 }

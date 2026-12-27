@@ -1,56 +1,61 @@
 package unboundtech.common.items;
 
-import ic2.api.item.IElectricItem;
+import com.google.common.collect.Multimap;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.EnumRarity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import unboundtech.compat.ic2.IC2Handles;
 
 /**
- * Квант-Гибридная броня (`quantum_hybrid_armour.md`), пока только облик.
+ * Квант-Гибридная броня (`quantum_hybrid_armour.md`), общее у двух путей.
  *
- * Внешность выбрал владелец по эскизам (2026-12-26 и 27), роба и шаровары
- * канона (ХФ-8) заменены: Пустотный путь — «Ходячий узел», Ихорный —
- * «Механический змей».
+ * Комплект гасит 95 % урона по 15 000 EU за единицу. Очки брони только
+ * рисуются в полоске (§4.3а), в расчёт урона они не идут, поэтому пять
+ * процентов проходят всегда.
  *
- * ⚠️ Берёт заряд, чтобы были видны оба вида, с током и без него. Защиты,
- * лечения и полёта по канону ещё нет, поэтому предметы скрыты из вкладки.
+ * Умения квантового костюма (воздух, лечение ядов, бег, прыжок) исполняет сам
+ * код IC2: его предметы работают с любой вещью, у которой есть заряд.
  */
-public class ItemQuantumHybridArmor extends ItemArmor implements IElectricItem {
+public abstract class ItemQuantumHybridArmor extends ItemThaumElectricArmor {
 
-    private static final double CAPACITY = 20_000_000.0;
+    public static final double CAPACITY = 20_000_000.0;
+    private static final double ENERGY_PER_DAMAGE = 15_000.0;
+    private static final double ABSORPTION = 0.95;
     private static final double TRANSFER_LIMIT = 12_000.0;
-    private static final int TIER = 4;
-    /** Ниже этой доли огни мигают: заряд на исходе. */
-    private static final double LOW_CHARGE = 0.1;
-    private static final int BLINK_TICKS = 8;
+    protected static final int TIER = 4;
+    /** Как у квантовых ботинок IC2: первые десять блоков падения бесплатны. */
+    private static final int FREE_FALL_DAMAGE = 7;
 
-    /** 0 — Пустотный (А), 1 — Ихорный (Б). */
-    public final int path;
+    /** Часть квантового костюма, чьи умения сохраняет эта; ищется при первой надобности. */
+    private Item quantum;
 
-    /** {@code ModelBiped} в поле безопасен для сервера: {@code ItemArmor} держит такие же. */
-    private ModelBiped model;
-
-    public ItemQuantumHybridArmor(ArmorMaterial material, EntityEquipmentSlot slot, int path) {
-        super(material, 0, slot);
-        this.path = path;
-        this.setMaxDamage(0);
-        this.setNoRepair();
+    protected ItemQuantumHybridArmor(ArmorMaterial material, EntityEquipmentSlot slot) {
+        super(material, slot);
     }
 
     @Override
-    public boolean canProvideEnergy(ItemStack stack) {
-        return false;
+    protected double energyPerDamage() {
+        return ENERGY_PER_DAMAGE;
+    }
+
+    @Override
+    protected double absorption() {
+        return ABSORPTION;
     }
 
     @Override
@@ -69,52 +74,86 @@ public class ItemQuantumHybridArmor extends ItemArmor implements IElectricItem {
     }
 
     @Override
-    public boolean showDurabilityBar(ItemStack stack) {
-        return true;
+    protected double fallAbsorption(double damage) {
+        return 1.0;
     }
 
     @Override
-    public double getDurabilityForDisplay(ItemStack stack) {
-        return 1.0 - Math.min(1.0, ItemNanoThaumArmor.charge(stack) / CAPACITY);
+    public void damageArmor(EntityLivingBase entity, ItemStack stack, DamageSource source, int damage, int slot) {
+        int paid = source == DamageSource.FALL ? damage - FREE_FALL_DAMAGE : damage;
+        if (paid > 0) {
+            super.damageArmor(entity, stack, source, paid, slot);
+        }
+    }
+
+    /** Полоску рисует атрибут брони, вторая прибавка удвоила бы её. */
+    @Override
+    public int getArmorDisplay(EntityPlayer player, ItemStack armor, int slot) {
+        return 0;
+    }
+
+    /**
+     * Очки 4/9/8/4 действуют, пока есть заряд, и ослабляют то, что прошло мимо
+     * поглощения. Так же устроена нано-броня IC2: без очков квантовый комплект
+     * пропускал бы больше, чем она.
+     */
+    @Override
+    public Multimap<String, AttributeModifier> getAttributeModifiers(EntityEquipmentSlot slot, ItemStack stack) {
+        Multimap<String, AttributeModifier> map = super.getAttributeModifiers(slot, stack);
+        if (!this.powered(stack)) {
+            map.removeAll(SharedMonsterAttributes.ARMOR.getName());
+            map.removeAll(SharedMonsterAttributes.ARMOR_TOUGHNESS.getName());
+        }
+        return map;
     }
 
     @Override
-    public EnumRarity getRarity(ItemStack stack) {
-        return EnumRarity.EPIC;
+    public void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
+        boolean head = this.armorType == EntityEquipmentSlot.HEAD;
+        // Шлему IC2 клиент не нужен, а ногам нужен: там считается движение.
+        if (!head || !world.isRemote) {
+            if (head) {
+                // Ночное зрение здесь своё, без слепоты на свету: переключатель IC2 держим занятым.
+                NBTTagCompound tag = stack.hasTagCompound() ? stack.getTagCompound() : new NBTTagCompound();
+                tag.removeTag("Nightvision");
+                tag.setByte("toggleTimer", (byte) 2);
+                stack.setTagCompound(tag);
+            }
+            Item original = this.quantumPart();
+            if (original instanceof ItemArmor) {
+                original.onArmorTick(world, player, stack);
+            }
+        }
+        super.onArmorTick(world, player, stack);
     }
 
-    @Override
-    public String getArmorTexture(ItemStack stack, Entity entity,
-                                  EntityEquipmentSlot slot, String type) {
-        return this.path == 0
-                ? "unboundtech:textures/models/armor/quant_void.png"
-                : "unboundtech:textures/models/armor/quant_ichor.png";
+    private Item quantumPart() {
+        if (this.quantum == null) {
+            this.quantum = IC2Handles.item("quantum_" + partName(this.armorType)).getItem();
+        }
+        return this.quantum;
     }
 
-    @Override
+    private static String partName(EntityEquipmentSlot slot) {
+        switch (slot) {
+            case HEAD: return "helmet";
+            case CHEST: return "chestplate";
+            case LEGS: return "leggings";
+            default: return "boots";
+        }
+    }
+
     @SideOnly(Side.CLIENT)
-    public ModelBiped getArmorModel(EntityLivingBase entity, ItemStack stack,
-                                    EntityEquipmentSlot slot, ModelBiped fallback) {
-        if (this.model == null) {
-            this.model = this.path == 0
-                    ? new unboundtech.client.model.ModelQuantVoidArmour()
-                    : new unboundtech.client.model.ModelQuantIchorArmour();
-        }
-        double charge = ItemNanoThaumArmor.charge(stack);
-        boolean lit = charge > LOW_CHARGE * CAPACITY || entity.ticksExisted / BLINK_TICKS % 2 == 0;
-        if (this.path == 0) {
-            ((unboundtech.client.model.ModelQuantVoidArmour) this.model).prepare(slot, charge > 0, lit);
-        } else {
-            ((unboundtech.client.model.ModelQuantIchorArmour) this.model).prepare(slot, charge > 0, lit);
-        }
-        return this.model;
+    @Override
+    public void addInformation(ItemStack stack, @Nullable World world, List<String> lines, ITooltipFlag flag) {
+        lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.quant.absorb"));
+        lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.quant." + this.armorType.getName()));
+        this.addPathInformation(stack, lines);
+        lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.nano_thaum.set"));
+        lines.add(TextFormatting.DARK_PURPLE + I18n.translateToLocal("tc.visdiscount") + ": " + this.visDiscount() + "%");
+        super.addInformation(stack, world, lines, flag);
     }
 
-    @Override
-    public void addInformation(ItemStack stack, @Nullable World world,
-                               List<String> lines, ITooltipFlag flag) {
-        lines.add((this.path == 0 ? "§5" : "§6") + I18n.translateToLocal(
-                "unboundtech.tooltip.quant_" + (this.path == 0 ? "void" : "ichor")));
-        lines.add("§8" + I18n.translateToLocal("unboundtech.tooltip.nano_thaum_proto"));
-    }
+    @SideOnly(Side.CLIENT)
+    protected abstract void addPathInformation(ItemStack stack, List<String> lines);
 }

@@ -71,7 +71,7 @@ public class TileMechanistMortar extends TileMachine implements ITickable, IMach
 
     /** §5. */
     public static final double CAPACITY = 20_000.0;
-    private static final int TIER = 2;   // MV
+    public static final int TIER = 2;   // MV
     public static final int EU_PER_SHOT = 500;
     public static final int MANUAL_COOLDOWN = 60;
     public static final int AUTO_COOLDOWN = 120;

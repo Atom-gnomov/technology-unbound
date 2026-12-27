@@ -17,7 +17,7 @@ import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import thaumcraft.common.items.armor.Hover;
 import unboundtech.UnboundTech;
 import unboundtech.common.items.ItemNanoThaumBoots;
-import unboundtech.common.items.ItemNanoThaumChestplate;
+import unboundtech.common.items.ItemThaumElectricArmor;
 
 /** Свойства Нано-Таума, которые нельзя выразить методами самого предмета. */
 @Mod.EventBusSubscriber(modid = UnboundTech.MODID)
@@ -63,7 +63,7 @@ public final class UTNanoThaumHandler {
     }
 
     /**
-     * Взрыв не сдвигает носителя нагрудника (§4.2). Атрибут стойкости взрывы не
+     * Взрыв не сдвигает носителя нагрудника, Нано-Таума или квантового (§4.2). Атрибут стойкости взрывы не
      * читают, а толчок игроку уходит пакетом сразу после расчёта. Поэтому
      * снимаем игрока со списка и наносим тот же урон сами, по формуле
      * {@code Explosion.doExplosionA}.
@@ -78,7 +78,7 @@ public final class UTNanoThaumHandler {
         for (Iterator<Entity> it = event.getAffectedEntities().iterator(); it.hasNext(); ) {
             Entity entity = it.next();
             if (!(entity instanceof EntityPlayer)
-                    || !wears((EntityPlayer) entity, EntityEquipmentSlot.CHEST, ItemNanoThaumChestplate.class)) {
+                    || !wears((EntityPlayer) entity, EntityEquipmentSlot.CHEST, ItemThaumElectricArmor.class)) {
                 continue;
             }
             it.remove();

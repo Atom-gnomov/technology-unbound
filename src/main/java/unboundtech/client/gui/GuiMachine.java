@@ -251,19 +251,22 @@ public abstract class GuiMachine extends GuiContainer {
         this.aspect(x, y, aspect, amount, false, more);
     }
 
+    /** Вместо количества: значок без числа. */
+    protected static final int NO_COUNT = -1;
+
     /** То же; ghost — бледный значок аспекта, который сюда попадёт. */
     protected final void aspect(int x, int y, Aspect aspect, int amount, boolean ghost, String... more) {
         this.sprite(x - 1, y - 1, 64, 0, 18, 18);
         if (aspect != null) {
             UtilsFX.drawTag(x, y, aspect, 0, 0, this.zLevel, 771, ghost ? 0.25F : 1.0F, false);
             this.reset();
-            if (!ghost) {
+            if (!ghost && amount != NO_COUNT) {
                 this.count(x, y, amount);
             }
         }
         List<String> lines = new ArrayList<>();
         if (aspect != null) {
-            lines.add(aspect.getName() + (ghost ? "" : ": " + amount));
+            lines.add(aspect.getName() + (ghost || amount == NO_COUNT ? "" : ": " + amount));
             lines.add("§8" + aspect.getLocalizedDescription());
         }
         for (String line : more) {

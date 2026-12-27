@@ -36,18 +36,24 @@ public class TileEssentiaVaultController extends TileMachine
 
     /** §5. */
     public static final double CAPACITY = 20_000.0;
-    private static final int TIER = 1;
+    public static final int TIER = 1;
     public static final int TOTAL_CAP = 3_840;
     public static final int PER_ASPECT_CAP = 960;
     public static final int EU_PER_UNIT = 20;
     private static final int STRUCTURE_CHECK_TICKS = 20;
-    private static final int SUCTION = 96;
+    private static final int FILL_TICKS = 5;
+    /**
+     * Сильнее банки без ярлыка (32), слабее банки с ярлыком (64). И через
+     * трубу, и по шине тяга одна: иначе узел у порта гонял бы запас по кругу.
+     */
+    public static final int SUCTION = 48;
 
     private final BasicSink sink = new BasicSink(this, CAPACITY, TIER);
 
     private AspectList aspects = new AspectList();
     private boolean formed;
     private boolean powered;
+    private BlockPos port;
     private int counter;
 
     @Override
@@ -61,16 +67,35 @@ public class TileEssentiaVaultController extends TileMachine
             this.checkStructure();
         }
         // §5: 1 EU/t на каждый хранимый индекс. Не хватает — гаснет целиком.
-        int upkeep = this.aspects.size();
+        int upkeep = this.formed ? this.aspects.size() : 0;
         this.powered = upkeep == 0 || this.sink.canUseEnergy(upkeep);
         if (this.powered && upkeep > 0) {
             this.sink.useEnergy(upkeep);
         }
-        boolean active = this.formed && this.powered;
-        net.minecraft.block.state.IBlockState state = this.world.getBlockState(this.pos);
-        if (state.getBlock() instanceof BlockMachineBase
-                && state.getValue(BlockMachineBase.ACTIVE) != active) {
-            BlockMachineBase.setActive(this.world, this.pos, active);
+        if (this.counter % FILL_TICKS == 0 && this.operational()) {
+            this.fillFrom(this.pos);
+            if (this.port != null) {
+                this.fillFrom(this.port);
+            }
+        }
+        this.showWork(this.operational());
+        this.syncStock();
+    }
+
+    /** Тянет по единице из каждой трубы у контроллера или порта, как Резервуар ТК. */
+    private void fillFrom(BlockPos at) {
+        for (EnumFacing side : EnumFacing.VALUES) {
+            IEssentiaTransport from = EssentiaFlow.neighbour(this.world, at, side);
+            EnumFacing remote = side.getOpposite();
+            if (from == null || !EssentiaFlow.overpowers(this.getSuctionAmount(side), from, remote)) {
+                continue;
+            }
+            for (Aspect aspect : EssentiaFlow.offered(from, remote)) {
+                if (this.busHasRoom(aspect) && from.takeEssentia(aspect, 1, remote) > 0) {
+                    this.busInsert(aspect);
+                    break;
+                }
+            }
         }
     }
 
@@ -94,6 +119,11 @@ public class TileEssentiaVaultController extends TileMachine
             facing = state.getValue(BlockMachineBase.FACING);
         }
         BlockPos center = this.pos.offset(facing.getOpposite());
+        // Часть куба в выгруженном чанке — судить рано, остаётся как было.
+        if (!this.world.isAreaLoaded(center.add(-1, -1, -1), center.add(1, 1, 1))) {
+            return;
+        }
+        this.port = null;
         int ports = 0;
         boolean ok = true;
         for (int dx = -1; dx <= 1 && ok; dx++) {
@@ -106,6 +136,7 @@ public class TileEssentiaVaultController extends TileMachine
                     Block block = this.world.getBlockState(at).getBlock();
                     if (block instanceof BlockVaultGolemPort) {
                         ports++;
+                        this.port = at;
                     } else if (!(block instanceof BlockVaultCasing)) {
                         ok = false;
                     }
@@ -157,6 +188,11 @@ public class TileEssentiaVaultController extends TileMachine
                 && this.sink.canUseEnergy(EU_PER_UNIT);
     }
 
+    /** Хватит ли тока на выдачу стольких единиц. */
+    boolean canGive(int amount) {
+        return this.operational() && this.sink.canUseEnergy(EU_PER_UNIT * amount);
+    }
+
     /** Узел кладёт единицу; накопитель платит за приём (§5). */
     public boolean busInsert(Aspect aspect) {
         if (!this.busHasRoom(aspect)) {
@@ -164,7 +200,7 @@ public class TileEssentiaVaultController extends TileMachine
         }
         this.sink.useEnergy(EU_PER_UNIT);
         this.aspects.add(aspect, 1);
-        this.markDirty();
+        this.stockChanged();
         return true;
     }
 
@@ -213,7 +249,7 @@ public class TileEssentiaVaultController extends TileMachine
         }
         this.sink.useEnergy(EU_PER_UNIT * taken);
         this.aspects.remove(aspect, taken);
-        this.markDirty();
+        this.stockChanged();
         return taken;
     }
 
@@ -233,24 +269,28 @@ public class TileEssentiaVaultController extends TileMachine
         }
         this.sink.useEnergy(EU_PER_UNIT * accepted);
         this.aspects.add(aspect, accepted);
-        this.markDirty();
+        this.stockChanged();
         return accepted;
     }
 
     @Override
     public Aspect getEssentiaType(EnumFacing face) {
-        return this.firstAspect(1);
+        return this.offerAt(this.pos, face);
+    }
+
+    /** Что увидит труба у контроллера или у порта. */
+    Aspect offerAt(BlockPos at, EnumFacing face) {
+        return EssentiaFlow.offer(this.world, at, face, this.aspects, this.sortedAspects());
     }
 
     @Override
     public int getEssentiaAmount(EnumFacing face) {
-        Aspect first = this.firstAspect(1);
-        return first == null ? 0 : this.aspects.getAmount(first);
+        return this.containerContains(this.getEssentiaType(face));
     }
 
     @Override
     public int getMinimumSuction() {
-        return 0;
+        return SUCTION;
     }
 
     @Override
@@ -268,7 +308,7 @@ public class TileEssentiaVaultController extends TileMachine
     @Override
     public void setAspects(AspectList list) {
         this.aspects = list == null ? new AspectList() : list.copy();
-        this.markDirty();
+        this.stockChanged();
     }
 
     @Override
@@ -292,7 +332,7 @@ public class TileEssentiaVaultController extends TileMachine
         }
         this.sink.useEnergy(EU_PER_UNIT * amount);
         this.aspects.remove(aspect, amount);
-        this.markDirty();
+        this.stockChanged();
         return true;
     }
 
@@ -379,6 +419,11 @@ public class TileEssentiaVaultController extends TileMachine
             f[F_OWN + OWN_ASPECTS + 2 * i + 1] = this.aspects.getAmount(held[i]);
         }
         return f;
+    }
+
+    @Override
+    public int comparatorLevel() {
+        return level(this.tagAmount(), TOTAL_CAP);
     }
 
     @Override

@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 import unboundtech.common.UTItems;
 import unboundtech.common.UTSpiritSpawner;
 import unboundtech.common.blocks.BlockMachineBase;
-import unboundtech.common.items.ItemNanoThaumArmor;
+import unboundtech.common.items.ItemThaumElectricArmor;
 
 /**
  * Техно-дух (`05_objects/techno_spirit.md`): живая реакция мира на то,
@@ -104,7 +104,7 @@ public class EntityTechnoSpirit extends EntityFlying {
         double tx;
         double ty;
         double tz;
-        EntityPlayer prey = this.nanoThaumPrey();
+        EntityPlayer prey = this.electricArmorPrey();
         if (prey != null) {
             tx = prey.posX;
             ty = prey.posY + 1.0;
@@ -157,8 +157,8 @@ public class EntityTechnoSpirit extends EntityFlying {
         }
     }
 
-    /** §4.1а: полный комплект Нано-Таума делает игрока добычей. */
-    private EntityPlayer nanoThaumPrey() {
+    /** §4.1а: полный комплект Нано-Таума или квант-гибрида делает игрока добычей. */
+    private EntityPlayer electricArmorPrey() {
         for (EntityPlayer player : this.world.playerEntities) {
             if (player.isDead || player.capabilities.isCreativeMode
                     || this.getDistance(player) > 12) {
@@ -170,7 +170,7 @@ public class EntityTechnoSpirit extends EntityFlying {
                     continue;
                 }
                 ItemStack piece = player.getItemStackFromSlot(slot);
-                if (!(piece.getItem() instanceof ItemNanoThaumArmor)) {
+                if (!(piece.getItem() instanceof ItemThaumElectricArmor)) {
                     full = false;
                     break;
                 }

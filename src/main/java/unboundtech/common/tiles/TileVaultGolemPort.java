@@ -19,15 +19,21 @@ public class TileVaultGolemPort extends TileThaumcraft
         implements IAspectContainer, IEssentiaTransport {
 
     private static final int SEARCH_RADIUS = 2;
+    /** Не нашли контроллер — повторяем не раньше чем через секунду. */
+    private static final int SEARCH_PAUSE = 20;
 
     /** Контроллер структуры: ищется в кубе 5×5×5, кэшируется по позиции. */
     private BlockPos controllerPos;
+    private long nextSearch;
 
     private TileEssentiaVaultController controller() {
         if (this.world == null) {
             return null;
         }
         if (this.controllerPos != null) {
+            if (!this.world.isBlockLoaded(this.controllerPos)) {
+                return null;
+            }
             TileEntity te = this.world.getTileEntity(this.controllerPos);
             if (te instanceof TileEssentiaVaultController
                     && ((TileEssentiaVaultController) te).isFormed()) {
@@ -35,11 +41,16 @@ public class TileVaultGolemPort extends TileThaumcraft
             }
             this.controllerPos = null;
         }
+        if (this.world.getTotalWorldTime() < this.nextSearch) {
+            return null;
+        }
+        this.nextSearch = this.world.getTotalWorldTime() + SEARCH_PAUSE;
         for (int dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++) {
             for (int dy = -SEARCH_RADIUS; dy <= SEARCH_RADIUS; dy++) {
                 for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz++) {
-                    TileEntity te = this.world.getTileEntity(
-                            this.pos.add(dx, dy, dz));
+                    BlockPos at = this.pos.add(dx, dy, dz);
+                    TileEntity te = this.world.isBlockLoaded(at)
+                            ? this.world.getTileEntity(at) : null;
                     if (te instanceof TileEssentiaVaultController
                             && ((TileEssentiaVaultController) te).isFormed()) {
                         this.controllerPos = te.getPos();
@@ -152,18 +163,18 @@ public class TileVaultGolemPort extends TileThaumcraft
     @Override
     public Aspect getEssentiaType(EnumFacing face) {
         TileEssentiaVaultController c = this.controller();
-        return c == null ? null : c.getEssentiaType(face);
+        return c == null ? null : c.offerAt(this.pos, face);
     }
 
     @Override
     public int getEssentiaAmount(EnumFacing face) {
         TileEssentiaVaultController c = this.controller();
-        return c == null ? 0 : c.getEssentiaAmount(face);
+        return c == null ? 0 : c.containerContains(c.offerAt(this.pos, face));
     }
 
     @Override
     public int getMinimumSuction() {
-        return 0;
+        return TileEssentiaVaultController.SUCTION;
     }
 
     @Override
