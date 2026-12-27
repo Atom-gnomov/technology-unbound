@@ -26,14 +26,17 @@ import unboundtech.common.items.ItemCartridgeBelt;
  * Патронная Линия (`cartridge_line.md`): боеприпас ПАЧКАМИ — «чтобы
  * перед каждым боем не варить тонны вещей». Чисто электрическая машина
  * (решение владельца: вис снят, симметрия закона 1 живёт в материалах):
- * цикл 100 тиков, 8 патронов, 4 000 EU (равномерно 40 EU/т прогресса —
+ * цикл 100 тиков, 8 гильз и 8 сырья в 12 патронов, 4 000 EU (равномерно 40 EU/т прогресса —
  * пропало питание, цикл замирает и ничего не теряется). MV, буфер 40k.
  *
  * Тип патрона определяет СЫРЬЁ, не настройка (§4.1): алюментум →
  * зажигательные, нитор → осветительные, фиал → вис, Флюкс-Заряд →
  * флюкс, железный самородок → обычные.
  *
- * Режим ленты (§4.1): 60 гильз + 60 сырья → 1 лента за 800 тиков
+ * Верстак собирает один к одному и даром; ради полуторного выхода Линию и
+ * ставят (решение владельца, 2026-12-27).
+ *
+ * Режим ленты (§4.1), спрятан за {@link #BELTS} до появления Пулемёта: 60 гильз + 60 сырья → 1 лента за 800 тиков
  * (8 полных циклов — хвост в 4 патрона идёт полным циклом; канон
  * писал 750, реализация честно округляет вверх — заметка в каноне);
  * входы съедаются по ходу (прервали — потраченное не возвращается,
@@ -43,9 +46,14 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
 
     public static final double CAPACITY = 40_000.0;
     private static final int TIER = 2;
-    /** §5: 100 тиков цикл, 8 патронов, 4 000 EU → 40 EU за тик прогресса. */
+    /** Лента нужна только Пулемёту (T5): пока его нет, собирать её незачем. */
+    public static final boolean BELTS = false;
+
+    /** §5: 100 тиков цикл, 4 000 EU → 40 EU за тик прогресса. */
     public static final int CYCLE_TICKS = 100;
     public static final int PER_CYCLE = 8;
+    /** Сколько патронов выходит из {@link #PER_CYCLE} гильз. */
+    public static final int ROUNDS_PER_CYCLE = 12;
     public static final int EU_PER_TICK = 40;
     /** §4.1: лента = 60 патронов одного типа. */
     public static final int BELT_SIZE = 60;
@@ -117,6 +125,9 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
         if (this.world == null || this.world.isRemote) {
             return;
         }
+        if (this.beltMode && !BELTS) {
+            this.leaveBeltMode();
+        }
         // К-2 скептика: готовая лента при забитом выходе ждёт здесь —
         // иначе batchSize()=0 клинил машину навсегда
         if (this.beltMode && this.beltFilled >= BELT_SIZE && this.beltType >= 0) {
@@ -174,7 +185,7 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
                 return OTHER_BELT;
             }
         } else if (!out.isEmpty() && (out.getItem() != UTItems.cartridgeFor(type)
-                || out.getCount() + batch > out.getMaxStackSize())) {
+                || out.getCount() + ROUNDS_PER_CYCLE > out.getMaxStackSize())) {
             return OUTPUT_FULL;
         }
         return this.sink.canUseEnergy(EU_PER_TICK) ? WORKING : NO_ENERGY;
@@ -217,9 +228,9 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
             ItemStack out = this.inventory.getStackInSlot(SLOT_OUT);
             if (out.isEmpty()) {
                 this.inventory.setStackInSlot(SLOT_OUT,
-                        new ItemStack(UTItems.cartridgeFor(type), batch));
+                        new ItemStack(UTItems.cartridgeFor(type), ROUNDS_PER_CYCLE));
             } else {
-                out.grow(batch);
+                out.grow(ROUNDS_PER_CYCLE);
             }
         }
         this.markDirty();
@@ -242,6 +253,15 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
         this.beltFilled = 0;
         this.beltType = -1;
         return belt;
+    }
+
+    /** Начатая до скрытия лента возвращается патронами, готовая выходит целой. */
+    private void leaveBeltMode() {
+        ItemStack rounds = this.beltType < 0 || this.beltFilled >= BELT_SIZE ? ItemStack.EMPTY
+                : new ItemStack(UTItems.cartridgeFor(this.beltType), this.beltFilled);
+        this.toggleMode();
+        InventoryHelper.spawnItemStack(this.world, this.pos.getX(), this.pos.getY() + 1,
+                this.pos.getZ(), rounds);
     }
 
     /** Ключ (§9): смена режима; прерывание ленты сбрасывает прогресс. Возвращает новый режим. */
@@ -331,7 +351,7 @@ public class TileCartridgeLine extends TileMachine implements ITickable, IMachin
     /** Кнопки экрана: 0 — патроны, 1 — лента. */
     @Override
     public boolean onButton(EntityPlayer player, int id) {
-        if (id < 0 || id > 1) {
+        if (!BELTS || id < 0 || id > 1) {
             return false;
         }
         if (this.beltMode != (id == 1)) {

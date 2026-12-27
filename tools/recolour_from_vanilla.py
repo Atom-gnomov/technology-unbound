@@ -206,12 +206,6 @@ def main():
             recolour(image, flecks=False).save(os.path.join(armor_dir, ours + ".png"))
             print("armor", ours, "<-", vanilla)
 
-    # Ключ и чернильница ванильного аналога не имеют — они нарисованы руками
-    # (tools/gen_textures.py), здесь им только наводится объём.
-    wrench = os.path.join(items_dir, "thaumium_wrench.png")
-    if os.path.isfile(wrench):
-        shade_flat(wrench, THAUMIUM)
-        print("item  thaumium_wrench: рисованный, наведён объём")
     return 0
 
 

@@ -26,7 +26,7 @@ import unboundtech.common.gui.AspectIds;
  *
  * Структура 3×3×3 (§4.1): 25 корпусов + контроллер в центре одной грани
  * (лицом наружу) + РОВНО один голем-порт на любой грани. Пределы §5:
- * 384 суммарно, но не более 96 одного аспекта. Питание — 1 EU/t за каждый
+ * 3 840 суммарно, но не более 960 одного аспекта. Питание — 1 EU/t за каждый
  * хранимый индекс (вид аспекта) плюс 20 EU за единицу на входе и выходе.
  * Без энергии встаёт целиком — «библиотека гаснет, стоит выдернуть
  * провод». Порядок выдачи — алфавитный (§4.3).
@@ -37,8 +37,8 @@ public class TileEssentiaVaultController extends TileMachine
     /** §5. */
     public static final double CAPACITY = 20_000.0;
     private static final int TIER = 1;
-    public static final int TOTAL_CAP = 384;
-    public static final int PER_ASPECT_CAP = 96;
+    public static final int TOTAL_CAP = 3_840;
+    public static final int PER_ASPECT_CAP = 960;
     public static final int EU_PER_UNIT = 20;
     private static final int STRUCTURE_CHECK_TICKS = 20;
     private static final int SUCTION = 96;

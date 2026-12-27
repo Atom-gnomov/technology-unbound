@@ -1,316 +1,338 @@
 package unboundtech.client.model;
 
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ModelBiped;
-import net.minecraft.client.model.ModelRenderer;
+import java.nio.FloatBuffer;
+import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import unboundtech.UnboundTech;
+import org.lwjgl.opengl.GL11;
 
 /**
- * Квант-Ихорная броня (путь Б) — редизайн по директиве владельца:
- * база — КВАНТ (подкладка из настоящих текстур IC2, основу видно),
- * поверх — 3D-воксели ткани Тинкерера фортресс-приёмом: полы робы,
- * задняя мантия, пояс-кушак, ШАРОВАРЫ на ногах, шапка-таблетка с
- * КОРОНОЙ-АНТЕННОЙ (шпиль + 4 зубца + самоцвет), панельки и самоцветы
- * на груди/поясе. По кванту ТЕЧЁТ ихор — бегущие дэши glow-кадров.
+ * Квант-Ихорная броня, облик «Механический змей»: на квантовый доспех намотан
+ * змей из плит кванта, внутри бежит ихор, хвост кончается штекером.
  *
- * Силуэт: стройный маг в шароварах и короне — антипод тяжёлого
- * балахона Квант-Пустоты ({@code ModelQuantVoidArmour}); разница
- * читается издалека (директива: «даже по силуэту»).
+ * Стоя змей обвивает ноги и смотрит через плечо туда же, куда носитель. На
+ * бегу кольца поднимаются к поясу, чтобы не мешать ногам. В воздухе змей
+ * кусает свой штекер и крутится кольцом за спиной. Без заряда голова
+ * свисает с плеча и огни погашены.
  *
- * Плоскость 128x64: зона 0..64x0..32 — стандартная развёртка брони
- * (туда генератор кладёт перекрашенный квант), правая половина и низ —
- * развёртки роб. Эмиссив — второй проход внутри render() покадровыми
- * glow-PNG (приём нано-таума: GL_EQUAL-гейт от глинта, lightmap
- * 240/240 с восстановлением, sneak-сдвиг 0.2).
+ * Детали змея в сетке стоят вокруг нуля и смотрят в -z; по кривой их
+ * расставляет {@link #layBody}.
  */
 @SideOnly(Side.CLIENT)
-public class ModelQuantIchorArmour extends ModelBiped {
+public class ModelQuantIchorArmour extends ModelQuantumArmour {
 
-    private static final ResourceLocation[] GLOW = new ResourceLocation[8];
+    /** Сколько позвонков; точек на одну больше. */
+    private static final int LINKS = 30;
+    /** Длина и толщина позвонка в сетке. */
+    private static final double LINK_LENGTH = 3.28;
+    private static final double LINK_WIDTH = 3.0;
+    /** Точек в черновой кривой, из которой берутся равные шаги. */
+    private static final int DRAFT = 96;
+    /** Доля пути, занятая кольцами вокруг ног; остальное идёт по спине к плечу. */
+    private static final double COILS = 0.62;
+    private static final double RING = 13.4;
+    private static final double RING_Y = 20.0;
+    private static final double RING_Z = 7.4;
 
-    static {
-        for (int f = 0; f < 8; f++) {
-            GLOW[f] = new ResourceLocation(UnboundTech.MODID,
-                    "textures/models/armor/quant_ichor_glow_" + f + ".png");
-        }
+    /** Путь по спине через правое плечо: под током и без него. */
+    private static final double[][] AWAKE = {{5.6, 13.4, 5.2}, {1.2, 16.4, 6.8}, {-3.8, 20.6, 7.0},
+            {-6.6, 26.2, 6.6}, {-7.6, 32.0, 4.4}, {-7.4, 36.0, 1.0}, {-6.8, 37.2, -2.6}};
+    private static final double[][] ASLEEP = {{5.6, 13.4, 5.2}, {1.2, 16.4, 6.8}, {-3.8, 21.0, 6.9},
+            {-6.8, 26.0, 5.6}, {-7.6, 28.6, 1.6}, {-7.4, 27.2, -3.4}, {-6.8, 23.4, -6.2}};
+
+    private final double[][] points = new double[LINKS + 1][3];
+    private final double[][] ups = new double[LINKS + 1][3];
+    private final FloatBuffer matrix = GLAllocation.createDirectFloatBuffer(16);
+    private double linkLength;
+
+    private final ArmourMesh.Bone[] vertebra = new ArmourMesh.Bone[2];
+    private ArmourMesh.Bone tail;
+    private ArmourMesh.Bone skull;
+    private ArmourMesh.Bone jaw;
+    private final ArmourMesh.Bone[] hood = new ArmourMesh.Bone[2];
+
+    public ModelQuantIchorArmour() {
+        super("quant_ichor");
     }
 
-    // квант-подкладка
-    private final ModelRenderer suitBody;
-    private final ModelRenderer suitArmL;
-    private final ModelRenderer suitArmR;
-    private final ModelRenderer suitLegL;
-    private final ModelRenderer suitLegR;
-    // качающиеся полы робы
-    private final ModelRenderer frontRobeR;
-    private final ModelRenderer frontRobeL;
-    private final ModelRenderer backRobe;
-    // группы по слотам
-    private final List<ModelRenderer> headParts = new ArrayList<>();
-    private final List<ModelRenderer> chestParts = new ArrayList<>();
-    private final List<ModelRenderer> legParts = new ArrayList<>();
-    private final List<ModelRenderer> feetParts = new ArrayList<>();
-
-    public ModelQuantIchorArmour(float scale) {
-        super(scale, 0.0F, 128, 64);
-        // родные кубы бипеда (infl = scale) хоронили подкладку и
-        // детали (скептик №3) — поверхность задают ТОЛЬКО свои боксы
-        this.bipedHead.cubeList.clear();
-        this.bipedHeadwear.cubeList.clear();
-        this.bipedBody.cubeList.clear();
-        this.bipedRightArm.cubeList.clear();
-        this.bipedLeftArm.cubeList.clear();
-        this.bipedRightLeg.cubeList.clear();
-        this.bipedLeftLeg.cubeList.clear();
-
-        // ===== квант-подкладка: основу ВИДНО (директива) =====
-        ModelRenderer suitHead = part(0, 0);
-        suitHead.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, 1.0F);
-        this.bipedHead.addChild(suitHead);
-        this.headParts.add(suitHead);
-        this.suitBody = part(16, 16);
-        this.suitBody.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4,
-                scale >= 1.0F ? 1.05F : 0.3F);
-        this.bipedBody.addChild(this.suitBody);
-        this.suitArmR = part(40, 16);
-        this.suitArmR.addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, 0.4F);
-        this.bipedRightArm.addChild(this.suitArmR);
-        this.suitArmL = part(40, 16);
-        this.suitArmL.mirror = true;
-        this.suitArmL.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, 0.4F);
-        this.bipedLeftArm.addChild(this.suitArmL);
-        float legInf = scale >= 1.0F ? 0.55F : 0.35F;
-        this.suitLegR = part(0, 16);
-        this.suitLegR.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, legInf);
-        this.bipedRightLeg.addChild(this.suitLegR);
-        this.suitLegL = part(0, 16);
-        this.suitLegL.mirror = true;
-        this.suitLegL.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, legInf);
-        this.bipedLeftLeg.addChild(this.suitLegL);
-
-        // ===== шапка-таблетка + корона-антенна =====
-        ModelRenderer hat = part(64, 0);
-        hat.addBox(-5.0F, -11.0F, -5.0F, 10, 2, 10);
-        ModelRenderer spire = part(104, 0);
-        spire.addBox(-0.5F, -15.0F, -0.5F, 1, 4, 1);
-        ModelRenderer spireGem = part(110, 0);
-        spireGem.addBox(-0.5F, -16.0F, -0.5F, 1, 1, 1);
-        head(hat, spire, spireGem);
-        for (int i = 0; i < 4; i++) {
-            ModelRenderer prong = part(116, 0);
-            prong.addBox((i & 1) == 0 ? -4.6F : 3.6F, -13.0F,
-                    (i & 2) == 0 ? -4.6F : 3.6F, 1, 2, 1);
-            head(prong);
-        }
-
-        // ===== робы на торсе: полы, мантия, кушак, панельки, самоцветы =
-        this.frontRobeR = part(64, 14);
-        this.frontRobeR.setRotationPoint(0.0F, 11.5F, -4.0F);
-        this.frontRobeR.addBox(-3.8F, 0.0F, 0.0F, 3, 9, 1);
-        this.frontRobeL = part(64, 14);
-        this.frontRobeL.mirror = true;
-        this.frontRobeL.setRotationPoint(0.0F, 11.5F, -4.0F);
-        this.frontRobeL.addBox(0.8F, 0.0F, 0.0F, 3, 9, 1);
-        this.backRobe = part(74, 14);
-        this.backRobe.setRotationPoint(0.0F, 11.5F, 3.0F);
-        this.backRobe.addBox(-4.0F, 0.0F, 0.0F, 8, 9, 1);
-        ModelRenderer beltSash = part(64, 26);
-        beltSash.addBox(-4.0F, 8.6F, -2.0F, 8, 2, 4, 1.3F);
-        ModelRenderer chestPanelR = part(94, 14);
-        chestPanelR.addBox(-3.6F, 2.6F, -3.4F, 3, 2, 1);
-        ModelRenderer chestPanelL = part(94, 14);
-        chestPanelL.mirror = true;
-        chestPanelL.addBox(0.6F, 2.6F, -3.4F, 3, 2, 1);
-        ModelRenderer gemChest = part(104, 14);
-        gemChest.addBox(-1.0F, 5.2F, -3.5F, 2, 2, 1);
-        ModelRenderer gemBelt = part(112, 14);
-        gemBelt.addBox(-1.0F, 8.6F, -3.7F, 2, 2, 1);
-        ModelRenderer backPanel = part(48, 44);
-        backPanel.addBox(-1.0F, 9.4F, 2.7F, 2, 2, 1);
-        body(this.frontRobeR, this.frontRobeL, this.backRobe, beltSash,
-                chestPanelR, chestPanelL, gemChest, gemBelt, backPanel);
-
-        // рукава: плечевые валики + манжеты
-        ModelRenderer rollR = part(64, 34);
-        rollR.addBox(-3.5F, -3.0F, -2.5F, 5, 2, 5, 0.8F);
-        ModelRenderer cuffR = part(88, 26);
-        cuffR.addBox(-3.5F, 7.6F, -2.5F, 5, 3, 5, 0.7F);
-        armR(rollR, cuffR);
-        ModelRenderer rollL = part(64, 34);
-        rollL.mirror = true;
-        rollL.addBox(-1.5F, -3.0F, -2.5F, 5, 2, 5, 0.8F);
-        ModelRenderer cuffL = part(88, 26);
-        cuffL.mirror = true;
-        cuffL.addBox(-1.5F, 7.6F, -2.5F, 5, 3, 5, 0.7F);
-        armL(rollL, cuffL);
-
-        // ===== ШАРОВАРЫ: пышные штанины + манжета у колена =====
-        ModelRenderer bloomR = part(0, 34);
-        bloomR.addBox(-3.0F, 1.0F, -3.0F, 6, 6, 6, 0.75F);
-        ModelRenderer kneeCuffR = part(26, 34);
-        kneeCuffR.addBox(-2.5F, 7.2F, -2.5F, 5, 2, 5, 0.6F);
-        leg(this.bipedRightLeg, bloomR, kneeCuffR);
-        ModelRenderer bloomL = part(0, 34);
-        bloomL.mirror = true;
-        bloomL.addBox(-3.0F, 1.0F, -3.0F, 6, 6, 6, 0.75F);
-        ModelRenderer kneeCuffL = part(26, 34);
-        kneeCuffL.mirror = true;
-        kneeCuffL.addBox(-2.5F, 7.2F, -2.5F, 5, 2, 5, 0.6F);
-        leg(this.bipedLeftLeg, bloomL, kneeCuffL);
-
-        // ботинки: квантовый носок
-        ModelRenderer toeR = part(26, 44);
-        toeR.addBox(-2.5F, 9.8F, -3.0F, 5, 2, 5, 0.9F);
-        foot(this.bipedRightLeg, toeR);
-        ModelRenderer toeL = part(26, 44);
-        toeL.mirror = true;
-        toeL.addBox(-2.5F, 9.8F, -3.0F, 5, 2, 5, 0.9F);
-        foot(this.bipedLeftLeg, toeL);
-    }
-
-    private ModelRenderer part(int u, int v) {
-        return new ModelRenderer(this, u, v);
-    }
-
-    private void head(ModelRenderer... parts) {
-        for (ModelRenderer m : parts) {
-            this.bipedHead.addChild(m);
-            this.headParts.add(m);
-        }
-    }
-
-    private void body(ModelRenderer... parts) {
-        for (ModelRenderer m : parts) {
-            this.bipedBody.addChild(m);
-            this.chestParts.add(m);
-        }
-    }
-
-    private void armR(ModelRenderer... parts) {
-        for (ModelRenderer m : parts) {
-            this.bipedRightArm.addChild(m);
-            this.chestParts.add(m);
-        }
-    }
-
-    private void armL(ModelRenderer... parts) {
-        for (ModelRenderer m : parts) {
-            this.bipedLeftArm.addChild(m);
-            this.chestParts.add(m);
-        }
-    }
-
-    private void leg(ModelRenderer limb, ModelRenderer... parts) {
-        for (ModelRenderer m : parts) {
-            limb.addChild(m);
-            this.legParts.add(m);
-        }
-    }
-
-    private void foot(ModelRenderer limb, ModelRenderer... parts) {
-        for (ModelRenderer m : parts) {
-            limb.addChild(m);
-            this.feetParts.add(m);
-        }
-    }
-
-    /** Видимость по слоту (все 4 комбинации, приём нано-таума). */
-    public void prepareSlot(EntityEquipmentSlot slot) {
-        boolean chest = slot == EntityEquipmentSlot.CHEST;
-        boolean legs = slot == EntityEquipmentSlot.LEGS;
-        boolean feet = slot == EntityEquipmentSlot.FEET;
-        for (ModelRenderer m : this.headParts) {
-            m.showModel = slot == EntityEquipmentSlot.HEAD;
-        }
-        for (ModelRenderer m : this.chestParts) {
-            m.showModel = chest;
-        }
-        for (ModelRenderer m : this.legParts) {
-            m.showModel = legs;
-        }
-        for (ModelRenderer m : this.feetParts) {
-            m.showModel = feet;
-        }
-        this.suitArmL.showModel = chest;
-        this.suitArmR.showModel = chest;
-        this.suitBody.showModel = chest;
-        this.suitLegL.showModel = legs || feet;
-        this.suitLegR.showModel = legs || feet;
-    }
-
-    /** Полы робы качаются как у ModelRobe порта: min двух фаз шага. */
     @Override
-    public void setRotationAngles(float limbSwing, float limbSwingAmount,
-                                  float ageInTicks, float netHeadYaw,
-                                  float headPitch, float scaleFactor, Entity entity) {
-        super.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks,
-                netHeadYaw, headPitch, scaleFactor, entity);
-        float a = MathHelper.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
-        float b = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI)
-                * 1.4F * limbSwingAmount;
-        float c = Math.min(a, b);
-        this.frontRobeR.rotateAngleX = c - 0.1F;
-        this.frontRobeL.rotateAngleX = c - 0.1F;
-        this.backRobe.rotateAngleX = -c + 0.1F;
+    protected void meshLoaded() {
+        this.vertebra[0] = this.mesh().bone("vertebra0");
+        this.vertebra[1] = this.mesh().bone("vertebra1");
+        this.tail = this.mesh().bone("tail");
+        this.skull = this.mesh().bone("skull");
+        this.jaw = this.mesh().bone("jaw");
+        this.hood[0] = this.mesh().bone("hood_r");
+        this.hood[1] = this.mesh().bone("hood_l");
     }
 
-    /** Рендер: база + «текущий ихор» — покадровый эмиссив-проход. */
     @Override
-    public void render(Entity entity, float limbSwing, float limbSwingAmount,
-                       float ageInTicks, float netHeadYaw, float headPitch,
-                       float scale) {
-        super.render(entity, limbSwing, limbSwingAmount, ageInTicks,
-                netHeadYaw, headPitch, scale);
-        this.renderGlow(entity, scale);
+    protected void drawPass(int pass, float scale) {
+        if (pass != ArmourMesh.SOLID) {
+            GlStateManager.color(1.0F, 1.0F, 1.0F,
+                    this.openness() * (0.92F + 0.08F * wave(this.time * 0.10F)));
+        }
+        for (ArmourMesh.Bone bone : this.mesh().bones) {
+            if (bone.slot == this.slot && bone.part < 7 && bone.has(pass)) {
+                this.enterPart(bone.part, 1.0F, scale);
+                bone.draw(pass);
+                this.leavePart();
+            }
+        }
+        if (this.slot == 1) {
+            if (pass == ArmourMesh.SOLID) {
+                this.layBody();
+            }
+            this.enterRoot(scale);
+            this.drawSnake(pass);
+            this.leavePart();
+        }
     }
 
-    private void renderGlow(Entity entity, float scale) {
-        // глинт-проход LayerArmorBase зовёт render() с depthFunc(EQUAL)
-        // и своей текстурой — туда не соваться (урок ревью нано-таума)
-        if (org.lwjgl.opengl.GL11.glGetInteger(
-                org.lwjgl.opengl.GL11.GL_DEPTH_FUNC)
-                == org.lwjgl.opengl.GL11.GL_EQUAL) {
+    // ================= змей =================
+
+    private static double turn(double degrees) {
+        return Math.toRadians(degrees);
+    }
+
+    /** Раскладывает точки тела и их «верх» для текущего мига. */
+    private void layBody() {
+        float e = smooth(this.openness());
+        float air = smooth(this.motion.air) * e;
+        float walk = smooth(this.motion.walk) * e * (1.0F - air);
+        boolean seated = this.isRiding;
+        double[][] draft = new double[DRAFT + 1][];
+        for (int i = 0; i <= DRAFT; i++) {
+            draft[i] = this.wrapped(i / (double) DRAFT, e, seated ? 1.0F : walk);
+        }
+        double[] at = new double[DRAFT + 1];
+        for (int i = 1; i <= DRAFT; i++) {
+            at[i] = at[i - 1] + distance(draft[i - 1], draft[i]);
+        }
+        double spin = Math.toRadians(this.time * 4.0);
+        int seg = 0;
+        for (int i = 0; i <= LINKS; i++) {
+            double want = at[DRAFT] * i / LINKS;
+            while (seg < DRAFT - 1 && at[seg + 1] < want) {
+                seg++;
+            }
+            double t = (want - at[seg]) / Math.max(1.0E-6, at[seg + 1] - at[seg]);
+            double[] p = this.points[i];
+            double[] up = this.ups[i];
+            for (int c = 0; c < 3; c++) {
+                p[c] = draft[seg][c] + (draft[seg + 1][c] - draft[seg][c]) * t;
+            }
+            // «Верх» смотрит от оси тела, на спине назад.
+            double back = smooth((float) (p[1] - 13.0) / 6.0F);
+            up[0] = p[0] * (1.0 - back);
+            up[1] = 0.25 * back;
+            up[2] = p[2] * (1.0 - back) + 6.0 * back;
+            if (air > 0.0F) {
+                double a = turn(118.0) + turn(328.0) * i / LINKS + spin;
+                double r = RING + 0.35 * Math.sin(this.time * 0.2 + i * 0.6);
+                double rx = Math.cos(a);
+                double ry = Math.sin(a);
+                p[0] += (r * rx - p[0]) * air;
+                p[1] += (RING_Y + r * ry - p[1]) * air;
+                p[2] += (RING_Z + 0.6 * Math.sin(2.0 * a) - p[2]) * air;
+                up[0] += (6.0 * rx - up[0]) * air;
+                up[1] += (6.0 * ry - up[1]) * air;
+                up[2] += -up[2] * air;
+            }
+        }
+        this.linkLength = 0.0;
+        for (int i = 0; i < LINKS; i++) {
+            this.linkLength += distance(this.points[i], this.points[i + 1]) / LINKS;
+        }
+    }
+
+    /** Точка пути вокруг тела, s от хвоста к голове; уже с наклоном корпуса. */
+    private double[] wrapped(double s, float e, float walk) {
+        double[] p;
+        double ripple = e * Math.sin(this.time * 0.09 - s * 16.0);
+        if (s < COILS) {
+            p = this.coil(s / COILS, walk);
+            p[1] += 0.25 * ripple;
+        } else {
+            double u = (s - COILS) / (1.0 - COILS) * AWAKE.length;
+            double[] start = this.coil(1.0, walk);
+            int seg = Math.min(AWAKE.length - 1, (int) u);
+            p = new double[3];
+            for (int c = 0; c < 3; c++) {
+                p[c] = spline(this.via(seg - 2, c, e, start), this.via(seg - 1, c, e, start),
+                        this.via(seg, c, e, start), this.via(seg + 1, c, e, start), u - seg);
+            }
+            double free = smooth((float) (u - 3.0) / 3.0F);
+            p[0] += free * 0.55 * e * Math.sin(this.time * 0.05);
+            p[1] += free * 0.40 * e * Math.sin(this.time * 0.08);
+            p[0] += 0.18 * ripple;
+        }
+        return this.bend(p);
+    }
+
+    private double via(int index, int axis, float e, double[] start) {
+        if (index < 0) {
+            return start[axis];
+        }
+        int i = Math.min(index, AWAKE.length - 1);
+        return ASLEEP[i][axis] + (AWAKE[i][axis] - ASLEEP[i][axis]) * e;
+    }
+
+    /** Кольца: стоя вокруг голеней и бёдер, на бегу одним широким витком у пояса. */
+    private double[] coil(double u, float walk) {
+        double a = turn(lerp(120.0F + 640.0F * (float) u, 380.0F + 380.0F * (float) u, walk));
+        double wide = 10.8 - 4.6 * smooth((float) (u - 0.75) * 4.0F);
+        double r = lerp(5.9F + 0.9F * (float) u, (float) wide, walk);
+        double y = lerp(1.9F + 9.6F * (float) u, 12.6F + 1.4F * (float) u, walk)
+                + walk * 1.1 * Math.sin(a * 2.0 + this.time * 0.22) * (1.0 - u);
+        return new double[]{r * Math.cos(a), y, r * 0.95 * Math.sin(a)};
+    }
+
+    private static double spline(double a, double b, double c, double d, double t) {
+        return 0.5 * (2.0 * b + (c - a) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t * t
+                + (3.0 * b - a - 3.0 * c + d) * t * t * t);
+    }
+
+    /** Кто присел или замахнулся, тот гнётся в поясе: верх змея идёт с торсом, низ с ногами. */
+    private double[] bend(double[] p) {
+        double[] top = this.toRoot(1, 1.0F, p[0], p[1], p[2]);
+        double w = smooth((float) (p[1] - 10.0) / 5.0F);
+        double lift = 12.0 - this.bipedRightLeg.rotationPointY;
+        double shift = this.bipedRightLeg.rotationPointZ;
+        return new double[]{p[0] + (top[0] - p[0]) * w,
+                p[1] + lift + (top[1] - p[1] - lift) * w,
+                p[2] + shift + (top[2] - p[2] - shift) * w};
+    }
+
+    private static double distance(double[] a, double[] b) {
+        double x = a[0] - b[0];
+        double y = a[1] - b[1];
+        double z = a[2] - b[2];
+        return Math.sqrt(x * x + y * y + z * z);
+    }
+
+    private void drawSnake(int pass) {
+        float e = this.openness();
+        for (int i = 0; i < LINKS; i++) {
+            double s = i / (double) LINKS;
+            double width = (1.35 + 1.65 * Math.min(1.0, s * 2.8)) * (s > 0.93 ? 0.92 : 1.0);
+            if (pass != ArmourMesh.SOLID) {
+                // Ихор гонит волной от хвоста к голове.
+                float pulse = 0.74F + 0.26F * wave(this.time * 0.28F - i * 0.75F);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, e * pulse);
+            }
+            double[] p = this.points[i];
+            double[] q = this.points[i + 1];
+            this.place(p, new double[]{q[0] - p[0], q[1] - p[1], q[2] - p[2]}, this.ups[i],
+                    width / LINK_WIDTH, this.linkLength / LINK_LENGTH, pass, this.vertebra[i & 1]);
+            if (i == 0) {
+                this.place(p, new double[]{q[0] - p[0], q[1] - p[1], q[2] - p[2]}, this.ups[i],
+                        0.9, 0.9, pass, this.tail);
+            }
+        }
+        if (pass != ArmourMesh.SOLID) {
+            GlStateManager.color(1.0F, 1.0F, 1.0F, e);
+        }
+        this.drawHead(pass, e);
+    }
+
+    /** Голова смотрит туда же, куда носитель; в кольце держит в пасти хвост. */
+    private void drawHead(int pass, float e) {
+        float air = smooth(this.motion.air) * smooth(e);
+        double[] neck = this.points[LINKS];
+        double[] prev = this.points[LINKS - 1];
+        double yaw = this.bipedHead.rotateAngleY + 0.12 * Math.sin(this.time * 0.045);
+        double pitch = this.bipedHead.rotateAngleX + 0.10 * Math.sin(this.time * 0.07);
+        double[] look = {-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)};
+        double[] along = {neck[0] - prev[0], neck[1] - prev[1], neck[2] - prev[2]};
+        double length = Math.max(1.0E-6, Math.sqrt(along[0] * along[0] + along[1] * along[1] + along[2] * along[2]));
+        double free = smooth(e) * (1.0 - air);   // спит или в кольце — голова продолжает тело
+        double[] ahead = new double[3];
+        double[] up = new double[3];
+        for (int c = 0; c < 3; c++) {
+            ahead[c] = along[c] / length + (look[c] - along[c] / length) * free;
+            up[c] = this.ups[LINKS][c] / 6.0 * (1.0 - free) + (c == 1 ? free : 0.0);
+        }
+        this.place(neck, ahead, up, 1.0, 1.0, pass, this.skull);
+        this.open(neck, ahead, up);
+        // Капюшон раздувается от тревоги, пасть щёлкает вместе с ударом хозяина.
+        float flare = 6.0F * wave(this.time * 0.06F) + 26.0F * this.motion.hurt;
+        for (int side = 0; side < 2; side++) {
+            GlStateManager.pushMatrix();
+            GlStateManager.rotate((side == 0 ? -1 : 1) * flare * e, 0.0F, 1.0F, 0.0F);
+            this.hood[side].draw(pass);
+            GlStateManager.popMatrix();
+        }
+        float bite = MathHelper.sin(this.swingProgress * (float) Math.PI);
+        float gape = e * (4.0F + 3.0F * wave(this.time * 0.05F) + 34.0F * bite
+                + 20.0F * this.motion.hurt) + 26.0F * air;
+        GlStateManager.translate(this.jaw.dock[0], this.jaw.dock[1], this.jaw.dock[2]);
+        GlStateManager.rotate(-gape, 1.0F, 0.0F, 0.0F);
+        this.jaw.draw(pass);
+        GlStateManager.popMatrix();
+    }
+
+    private void place(double[] at, double[] ahead, double[] up, double width, double length,
+                       int pass, ArmourMesh.Bone bone) {
+        if (!bone.has(pass)) {
             return;
         }
-        long time = entity != null && entity.world != null
-                ? entity.world.getTotalWorldTime() : 0L;
-        Minecraft.getMinecraft().getTextureManager()
-                .bindTexture(GLOW[(int) (time / 3 % 8)]);
-        float lastX = OpenGlHelper.lastBrightnessX;
-        float lastY = OpenGlHelper.lastBrightnessY;
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,
-                240.0F, 240.0F);
-        GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        GlStateManager.disableLighting();
-        GlStateManager.pushMatrix();
-        if (entity != null && entity.isSneaking()) {
-            GlStateManager.translate(0.0F, 0.2F, 0.0F);
-        }
-        // glow-файл прозрачен вне светящихся развёрток: перерисовка тех
-        // же частей подсвечивает только дэши/самоцветы (приём нано)
-        this.bipedHead.render(scale);
-        this.bipedBody.render(scale);
-        this.bipedRightArm.render(scale);
-        this.bipedLeftArm.render(scale);
-        this.bipedRightLeg.render(scale);
-        this.bipedLeftLeg.render(scale);
+        this.open(at, ahead, up);
+        GlStateManager.scale(width, width, length);
+        bone.draw(pass);
         GlStateManager.popMatrix();
-        GlStateManager.enableLighting();
-        GlStateManager.disableBlend();
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,
-                lastX, lastY);
+    }
+
+    /** Кладёт матрицу: -z вдоль тела, y по «верху»; снять {@code popMatrix}. */
+    private void open(double[] at, double[] ahead, double[] up) {
+        double[] z = unit(-ahead[0], -ahead[1], -ahead[2]);
+        double[] x = unit(up[1] * z[2] - up[2] * z[1], up[2] * z[0] - up[0] * z[2],
+                up[0] * z[1] - up[1] * z[0]);
+        this.matrix.clear();
+        this.matrix.put((float) x[0]).put((float) x[1]).put((float) x[2]).put(0.0F);
+        this.matrix.put((float) (z[1] * x[2] - z[2] * x[1])).put((float) (z[2] * x[0] - z[0] * x[2]))
+                .put((float) (z[0] * x[1] - z[1] * x[0])).put(0.0F);
+        this.matrix.put((float) z[0]).put((float) z[1]).put((float) z[2]).put(0.0F);
+        this.matrix.put((float) at[0]).put((float) at[1]).put((float) at[2]).put(1.0F);
+        this.matrix.flip();
+        GlStateManager.pushMatrix();
+        GL11.glMultMatrix(this.matrix);
+    }
+
+    private static double[] unit(double x, double y, double z) {
+        double length = Math.sqrt(x * x + y * y + z * z);
+        return length < 1.0E-6 ? new double[]{1.0, 0.0, 0.0}
+                : new double[]{x / length, y / length, z / length};
+    }
+
+    /** Ореолы: самоцвет на груди, глаза змея, искры тока по замкнутому кольцу. */
+    @Override
+    protected void drawLight(float scale) {
+        float e = this.openness();
+        float beat = 0.8F + 0.2F * wave(this.time * 0.10F);
+        if (this.slot == 0) {
+            this.enterPart(0, 1.0F, scale);
+            halo(0.0, 28.3, -5.8, 9.0F, 0.25F, 0.5F, 1.0F, 0.40F * e * beat);
+            this.leavePart();
+        }
+        if (this.slot != 1) {
+            return;
+        }
+        this.enterPart(1, 1.0F, scale);
+        halo(0.0, 20.6, -3.9, 8.0F, 0.3F, 1.0F, 0.35F, 0.42F * e * beat);
+        this.leavePart();
+        this.enterRoot(scale);
+        double[] head = this.points[LINKS];
+        halo(head[0], head[1] + 1.0, head[2], 11.0F, 1.0F, 0.65F, 0.2F, 0.35F * e);
+        float air = smooth(this.motion.air) * e;
+        if (air > 0.05F) {
+            for (int i = 0; i < 6; i++) {
+                double[] p = this.points[(int) (this.time * 0.7F + i * LINKS / 6.0F) % LINKS];
+                halo(p[0], p[1], p[2], 6.5F, 1.0F, 0.85F, 0.45F, 0.6F * air);
+            }
+        }
+        this.leavePart();
     }
 }

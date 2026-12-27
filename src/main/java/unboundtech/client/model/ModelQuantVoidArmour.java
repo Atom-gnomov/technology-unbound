@@ -1,220 +1,140 @@
 package unboundtech.client.model;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ModelRenderer;
+import java.util.Arrays;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import thaumcraft.client.renderers.models.gear.ModelRobe;
-import unboundtech.UnboundTech;
 
 /**
- * Квант-Пустотная броня (путь А) — редизайн по директиве владельца:
- * база — ПУСТОТНАЯ роба ТК (наследуем {@link ModelRobe}: балахон,
- * капюшон, юбка-подол, наплечники — весь силуэт эндгейм-робы), поверх
- * крепятся квантовые части. Задача — МАКСИМАЛЬНО тяжёлый вид:
- * широченные двухъярусные плечи (шире робовских пластин), квант-обруч
- * на капюшоне с самоцветом, нагрудный модуль с лампами, ячейка на
- * спине, утяжелённый НИЗКИЙ подол до щиколоток, кованые сабатоны.
+ * Квант-Пустотная броня, облик «Ходячий узел»: в груди живой узел ауры, его
+ * поле держит таумиевые плиты на расстоянии от тела. Без заряда узел гаснет,
+ * плиты защёлкиваются, нимб ложится воротником.
  *
- * Развёртки квант-частей лежат в свободных зонах родной плоскости
- * робы 128x64 (файл 256x128 — текстура генератора поверх копии
- * void_robe_armor.png). Толстая модель (1.0) — грудь и ботинки,
- * тонкая (0.5) — капюшон и ноги, как у ItemVoidRobeArmor порта.
- *
- * Урок фортресса учтён: поля ModelRobe package-private — свои боксы
- * вешаем child-ами на публичные bipedX; для слота FEET родные детали
- * ног робы гасим перебором childModels (иначе двойной рендер с
- * z-файтом при надетых поножах).
+ * Форма и позы — {@code tools/gen_quantum_armour.py}, здесь только движение.
  */
 @SideOnly(Side.CLIENT)
-public class ModelQuantVoidArmour extends ModelRobe {
+public class ModelQuantVoidArmour extends ModelQuantumArmour {
 
-    private static final ResourceLocation[] GLOW = new ResourceLocation[8];
+    private static final float HALO_Y = 29.0F;
 
-    static {
-        for (int f = 0; f < 8; f++) {
-            GLOW[f] = new ResourceLocation(UnboundTech.MODID,
-                    "textures/models/armor/quant_void_glow_" + f + ".png");
+    public ModelQuantVoidArmour() {
+        super("quant_void");
+    }
+
+    @Override
+    protected void drawPass(int pass, float scale) {
+        int index = 0;
+        for (ArmourMesh.Bone bone : this.mesh().bones) {
+            index++;
+            if (bone.slot != this.slot || !bone.has(pass)) {
+                continue;
+            }
+            boolean still = Arrays.equals(bone.dock, bone.fly);   // поддоспешник, пояс, манжеты
+            float e = still ? 0.0F : this.openness((index % 5) * 0.18F);
+            float glow = still ? this.openness() : e;
+            if (pass != ArmourMesh.SOLID) {
+                float breath = bone.name.equals("core") ? 1.0F
+                        : 0.90F + 0.10F * wave(this.time * 0.09F + index * 0.7F);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, glow * breath);
+            }
+            boolean onArm = bone.part == 2 || bone.part == 3;
+            boolean shoulder = bone.name.startsWith("shoulder");
+            this.enterPart(bone.part, onArm && shoulder ? lerp(1.0F, 0.3F, e) : 1.0F, scale);
+            this.pose(bone, e, index);
+            bone.draw(pass);
+            this.leavePart();
         }
     }
 
-    private final List<ModelRenderer> headParts = new ArrayList<>();
-    private final List<ModelRenderer> chestParts = new ArrayList<>();
-    private final List<ModelRenderer> legParts = new ArrayList<>();
-    private final List<ModelRenderer> feetParts = new ArrayList<>();
-    /** Свои части — чтобы отличать от родных детей робы. */
-    private final Set<ModelRenderer> own = new HashSet<>();
-    private boolean glowPass;
-
-    public ModelQuantVoidArmour(float f) {
-        super(f);
-
-        // ===== капюшон: квант-обруч с самоцветом-третьим глазом =====
-        ModelRenderer hoodRing = part(68, 52);
-        hoodRing.addBox(-5.0F, -6.5F, -4.8F, 10, 2, 9);
-        ModelRenderer gemBrow = part(8, 10);
-        gemBrow.addBox(-1.0F, -7.4F, -5.7F, 2, 2, 1);
-        group(this.bipedHead, this.headParts, hoodRing, gemBrow);
-
-        // ===== ШИРОЧЕННЫЕ плечи: два яруса поверх робовских пластин ==
-        ModelRenderer pauldronR = part(76, 0);
-        pauldronR.addBox(-6.5F, -3.5F, -4.5F, 7, 4, 9);
-        ModelRenderer pauldronTopR = part(44, 0);
-        pauldronTopR.addBox(-7.0F, -5.1F, -3.0F, 9, 2, 6);
-        group(this.bipedRightArm, this.chestParts, pauldronR, pauldronTopR);
-        ModelRenderer pauldronL = part(76, 0);
-        pauldronL.mirror = true;
-        pauldronL.addBox(-0.5F, -3.5F, -4.5F, 7, 4, 9);
-        ModelRenderer pauldronTopL = part(44, 0);
-        pauldronTopL.mirror = true;
-        pauldronTopL.addBox(-2.0F, -5.1F, -3.0F, 9, 2, 6);
-        group(this.bipedLeftArm, this.chestParts, pauldronL, pauldronTopL);
-
-        // ===== торс: нагрудный квант-модуль, лампы, ячейка спины =====
-        ModelRenderer chestCore = part(0, 32);
-        chestCore.addBox(-4.0F, 3.0F, -4.5F, 8, 5, 2);
-        ModelRenderer lampR = part(16, 10);
-        lampR.addBox(-3.0F, 4.2F, -5.0F, 1, 1, 1);
-        ModelRenderer lampL = part(16, 10);
-        lampL.addBox(2.0F, 4.2F, -5.0F, 1, 1, 1);
-        ModelRenderer backCell = part(106, 52);
-        backCell.addBox(-3.0F, 3.5F, 3.5F, 6, 6, 1);
-        ModelRenderer beltNode = part(8, 0);
-        beltNode.addBox(-1.5F, 9.5F, -3.8F, 3, 2, 1);
-        group(this.bipedBody, this.chestParts,
-                chestCore, lampR, lampL, backCell, beltNode);
-
-        // ===== низкий халат: утяжелённый подол до щиколоток =====
-        addSkirt(this.bipedRightLeg, false);
-        addSkirt(this.bipedLeftLeg, true);
-
-        // ===== кованые сабатоны =====
-        addSabaton(this.bipedRightLeg, false);
-        addSabaton(this.bipedLeftLeg, true);
+    private void pose(ArmourMesh.Bone bone, float e, int index) {
+        boolean core = bone.name.equals("core") || bone.name.equals("shell");
+        if (bone.name.startsWith("halo")) {
+            float spin = MathHelper.wrapDegrees(this.motion.spin);
+            GlStateManager.translate(0.0F, HALO_Y, 0.0F);
+            GlStateManager.rotate(spin * e, 0.0F, 0.0F, 1.0F);
+            GlStateManager.translate(0.0F, -HALO_Y, 0.0F);
+        }
+        float x = lerp(bone.dock[0], bone.fly[0], e);
+        float y = lerp(bone.dock[1], bone.fly[1], e);
+        float z = lerp(bone.dock[2], bone.fly[2], e);
+        if (e > 0.0F && !core) {
+            // Поле дышит, от удара плиты отбрасывает, в присяде поджимает.
+            float drift = this.time * 0.07F + index * 1.3F;
+            float push = 1.0F + 0.10F * this.motion.hurt - (this.isSneak ? 0.05F : 0.0F);
+            float jolt = this.motion.hurt * wave(this.time * 2.6F + index * 2.1F) * 0.7F;
+            x = x * lerp(1.0F, push, e) + e * jolt;
+            y += e * (0.34F * wave(drift) + jolt * 0.6F);
+            z += e * (0.16F * wave(drift * 0.8F + 1.0F) + (z < 0 ? -1 : 1) * this.motion.hurt * 0.9F);
+        }
+        GlStateManager.translate(x, y, z);
+        float rx = lerp(bone.dock[3], bone.fly[3], e);
+        float ry = lerp(bone.dock[4], bone.fly[4], e);
+        float rz = lerp(bone.dock[5], bone.fly[5], e);
+        if (bone.name.startsWith("wing")) {
+            // Спинные осколки раскрываются в беге и в полёте.
+            float side = bone.name.endsWith("l") ? 1.0F : -1.0F;
+            float spread = e * (this.motion.walk * 12.0F + this.motion.air * 34.0F);
+            rz += side * spread * (bone.name.charAt(4) == '1' ? 1.5F : 1.0F);
+            rx += spread * 0.4F + e * 2.5F * wave(this.time * 0.11F + index);
+        } else if (core && e > 0.0F) {
+            boolean shell = bone.name.equals("shell");
+            rx += e * MathHelper.wrapDegrees(this.motion.idleSpin * (shell ? -1.7F : 2.3F));
+            ry += e * MathHelper.wrapDegrees(this.motion.idleSpin * (shell ? 2.1F : -1.4F));
+            float beat = 1.0F + e * (0.07F * wave(this.time * 0.16F) + 0.35F * this.motion.hurt);
+            GlStateManager.scale(beat, beat, beat);
+        } else if (e > 0.0F) {
+            rz += e * 1.8F * wave(this.time * 0.05F + index * 0.9F);
+            rx += e * 1.4F * wave(this.time * 0.06F + index * 1.7F);
+        }
+        GlStateManager.rotate(rz, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotate(ry, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(rx, 1.0F, 0.0F, 0.0F);
     }
 
-    private void addSkirt(ModelRenderer limb, boolean mirror) {
-        float x = mirror ? 0.5F : -3.5F;
-        ModelRenderer front = part(44, 8);
-        front.mirror = mirror;
-        front.addBox(x, 9.0F, -3.5F, 3, 4, 1);
-        front.rotateAngleX = -0.12F;
-        ModelRenderer back = part(44, 8);
-        back.mirror = mirror;
-        back.addBox(x, 9.0F, 2.5F, 3, 4, 1);
-        back.rotateAngleX = 0.12F;
-        ModelRenderer knee = part(36, 28);
-        knee.mirror = mirror;
-        knee.addBox(-2.5F, 4.5F, -3.3F, 5, 3, 1);
-        group(limb, this.legParts, front, back, knee);
-    }
-
-    private void addSabaton(ModelRenderer limb, boolean mirror) {
-        ModelRenderer cap = part(24, 32);
-        cap.mirror = mirror;
-        cap.addBox(-3.0F, 9.6F, -3.5F, 6, 3, 4);
-        ModelRenderer heel = part(8, 4);
-        heel.mirror = mirror;
-        heel.addBox(-2.5F, 10.0F, 0.5F, 5, 2, 3);
-        group(limb, this.feetParts, cap, heel);
-    }
-
-    private ModelRenderer part(int u, int v) {
-        ModelRenderer m = new ModelRenderer(this, u, v);
-        m.setTextureSize(128, 64);
-        return m;
-    }
-
-    private void group(ModelRenderer limb, List<ModelRenderer> list,
-                       ModelRenderer... parts) {
-        for (ModelRenderer m : parts) {
-            limb.addChild(m);
-            list.add(m);
-            this.own.add(m);
-        }
-    }
-
-    /** Видимость по слоту; родная юбка робы — только для поножей. */
-    public void prepareSlot(EntityEquipmentSlot slot) {
-        boolean legs = slot == EntityEquipmentSlot.LEGS;
-        for (ModelRenderer m : this.headParts) {
-            m.showModel = slot == EntityEquipmentSlot.HEAD;
-        }
-        for (ModelRenderer m : this.chestParts) {
-            m.showModel = slot == EntityEquipmentSlot.CHEST;
-        }
-        for (ModelRenderer m : this.legParts) {
-            m.showModel = legs;
-        }
-        for (ModelRenderer m : this.feetParts) {
-            m.showModel = slot == EntityEquipmentSlot.FEET;
-        }
-        // для FEET ноги робы включены (bipedLeg.showModel), но её родные
-        // панели-полы там не нужны — их рисует тонкая модель поножей
-        hideForeign(this.bipedRightLeg, legs);
-        hideForeign(this.bipedLeftLeg, legs);
-    }
-
-    private void hideForeign(ModelRenderer limb, boolean visible) {
-        if (limb.childModels == null) {
-            return;
-        }
-        for (Object child : limb.childModels) {
-            ModelRenderer m = (ModelRenderer) child;
-            if (!this.own.contains(m)) {
-                m.showModel = visible;
+    /** Мягкий свет у каждого сегмента нимба и у щели маски. */
+    private void haloLight(float e, float scale) {
+        int index = 0;
+        for (ArmourMesh.Bone bone : this.mesh().bones) {
+            index++;
+            if (bone.slot == 0 && bone.name.startsWith("halo")) {
+                this.enterPart(bone.part, 1.0F, scale);
+                this.pose(bone, this.openness((index % 5) * 0.18F), index);
+                halo(0.0, 0.0, 0.0, 8.0F, 0.72F, 0.36F, 1.0F, 0.34F * e);
+                this.leavePart();
             }
         }
+        this.enterPart(0, 1.0F, scale);
+        halo(0.0, 28.0, -7.0, 8.5F, 0.80F, 0.55F, 1.0F, 0.34F * e);
+        this.leavePart();
     }
 
-    /** Рендер робы + эмиссив-проход квант-частей покадровым glow. */
+    /** Сияние узла и золотые нити поля от него к плитам. */
     @Override
-    public void render(Entity entity, float limbSwing, float limbSwingAmount,
-                       float ageInTicks, float netHeadYaw, float headPitch,
-                       float scale) {
-        super.render(entity, limbSwing, limbSwingAmount, ageInTicks,
-                netHeadYaw, headPitch, scale);
-        if (this.glowPass) {
+    protected void drawLight(float scale) {
+        float e = this.openness();
+        if (this.slot == 0) {
+            this.haloLight(e, scale);
+        }
+        if (this.slot != 1) {
             return;
         }
-        // глинт LayerArmorBase перерисовывает с depthFunc(EQUAL) — гейт
-        if (org.lwjgl.opengl.GL11.glGetInteger(
-                org.lwjgl.opengl.GL11.GL_DEPTH_FUNC)
-                == org.lwjgl.opengl.GL11.GL_EQUAL) {
-            return;
+        double[] heart = this.toRoot(1, 1.0F, 0.0, 19.6, lerp(-2.3F, -4.4F, e));
+        float beat = 0.85F + 0.15F * wave(this.time * 0.16F);
+        this.enterRoot(scale);
+        halo(heart[0], heart[1], heart[2], 17.0F * e, 0.62F, 0.30F, 1.0F, 0.55F * e * beat);
+        halo(heart[0], heart[1], heart[2], 8.0F * e, 1.0F, 0.86F, 1.0F, 0.70F * e * beat);
+        for (int k = -1; k <= 1; k += 2) {
+            int arm = k < 0 ? 2 : 3;
+            double[] shoulder = this.toRoot(arm, 0.3F, 6.4 * k, 26.4, -2.0);
+            double[] wrist = this.toRoot(arm, 1.0F, 10.4 * k, 17.6, -1.8);
+            double[] belly = this.toRoot(1, 1.0F, 3.0 * k, 15.4, -4.4);
+            float runner = this.time * 0.045F + (k + 1) * 0.25F;
+            runner -= (float) Math.floor(runner);
+            thread(heart, shoulder, 0.34F, runner, 1.0F, 0.77F, 0.27F, 0.85F * e);
+            thread(shoulder, wrist, 0.30F, runner, 1.0F, 0.77F, 0.27F, 0.70F * e);
+            thread(heart, belly, 0.30F, runner, 1.0F, 0.77F, 0.27F, 0.85F * e);
         }
-        long time = entity != null && entity.world != null
-                ? entity.world.getTotalWorldTime() : 0L;
-        Minecraft.getMinecraft().getTextureManager()
-                .bindTexture(GLOW[(int) (time / 10 % 8)]);
-        float lastX = OpenGlHelper.lastBrightnessX;
-        float lastY = OpenGlHelper.lastBrightnessY;
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,
-                240.0F, 240.0F);
-        GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        GlStateManager.disableLighting();
-        // роба сама разруливает sneak внутри render() — повторный вызов
-        // super.render с glow-текстурой подсветит только узлы (файл
-        // прозрачен вне светящихся развёрток), глубина совпадает
-        this.glowPass = true;
-        super.render(entity, limbSwing, limbSwingAmount, ageInTicks,
-                netHeadYaw, headPitch, scale);
-        this.glowPass = false;
-        GlStateManager.enableLighting();
-        GlStateManager.disableBlend();
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,
-                lastX, lastY);
+        this.leavePart();
     }
 }

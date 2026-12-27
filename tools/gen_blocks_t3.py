@@ -414,9 +414,9 @@ def main():
         os.path.join(blocks, "flux_condenser_front_active.png"))
     flux_charge(pearl).save(os.path.join(items, "flux_charge.png"))
     coil_front(furnace.copy(), False, False).save(
-        os.path.join(blocks, "thaum_generator_front.png"))
+        os.path.join(blocks, "aetheric_engine_drawing.png"))
     coil_front(furnace.copy(), False, True).save(
-        os.path.join(blocks, "thaum_generator_front_active.png"))
+        os.path.join(blocks, "aetheric_engine_drawing_active.png"))
     coil_front(furnace.copy(), True, False).save(
         os.path.join(blocks, "aetheric_engine_front.png"))
     coil_front(furnace.copy(), True, True).save(

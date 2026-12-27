@@ -20,7 +20,7 @@ import unboundtech.energy.EnergyCanon;
  * Резонансный Расщепитель (`05_objects/resonant_splitter.md`): составной
  * аспект → ОБА компонента, без потерь и детерминированно. Родная центрифуга
  * ТК из единицы выдаёт один случайный компонент (второй гибнет); мы продаём
- * честность за 6 000 EU и тот же темп в 39 тиков.
+ * честность за 1 200 EU и тот же темп в 39 тиков.
  *
  * Входной буфер — один составной аспект, до 8 единиц. Выходной — два слота
  * компонентов, до 8 каждый. Операция не начинается, если ЛЮБОЙ из
@@ -130,11 +130,11 @@ public class TileResonantSplitter extends TileMachine
             this.stash(part);
         }
         // Два расходящихся потока цвета компонентов (§8): по событию на
-        // сторону, параметр несёт цвет и знак стороны.
-        this.world.addBlockEvent(this.pos, this.getBlockType(), EVENT_SPLIT,
-                packSplit(parts[0].getColor(), false));
-        this.world.addBlockEvent(this.pos, this.getBlockType(), EVENT_SPLIT,
-                packSplit(parts[1].getColor(), true));
+        // сторону. Параметр идёт по сети байтом, поэтому везёт номер аспекта.
+        this.world.addBlockEvent(this.pos, this.getBlockType(), EVENT_SPLIT_LEFT,
+                AspectIds.of(parts[0]));
+        this.world.addBlockEvent(this.pos, this.getBlockType(), EVENT_SPLIT_RIGHT,
+                AspectIds.of(parts[1]));
         this.markDirty();
         // done намеренно не используется дальше — имя оставлено для ясности
         // диффа с карточкой (§4.1: вход всегда списывается целиком).
@@ -215,21 +215,18 @@ public class TileResonantSplitter extends TileMachine
 
     // ================= частицы =================
 
-    protected static final int EVENT_SPLIT = 3;
-
-    private static int packSplit(int colour, boolean rightSide) {
-        return (colour & 0xFFFFFF) | (rightSide ? 1 << 24 : 0);
-    }
+    private static final int EVENT_SPLIT_LEFT = 3;
+    private static final int EVENT_SPLIT_RIGHT = 4;
 
     @Override
     public boolean receiveClientEvent(int id, int param) {
         if (this.world == null || !this.world.isRemote) {
-            return id == EVENT_SPLIT;
+            return id == EVENT_SPLIT_LEFT || id == EVENT_SPLIT_RIGHT;
         }
-        if (id == EVENT_SPLIT) {
-            boolean right = (param >> 24 & 1) != 0;
-            int colour = param & 0xFFFFFF;
-            float dx = right ? 0.9F : -0.9F;
+        Aspect part = AspectIds.byId(param);
+        if (part != null && (id == EVENT_SPLIT_LEFT || id == EVENT_SPLIT_RIGHT)) {
+            int colour = part.getColor();
+            float dx = id == EVENT_SPLIT_RIGHT ? 0.9F : -0.9F;
             for (int i = 0; i < 2; i++) {
                 thaumcraft.common.Thaumcraft.proxy.sparkle(
                         this.pos.getX() + 0.5F + dx * (0.4F + 0.3F * i),

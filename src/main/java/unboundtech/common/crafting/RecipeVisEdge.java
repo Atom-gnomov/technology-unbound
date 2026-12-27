@@ -1,10 +1,13 @@
 package unboundtech.common.crafting;
 
-import net.minecraft.entity.player.EntityPlayer;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.registries.IForgeRegistryEntry;
@@ -14,17 +17,25 @@ import unboundtech.common.items.ItemVisEdge;
 /**
  * Установка/снятие Вис-Кромки (`vis_edge.md` §4.1) обычным верстаком:
  * - клинок + кромка → тот же клинок с тегом (кромка расходуется);
- * - клинок с тегом + таумиевый ключ → тег снят, ключ возвращается,
+ * - клинок с тегом + ключ IC2 (обычный, новый или электрический) → тег снят, ключ возвращается,
  *   кромка НЕ возвращается (§4.1).
  */
 public class RecipeVisEdge extends IForgeRegistryEntry.Impl<IRecipe>
         implements IRecipe {
+
+    private static final Set<String> WRENCHES = new HashSet<>(Arrays.asList(
+            "ic2:wrench", "ic2:wrench_new", "ic2:electric_wrench"));
 
     private static final class Grid {
         ItemStack blade = ItemStack.EMPTY;
         boolean edge;
         boolean wrench;
         boolean junk;
+    }
+
+    private static boolean isWrench(ItemStack stack) {
+        ResourceLocation name = stack.getItem().getRegistryName();
+        return name != null && WRENCHES.contains(name.toString());
     }
 
     private Grid scan(InventoryCrafting inv) {
@@ -39,7 +50,7 @@ public class RecipeVisEdge extends IForgeRegistryEntry.Impl<IRecipe>
                     grid.junk = true;
                 }
                 grid.edge = true;
-            } else if (stack.getItem() == UTItems.thaumiumWrench) {
+            } else if (isWrench(stack)) {
                 if (grid.wrench) {
                     grid.junk = true;
                 }
@@ -81,6 +92,9 @@ public class RecipeVisEdge extends IForgeRegistryEntry.Impl<IRecipe>
                     new net.minecraft.nbt.NBTTagByte((byte) 1));
         } else if (result.hasTagCompound()) {
             result.getTagCompound().removeTag(ItemVisEdge.TAG);
+            if (result.getTagCompound().isEmpty()) {
+                result.setTagCompound(null);
+            }
         }
         return result;
     }
@@ -92,7 +106,7 @@ public class RecipeVisEdge extends IForgeRegistryEntry.Impl<IRecipe>
         for (int i = 0; i < left.size(); i++) {
             ItemStack stack = inv.getStackInSlot(i);
             // ключ возвращается в верстак; кромка и клинок расходуются
-            if (!stack.isEmpty() && stack.getItem() == UTItems.thaumiumWrench) {
+            if (isWrench(stack)) {
                 ItemStack copy = stack.copy();
                 copy.setCount(1);
                 left.set(i, copy);

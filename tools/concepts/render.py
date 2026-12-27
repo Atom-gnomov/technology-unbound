@@ -44,7 +44,7 @@ class Scene:
                 for mx,my,col,gl in marks[name]:
                     if 0<=mx<tw and 0<=my<th: t[my,mx]=col; g[my,mx]=gl
             s.f.append((R@o+p,R@u*fw,R@v*fh,R@n,np.clip(t,0,255),g,alpha))
-    def render(s,yaw,W=430,H=640,scale=14.0,pitch=9,cy=15.5):
+    def render(s,yaw,W=430,H=640,scale=14.0,pitch=9,cy=15.5,cut=False):
         a=math.radians(yaw); b=math.radians(pitch); ss=2; w,h=W*ss,H*ss; sc=scale*ss
         Ry=np.array([[math.cos(a),0,math.sin(a)],[0,1,0],[-math.sin(a),0,math.cos(a)]]); Rx=np.array([[1,0,0],[0,math.cos(b),-math.sin(b)],[0,math.sin(b),math.cos(b)]]); V=Rx@Ry
         img=np.zeros((h,w,3)); cov=np.zeros((h,w)); glow=np.zeros((h,w,3)); zb=np.full((h,w),1e9); L=np.array([-.45,.75,-.55]); L/=np.linalg.norm(L)
@@ -70,6 +70,7 @@ class Scene:
             gs=glow[y0:y1,x0:x1]
             if al==1: gs[ok]=col*gg; zb[y0:y1,x0:x1][ok]=Zz[ok]
             else: gs[ok]=np.maximum(gs[ok]*.9,col*gg*al)
+        if cut: return Image.fromarray(np.dstack([np.clip(img+glow*.25,0,255),cov*255]).astype("uint8"),"RGBA")   # без фона, для иконок
         bg=np.linspace(0,1,h)[:,None,None]; back=np.array([52,50,60])*(1-bg)+np.array([26,25,31])*bg; back=np.broadcast_to(back,(h,w,3)).copy()
         yy,xx=np.mgrid[0:h,0:w]; gy=h/2+cy*sc*math.cos(b); e=((xx-w/2)/(8.5*sc))**2+((yy-gy)/(3.0*sc))**2; back*=(1-.55*np.clip(1-e,0,1))[...,None]
         out=back*(1-cov[...,None])+img*np.where(cov[...,None]>0,1,0)*np.where(cov[...,None]<1,1,1)

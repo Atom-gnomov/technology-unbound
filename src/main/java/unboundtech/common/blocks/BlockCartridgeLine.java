@@ -28,13 +28,16 @@ public class BlockCartridgeLine extends BlockMachineBase {
 
     @Override
     protected boolean hasModes() {
-        return true;
+        return TileCartridgeLine.BELTS;
     }
 
     @Override
     public boolean setFacing(World world, BlockPos pos, EnumFacing newDirection,
                              EntityPlayer player) {
         TileEntity tile = world.getTileEntity(pos);
+        if (!TileCartridgeLine.BELTS) {
+            return super.setFacing(world, pos, newDirection, player);
+        }
         return tile instanceof TileCartridgeLine && switchMode(world, player, "cartridge_line",
                 () -> ((TileCartridgeLine) tile).toggleMode());
     }

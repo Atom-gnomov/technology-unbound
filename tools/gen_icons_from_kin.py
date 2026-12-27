@@ -52,14 +52,6 @@ KIN = {
     "nano_thaum_leggings":   (IC_JAR, IC + "armor/nano_leggings.png", "nano"),
     "nano_thaum_boots":      (IC_JAR, IC + "armor/nano_boots.png", "nano"),
     # --- квант-сеты: квантовая броня IC2 ---
-    "quant_ichor_helmet":     (IC_JAR, IC + "armor/quantum_helmet.png", "ichor"),
-    "quant_ichor_chestplate": (IC_JAR, IC + "armor/quantum_chestplate.png", "ichor"),
-    "quant_ichor_leggings":   (IC_JAR, IC + "armor/quantum_leggings.png", "ichor"),
-    "quant_ichor_boots":      (IC_JAR, IC + "armor/quantum_boots.png", "ichor"),
-    "quant_void_helmet":     (IC_JAR, IC + "armor/quantum_helmet.png", "void"),
-    "quant_void_chestplate": (IC_JAR, IC + "armor/quantum_chestplate.png", "void"),
-    "quant_void_leggings":   (IC_JAR, IC + "armor/quantum_leggings.png", "void"),
-    "quant_void_boots":      (IC_JAR, IC + "armor/quantum_boots.png", "void"),
     # --- бижутерия: заготовки баблсов ТК ---
     "resonance_amulet": (TC_JAR, TC + "bauble_amulet.png", "flux"),
     "tesla_girdle":     (TC_JAR, TC + "bauble_belt.png", "flux"),
@@ -71,7 +63,6 @@ KIN = {
     "iridium_wand_cap": (TC_JAR, TC + "wand_cap_void.png", "iridium"),
     "focus_charge":     (TC_JAR, TC + "focus.png", "flux"),
     # --- инструменты ---
-    "thaumium_wrench":    (IC_JAR, IC + "tool/wrench.png", "tempered"),
     "thaumic_overclocker": (IC_JAR, IC + "upgrade/overclocker.png", "flux"),
     "vis_edge":           (IC_JAR, IC + "tool/electric/nano_saber.png", "flux"),
 }

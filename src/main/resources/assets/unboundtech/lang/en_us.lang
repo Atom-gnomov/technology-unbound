@@ -2,7 +2,6 @@
 
 itemGroup.unboundtech=Unbound Technology
 
-tile.unboundtech.thaum_generator.name=Thaumic Alternator
 tile.unboundtech.aetheric_engine.name=Aetheric Engine
 
 tc.research_category.UNBOUNDTECH=Industrial Magic
@@ -31,30 +30,40 @@ unboundtech.research_page.ALUMENTUM_FUEL.1=The generator is omnivorous: it cares
 unboundtech.research_page.ALUMENTUM_FUEL.2=Measurements, for those who keep accounts.<BR><BR>One lump of alumentum runs a generator for eighty seconds and yields 16,000 EU — four times what coal gives, which is 4,000 and gone in twenty.<BR><BR>The generator puts out its 10 EU a tick whatever you feed it; alumentum wins on density, not on power. A chest of alumentum carries the same force as four chests of coal — that, and not speed, is why it is worth hauling instead.
 
 # Phase 3a — converters
-tc.research_name.VIS_TO_EU_GENERATOR=Thaumic Alternator
-tc.research_text.VIS_TO_EU_GENERATOR=Vis into current
-unboundtech.research_page.VIS_TO_EU_GENERATOR.1=The trick is not to convert Vis, but to let it fall. Set the alternator beside a node and it siphons a thread of Ignis or Potentia, lets the aura drop through a thaumic coil, and catches what escapes as honest current.<BR><BR>The node barely notices. A fifth of every aspect is left untouched — drain past that and the node begins to wither, and a withered node feeds no one. The machine simply refuses.
-unboundtech.research_page.VIS_TO_EU_GENERATOR.2=Do not expect a power plant. A fat node yields its surplus quickly, then settles into the pace of its own regeneration — a trickle, forever. That trickle is the honest yield; everything before it was you spending savings.<BR><BR>And do not crowd them. Two alternators within sixteen blocks fight over the same resonance and both fall silent.
-unboundtech.research_page.VIS_TO_EU_GENERATOR.3=The numbers, briefly. One vis is 2,000 EU. The machine takes no more than one vis per second: in bursts that is a hundred EU a tick, but a low-voltage line will carry off only 32 — the rest banks in a 20,000 EU buffer, ten vis deep.<BR><BR>It senses eight blocks in every direction and will not touch a node in a jar on principle. No aspect drops below a fifth of its capacity in the node: a fat node holding fifty Ignis has forty vis of surplus — eighty thousand EU in one sitting. After that you get only what the node manages to grow back.
-tc.research_name.EU_TO_VIS_ENGINE=Aetheric Engine
-tc.research_text.EU_TO_VIS_ENGINE=Current back into vis
-unboundtech.research_page.EU_TO_VIS_ENGINE.1=Pushing power back uphill costs dearly: four units of current for every one the alternator ever paid out. The engine floods a depleted node with raw force and lets the aura reshape it into whichever aspect the node is missing.<BR><BR>Wasteful — and worth it. A node that would take an hour to mend itself refills in a minute.
-unboundtech.research_page.EU_TO_VIS_ENGINE.2=Do not dream of a closed loop. Alternator into engine and back returns a quarter of what it took; the rest is gone as heat and noise. Nature will not be argued with here.<BR><BR>The engine refills a node only to that node's own capacity. Restoring lost capacity — reviving a truly fading node — is another study entirely.
-unboundtech.research_page.EU_TO_VIS_ENGINE.3=The numbers. One vis costs 8,000 EU, no faster than one vis per second. The buffer holds 40,000 EU — five vis. Intake is a medium-voltage line, up to 128 EU a tick; do not feed it higher, the tier will not take it.<BR><BR>On a full MV supply that is roughly one vis every three seconds against the node's own thirty — ten times faster. The aspect is chosen at random from those the node lacks, and the node fills only to its own capacity: the engine cannot raise that ceiling.
+tc.research_name.VIS_TO_EU_GENERATOR=Aetheric Engine
+tc.research_text.VIS_TO_EU_GENERATOR=Vis into current and back
+tc.research_name.EU_TO_VIS_ENGINE=Old Note on the Engine
+tc.research_text.EU_TO_VIS_ENGINE=The newer treatise already covers it
+unboundtech.research_page.AETHERIC_ENGINE.1=Between the aura and the wire there is a slope, and vis rolls down it of its own accord. Two separate machines were once built for the descent and the climb, until someone took both apart and found the same coil inside. It only needed turning round.<BR><BR>The engine is set not far from a node. Its panel, or a touch of the wrench, decides which way it drives the power, and the current already stored stays where it is.
+unboundtech.research_page.AETHERIC_ENGINE.2=Down. The machine siphons a thread of Ignis or Potentia from the node, lets it drop through a thaumic coil, and catches what escapes as honest current.<BR><BR>A fifth of every aspect is left untouched: drink deeper and the node withers, and a withered node feeds no one. A fat node gives up its surplus quickly, then settles to a thin trickle that never ends. That trickle is the honest yield.
+unboundtech.research_page.AETHERIC_ENGINE.3=Up. Pushing power back uphill costs dearly: four units of current for every one the descent would have paid. The engine floods a depleted node with raw force, and the aura itself shapes it into whichever aspect is missing.<BR><BR>A node that would take an hour to mend itself refills in a few minutes. But only to its own capacity: reviving a fading node is another study entirely.
+unboundtech.research_page.AETHERIC_ENGINE.4=The descent in numbers. One vis yields 2,000 EU, and the machine takes no more than one a second. A low-voltage (LV) line carries off 32 EU a tick at most; the rest is banked, up to 40,000 EU, twenty vis deep.<BR><BR>It senses eight blocks in every direction and will not touch a node in a jar. Two machines drinking vis within sixteen blocks of each other fight over one resonance, and both fall silent.
+unboundtech.research_page.AETHERIC_ENGINE.5=The climb in numbers. One vis costs 8,000 EU, again no more than one a second. Intake is a medium-voltage (MV) line, up to 128 EU a tick: at full supply that is a vis every three seconds against the node's own thirty.<BR><BR>The round trip returns a quarter of what it took; the rest leaves as heat and hum. Two such machines will not make a perpetual engine, though many have tried.
+unboundtech.gui.aetheric_engine.mode.0=Into node
+unboundtech.gui.aetheric_engine.mode.0.help=Spends EU to refill the vis the node is missing
+unboundtech.gui.aetheric_engine.mode.1=From node
+unboundtech.gui.aetheric_engine.mode.1.help=Takes Ignis and Potentia, gives EU. Always leaves the node a fifth
+unboundtech.gui.aetheric_engine.absent=The node has none
+unboundtech.gui.aetheric_engine.floor=Never drains below %s
+unboundtech.status.aetheric_engine.interfered=Another machine draws vis within %s blocks. They jam each other.
+unboundtech.status.aetheric_engine.full=Buffer is full. Connect a cable to go on.
+unboundtech.status.aetheric_engine.no_fuel=The node has neither Ignis nor Potentia, and nothing else makes EU.
+unboundtech.status.aetheric_engine.drained=The node has given all it can. Waiting for it to recover.
+unboundtech.status.aetheric_engine.drawing=Drawing vis. The node regrows 1 vis about every 30 seconds.
 tc.research_name.LORE_RESONANCE_LIMITS=Resonance Limits
 tc.research_text.LORE_RESONANCE_LIMITS=Why machines will not stand together
-unboundtech.research_page.LORE_RESONANCE_LIMITS.1=Two alternators near one node do not share it — they beat against each other. Each coil twists the aura the other is trying to read, and the pair produce nothing but a faint whine and a headache.<BR><BR>Sixteen blocks is the measured distance at which the interference dies away. Not a law of nature so much as an engineering scar: every thaumaturge who ignored it has rebuilt their workshop wider.
+unboundtech.research_page.LORE_RESONANCE_LIMITS.1=Two machines drinking from one node do not share it — they beat against each other. Each coil twists the aura the other is trying to read, and the pair produce nothing but a faint whine and a headache.<BR><BR>Sixteen blocks is the measured distance at which the interference dies away. Not a law of nature so much as an engineering scar: every thaumaturge who ignored it has rebuilt their workshop wider.
 
 tc.research_name.THAUMODYNAMIC_TABLES=Thaumodynamic Tables
 tc.research_text.THAUMODYNAMIC_TABLES=Rates, throughputs and prices
-unboundtech.research_page.THAUMODYNAMIC_TABLES.1=Set down in a column so nobody has to work it out twice.<BR><BR>Vis into current: 2,000 EU per unit.<BR>Current into vis: 8,000 EU per unit.<BR>Current into wand vis: 10,000 EU (still out of reach).<BR><BR>From which follows the important, unwelcome part: the loop node into current and back returns exactly a quarter of what went in. Three quarters leave as heat, hum and the smell of scorched insulation. A perpetual engine is impossible not because it is forbidden, but because the arithmetic refuses — and no amount of tuning mends that, only breaks it.
+unboundtech.research_page.THAUMODYNAMIC_TABLES.1=Set down in a column so nobody has to work it out twice.<BR><BR>Vis into current: 2,000 EU per unit.<BR>Current into vis: 8,000 EU per unit.<BR>Current into wand vis: 10,000 EU (the Singulator's work).<BR><BR>From which follows the important, unwelcome part: the loop node into current and back returns exactly a quarter of what went in. Three quarters leave as heat, hum and the smell of scorched insulation. A perpetual engine is impossible not because it is forbidden, but because the arithmetic refuses — and no amount of tuning mends that, only breaks it.
 unboundtech.research_page.THAUMODYNAMIC_TABLES.2=The same again, in units an engineer already trusts.<BR><BR>Coal in a generator: 4,000 EU.<BR>Alumentum: 16,000 EU — exactly four coal.<BR>One vis from a node: 2,000 EU — half a coal.<BR>A nitor block at a Stirling: 10 EU a tick, forever and free.<BR><BR>Put plainly, a lump of alumentum is worth eight vis. Eight vis out of a node means four minutes of waiting, while the alumentum burns through in eighty seconds — and it had to be brewed from something in the first place.<BR><BR>Accept the conclusion early: magic is not cheaper than machinery here. It simply never runs out.
-unboundtech.research_page.THAUMODYNAMIC_TABLES.3=And throughput, which is what actually decides things.<BR><BR>Thaumic Alternator: up to 100 EU/t in bursts, 32 out on LV.<BR>The same over the long run, once the surplus is gone:<BR>— ordinary node: 3 EU/t (a vis every half minute);<BR>— bright node: 5 EU/t;<BR>— pale node: 2 EU/t;<BR>— fading node: nothing, and nothing ever after.<BR><BR>Aetheric Engine: 128 EU/t intake, a vis every three seconds.<BR><BR>Three units of current a tick looks absurd beside a bank of solar panels. Then again, panels stop at dusk, while a node shines on unattended and asks for no fuel. Do not build on one node — build on many, one alternator each, no closer than sixteen blocks apart.
+unboundtech.research_page.THAUMODYNAMIC_TABLES.3=And throughput, which is what actually decides things.<BR><BR>Aetheric Engine, descending: up to 100 EU/t in bursts, 32 out on LV.<BR>The same over the long run, once the surplus is gone:<BR>— ordinary node: 3 EU/t (a vis every half minute);<BR>— bright node: 5 EU/t;<BR>— pale node: 2 EU/t;<BR>— fading node: nothing, and nothing ever after.<BR><BR>Climbing: 128 EU/t intake, a vis every three seconds.<BR><BR>Three units of current a tick looks absurd beside a bank of solar panels. Then again, panels stop at dusk, while a node shines on unattended and asks for no fuel. Do not build on one node — build on many, one engine each, no closer than sixteen blocks apart.
 
 tc.research_name.NITOR_HEAT=Nitor: Eternal Warmth
 tc.research_text.NITOR_HEAT=A flame that needs no fuel
 unboundtech.research_page.NITOR_HEAT.1=The Stirling engine wants heat, and nitor has nothing else to offer. Set a captured flame flush against the engine's intake and it yields a steady trickle of warmth — a modest twenty heat units a tick, but it has never once asked for fuel.<BR><BR>The engineers' boilers roar and gulp coal; the nitor simply burns, patient as a candle in a shrine. Weak, eternal, and quietly smug about both.
-unboundtech.research_page.NITOR_HEAT.2=The sum is simple: a Stirling turns two units of heat into one of current, so nitor comes out at 10 EU a tick. Precisely what a coal generator manages — except that coal runs out and nitor does not.<BR><BR>Over a single day it gathers 240,000 EU, and all it asks is to be placed once. Want more? Place more candles: unlike alternators at nodes, they do not interfere with one another.
+unboundtech.research_page.NITOR_HEAT.2=The sum is simple: a Stirling turns two units of heat into one of current, so nitor comes out at 10 EU a tick. Precisely what a coal generator manages — except that coal runs out and nitor does not.<BR><BR>Over a single day it gathers 240,000 EU, and all it asks is to be placed once. Want more? Place more candles: unlike engines at nodes, they do not interfere with one another.
 
 # Module asp — Advanced Solar Panels detected
 tc.research_name.SOLAR_SUNNARIUM=Sunnarium: The Captured Sun
@@ -81,13 +90,11 @@ item.unboundtech.tempered_pickaxe.name=Tempered Thaumium Pickaxe
 item.unboundtech.tempered_axe.name=Tempered Thaumium Axe
 item.unboundtech.tempered_shovel.name=Tempered Thaumium Shovel
 item.unboundtech.tempered_hoe.name=Tempered Thaumium Hoe
-item.unboundtech.thaumium_wrench.name=Thaumium Wrench
 item.unboundtech.electric_scribing_tools.name=Electric Scribing Tools
 
 unboundtech.tooltip.tempered_ingot=The blast furnace takes thaumium, the crucible takes steel. Same ingot
 unboundtech.tooltip.tempered_tool=Durability 1873 - 20% above diamond
 unboundtech.tooltip.tempered_armor=Full set: vis cost +20%
-unboundtech.tooltip.thaumium_wrench=Works on our machines and on IC2 ones. Right-click to rotate, sneak-click to remove
 unboundtech.tooltip.electric_scribing=Notes remaining
 
 tc.research_name.TEMPERED_THAUMIUM=Tempered Thaumium
@@ -112,7 +119,7 @@ unboundtech.research_page.ELECTRIC_SCRIBING.1=A pen that writes not with ink but
 # --- Machine screens ---
 
 # --- "How to use" pages ---
-unboundtech.research_page.TEMPERED_THAUMIUM.3=I have walked both roads myself.<BR><BR>The blast furnace takes a thaumium ingot as readily as iron: five minutes of heat, a tankful of compressed air, and out of the fire comes a grey metal flecked with frozen lilac. The crucible asks differently: a steel ingot, four measures of Praecantatio and a pair each of Permutatio and Vitreus — steel is already dead, and magic must be fused into it, not poured.<BR><BR>From this metal I forge plate and tool alike; the casings of both resonance engines are built of it too. The anvil takes it like an old friend, and mends it with the same ingot.<BR><BR>The wrench, however, is forged of living thaumium: its jaws need memory of shape, not stubbornness. A light touch turns a machine about; a firm press lifts it whole, with everything it has gathered. The engineers' machinery obeys it as readily as my own.
+unboundtech.research_page.TEMPERED_THAUMIUM.3=I have walked both roads myself.<BR><BR>The blast furnace takes a thaumium ingot as readily as iron: five minutes of heat, a tankful of compressed air, and out of the fire comes a grey metal flecked with frozen lilac. The crucible asks differently: a steel ingot, four measures of Praecantatio and a pair each of Permutatio and Vitreus — steel is already dead, and magic must be fused into it, not poured.<BR><BR>From this metal I forge plate and tool alike; the casings of the resonance engines are built of it too. The anvil takes it like an old friend, and mends it with the same ingot.<BR><BR>My machines obey a plain engineer's wrench. A light touch turns the casing or changes the machine's temper; a firm press lifts it whole, with everything it has gathered.
 
 unboundtech.research_page.TEMPERED_ARMOR.2=Forged at a plain bench in the familiar layout: five ingots for the helm, eight for the breastplate, seven for the greaves, four for the boots — twenty-four for the full suit. The anvil mends it with the same metal, though rough reforging shakes the enchantments loose.<BR><BR>I felt the price the very first evening: in the full suit every casting draws a fifth more from the wand than it ought. To one who does not cast, the armour costs nothing — save for how grudgingly the burnt-out metal accepts a charm.
 
@@ -156,7 +163,7 @@ tile.unboundtech.resonant_splitter.name=Resonant Splitter
 tc.research_name.RESONANT_SPLITTER=Resonant Splitter
 tc.research_text.RESONANT_SPLITTER=Both quarrellers walk away whole
 unboundtech.research_page.RESONANT_SPLITTER.1=A compound aspect is not a blend but a quarrel: two meanings stuck together out of weariness. The centrifuge parts them by brawling, and the loser perishes. Resonance is politer — it gives each quarreller a note of its own, and both walk away whole.<BR><BR>The notes, admittedly, must be bought with electricity.
-unboundtech.research_page.RESONANT_SPLITTER.2=The ledger against the old centrifuge, drawn up over an evening at both.<BR><BR>The centrifuge takes a unit of compound and returns one component — whichever wins; the other dies in the scuffle. Free, but half goes nowhere.<BR><BR>The splitter takes the same unit and returns BOTH components, always and predictably — at six thousand units of the engineers' power per parting. The pace is identical: thirty-nine heartbeats to the unit.<BR><BR>From ten units of Metallum the old machine makes ten random halves; resonance makes ten Terra and ten Vitreus, exactly.
+unboundtech.research_page.RESONANT_SPLITTER.2=The ledger against the old centrifuge, drawn up over an evening at both.<BR><BR>The centrifuge takes a unit of compound and returns one component — whichever wins; the other dies in the scuffle. Free, but half goes nowhere.<BR><BR>The splitter takes the same unit and returns BOTH components, always and predictably — at twelve hundred units of the engineers' power per parting. The pace is identical: thirty-nine heartbeats to the unit.<BR><BR>From ten units of Metallum the old machine makes ten random halves; resonance makes ten Terra and ten Vitreus, exactly.
 unboundtech.research_page.RESONANT_SPLITTER.3=Notes on handling.<BR><BR>It will not take the primal essences at all: there is nothing in them to part, and no suction is declared for them. A pipe of Ignis passes by without noticing it.<BR><BR>The output holds eight measures of each component; when there is nowhere to put even one of them, the work does not begin at all. This is deliberate: to begin and discard the second component would be to become that very centrifuge.<BR><BR>An empty phial pressed to the casing carries off eight measures of whichever component has gathered more. A vein of redstone mutes the resonance — same as with the old machine.
 
 # --- T4: Nano-Thaum armour ---
@@ -190,7 +197,7 @@ unboundtech.research_page.ESSENTIA_BUS.3=Notes on handling.<BR><BR>The node read
 tc.research_name.ESSENTIA_VAULT=Essentia Vault
 tc.research_text.ESSENTIA_VAULT=A library sorted into shelves
 unboundtech.research_page.ESSENTIA_VAULT.1=Twenty-seven plates, and inside — a silence sorted into shelves. Every meaning lies apart, labelled, arguing with no neighbour.<BR><BR>Golems run here as to a library: take, carry, return. The library, however, goes dark the moment the wire is pulled — and then nobody takes anything.
-unboundtech.research_page.ESSENTIA_VAULT.2=Stack a cube three by three by three: twenty-five blind casings, a controller in the middle of one face looking outward, and exactly one golem alcove on any side.<BR><BR>It holds three hundred eighty-four sips, but no more than ninety-six of one meaning: a store of many-a-little, not a bucket for one. The old Reservoir is still better when you need two hundred fifty-six measures of the same thing — and it asks for no current, either.
+unboundtech.research_page.ESSENTIA_VAULT.2=Stack a cube three by three by three: twenty-five blind casings, a controller in the middle of one face looking outward, and exactly one golem alcove on any side.<BR><BR>It holds three thousand eight hundred and forty sips, but no more than nine hundred and sixty of one meaning: a store of everything at once, not a bucket for one. Fifteen old Reservoirs would fit in here whole. They, admittedly, ask for no current.
 unboundtech.research_page.ESSENTIA_VAULT.3=Notes on handling.<BR><BR>Every occupied shelf costs one unit of power per heartbeat; every sip in or out costs twenty. Current gone — the library goes dark entirely: nothing in, nothing out.<BR><BR>One meaning clogged — the rest flow on; everything clogged — the controller glows red.<BR><BR>An empty phial at the controller carries away eight sips of the first meaning alphabetically. A wrench lifts the controller with all its contents; a pickaxe loses them.
 
 # --- Flux Revolver and ammunition (T3) ---
@@ -221,7 +228,7 @@ tc.research_text.CARTRIDGE_PRESS=The one-armed room closes
 tc.research_name.VIS_EDGE=Vis Edge
 tc.research_text.VIS_EDGE=A wound that keeps happening
 unboundtech.research_page.CARTRIDGE_PRESS.1=The shop where cartridges were rolled by hand was called "the one-armed room". The Line was born not of greed but of arithmetic: a master with two hands rolls three hundred cartridges a shift and spends them in two minutes of battle.<BR><BR>The machine counts worse than the master, but it never tires and never wonders what exactly it is assembling.
-unboundtech.research_page.CARTRIDGE_PRESS.2=Casings in one tray, feedstock in the other: whatever you load is what you get, eight per cycle at five hundred energy units a cartridge. No vis from the socket: the magic has already been paid — in the casing and in the bench itself.<BR><BR>A turn of the wrench switches the Line to BELT assembly: sixty cartridges in brass links, feed for the machinegun to come. Interrupt the assembly and the work is lost: the belt does not forgive impatience.
+unboundtech.research_page.CARTRIDGE_PRESS.2=Casings in one tray, feedstock in the other: whatever you load is what you get. Eight casings and eight measures at a time, and twelve cartridges drop out.<BR><BR>There is no trick to it: a hand spills a third of the charge past the casing, and the machine spills nothing. It takes four thousand units of power a batch. It asks no vis of a wand: the magic has already been paid, in the casing and in the bench itself.
 unboundtech.research_page.VIS_EDGE.1=A good blow ends when the blade leaves. The vis edge disagrees: it leaves a piece of unfinished action in the wound, and the wound keeps happening on its own.<BR><BR>The masters say this is impolite. The masters, however, never fought the things the edge was made for.
 unboundtech.research_page.VIS_EDGE.2=Fitted at a plain crafting bench onto any charged blade — the nano sabre and its kin. Two heartbeats later the wound plays out twenty points; two more — ten and a short burn. A repeat strike merely resets the count: crowds hardly notice the edge, a single carcass does.<BR><BR>Every strike draws two hundred charge units from the blade on top of the usual. An edge removed with a wrench is not refunded.
 unboundtech.research_page.VOID_IRIDIUM.1=Void metal dislikes existing: it pulls the edge of the world toward itself and keeps collapsing inward. Iridium is the stubbornest metal known — it does not bend and does not argue.<BR><BR>They cannot be alloyed. They can only be set side by side in an infusion and left until each decides it has won.
@@ -267,7 +274,7 @@ unboundtech.tooltip.ring_upkeep=Eats two units of power per heartbeat; drained �
 tc.research_name.SCHEMA_RINGS=Schema Rings
 tc.research_text.SCHEMA_RINGS=The body agrees — while there is something to remind it with
 unboundtech.research_page.SCHEMA_RINGS.1=A ring does not conjure. A ring REMINDS the body of what it could have been, had it been built to a blueprint rather than as it happened. The body, strangely, agrees — while the ring has something to remind it with.<BR><BR>Four blueprints: Frame holds life, Drive holds the strike, Stride holds the step, Brace holds the line. The stone in the setting tells you which one you hold.
-unboundtech.research_page.SCHEMA_RINGS.2=The price is two units of engineering power per heartbeat from each ring. A pair eats more than the Aetheric Generator gives at a steady pace: your own converter will not feed them — you need a grid or a reserve. Any low-tier charger fills a ring.<BR><BR>Drained — the body forgets the reminder at once, but the ring is whole: power returns, and so does the memory.
+unboundtech.research_page.SCHEMA_RINGS.2=The price is two units of engineering power per heartbeat from each ring. A pair eats more than the Aetheric Engine gives at a steady pace: your own engine will not feed them — you need a grid or a reserve. Any low-tier charger fills a ring.<BR><BR>Drained — the body forgets the reminder at once, but the ring is whole: power returns, and so does the memory.
 unboundtech.research_page.SCHEMA_RINGS.3=Notes on handling.<BR><BR>Two identical rings do not argue with the body twice: the second stays silent.<BR><BR>These rings grant no runic shield at all — that is their price. The old runic rings give a shield; these give the body itself. Two slots — choose.<BR><BR>Taking off the Ring of Frame, the body honestly returns the extra hearts — but never what you live by.
 
 # --- Focus of Charge (T3) ---
@@ -275,7 +282,7 @@ item.unboundtech.focus_charge.name=Focus of Charge
 tc.research_name.FOCUS_CHARGE=Focus of Charge
 tc.research_text.FOCUS_CHARGE=A portable socket of dubious provenance
 unboundtech.research_page.FOCUS_CHARGE.1=The first thaumaturge to point a wand at a machine expected it to get angry. The machine ate its fill.<BR><BR>Ever since, shop ledgers list the wand as "a portable socket of dubious provenance", and the Guild's ledgers list it as "a disgrace".
-unboundtech.research_page.FOCUS_CHARGE.2=The focus pours the wand's vis into engineering power: a thousand units per measure of vis, Order and Fire in equal parts. Twice worse than the Aetheric Generator — the price of fieldwork, not a power plant.<BR><BR>Point it at a machine and the machine feeds; hold a chargeable thing in the other hand and the thing feeds. Whatever takes no charge will say so.<BR><BR>The focus never takes back: a socket, not a pump.
+unboundtech.research_page.FOCUS_CHARGE.2=The focus pours the wand's vis into engineering power: a thousand units per measure of vis, Order and Fire in equal parts. Half what the Aetheric Engine pays: such is the price of fieldwork.<BR><BR>Point it at a machine and the machine feeds. Point it at nothing and everything you wear feeds, along with whatever is in your other hand. The more things drink at once, the faster the wand runs dry.<BR><BR>The focus never takes back: a socket, not a pump.
 
 # --- Techno-Spirit and Charged Spark (T3) ---
 entity.unboundtech.techno_spirit.name=Techno-Spirit
@@ -350,26 +357,14 @@ unboundtech.mortar.loaded=§aRounds loaded: %s
 unboundtech.mortar.no_room=§cThe magazine is full or holds another kind
 unboundtech.mode=§dMode: %s
 unboundtech.mortar.one_per_chunk=§cThis chunk already has a mortar
-unboundtech.status.thaum_generator.interfered=Another generator is within %s blocks. They jam each other.
-unboundtech.status.thaum_generator.full=Buffer is full. Connect a cable to go on.
-unboundtech.status.thaum_generator.no_node=No aura node within %s blocks.
-unboundtech.status.thaum_generator.no_fuel=The node has neither Ignis nor Potentia, and nothing else will do.
-unboundtech.status.thaum_generator.drained=The node has given all it can. Waiting for it to recover.
-unboundtech.status.thaum_generator.working=Working. The node regrows 1 vis about every 30 seconds.
-unboundtech.gui.thaum_generator.no_node=No node nearby
-unboundtech.gui.thaum_generator.node=Node: %s blocks away
-unboundtech.gui.thaum_generator.what=Node vis → EU
-unboundtech.gui.thaum_generator.help=Place within 8 blocks of an aura node. Takes Ignis and Potentia but always leaves a fifth, so the node survives.
-unboundtech.gui.thaum_generator.absent=The node has none
-unboundtech.gui.thaum_generator.floor=Never drains below %s
 unboundtech.status.aetheric_engine.no_node=No aura node within %s blocks.
 unboundtech.status.aetheric_engine.nodes_full=Every node nearby is full.
 unboundtech.status.aetheric_engine.saving=Charging up for the next vis.
 unboundtech.status.aetheric_engine.working=Pouring vis into the node.
 unboundtech.gui.aetheric_engine.no_node=No node nearby
 unboundtech.gui.aetheric_engine.node=Node: %s blocks away
-unboundtech.gui.aetheric_engine.what=EU → node vis
-unboundtech.gui.aetheric_engine.help=Place within 8 blocks of an aura node to give back spent vis. It cannot exceed the node's own capacity.
+unboundtech.gui.aetheric_engine.what=Node vis ↔ EU
+unboundtech.gui.aetheric_engine.help=Place within 8 blocks of an aura node. It can turn node vis into EU, or spend EU to give the node its vis back.
 unboundtech.gui.aetheric_engine.price=%s EU per vis
 unboundtech.gui.aetheric_engine.nothing=The node needs nothing
 unboundtech.gui.aetheric_engine.of=The node holds up to %s
@@ -466,13 +461,13 @@ unboundtech.status.cartridge_line.no_energy=Out of power: needs %s EU per tick.
 unboundtech.status.cartridge_line.working=Making cartridges.
 unboundtech.status.cartridge_line.working_belt=Making a belt: %s of %s.
 unboundtech.gui.cartridge_line.what=Casings + filling → cartridges
-unboundtech.gui.cartridge_line.help=Eight casings and eight of a filling make eight cartridges. Hoppers load it from above or the side and unload it below.
+unboundtech.gui.cartridge_line.help=Eight casings and eight of a filling make twelve cartridges. Hoppers load it from above or the side and unload it below.
 unboundtech.gui.cartridge_line.casings=Casings
 unboundtech.gui.cartridge_line.raw=The filling decides the cartridge
 unboundtech.gui.cartridge_line.raw.kinds=Iron nugget, alumentum, nitor, filled phial or Flux Charge
 unboundtech.gui.cartridge_line.belt=Belt: %s of %s
 unboundtech.gui.cartridge_line.mode.0=Rounds
-unboundtech.gui.cartridge_line.mode.0.help=Eight at a time
+unboundtech.gui.cartridge_line.mode.0.help=Twelve at a time
 unboundtech.gui.cartridge_line.mode.1=Belt
 unboundtech.gui.cartridge_line.mode.1.help=60 casings and 60 of a filling per belt. Switching modes discards an unfinished one.
 unboundtech.status.mechanist_mortar.no_sky=The barrel is blocked. Leave %s blocks clear above.
@@ -506,3 +501,5 @@ unboundtech.gui.mechanist_mortar.aim.help=The barrel follows your eyes. Sneak-ri
 unboundtech.gui.mechanist_mortar.sky=Sky
 unboundtech.gui.mechanist_mortar.sky.clear=Clear above the barrel
 unboundtech.gui.mechanist_mortar.sky.blocked=Blocked above, needs 3 clear blocks
+unboundtech.message.focus_charge.block=This machine needs no charge right now
+unboundtech.message.focus_charge.worn=Nothing to charge: nothing you hold or wear will take power

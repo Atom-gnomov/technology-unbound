@@ -41,36 +41,24 @@ public class ConverterCanonStaticGuardTest {
     }
 
     @Test
-    public void thaumGeneratorKeepsSpecLimits() throws IOException {
-        String source = read(
-                "src/main/java/unboundtech/common/tiles/TileThaumGenerator.java");
-
-        assertTrue("буфер 20,000 EU", source.contains("CAPACITY = 20_000.0;"));
-        assertTrue("тир LV", source.contains("TIER = 1;"));
-        assertTrue("такт добычи — 20 тиков",
-                source.contains("DRAIN_INTERVAL = 20;"));
-        assertTrue("пол узла — 20% по-аспектной ёмкости",
-                source.contains("NODE_FLOOR = 0.2;"));
-        assertTrue("пол считается от getNodeVisBase, а не от текущего виса",
-                source.contains("Math.ceil(node.getNodeVisBase(aspect) * NODE_FLOOR)"));
-        assertTrue("генератор жжёт только Ignis и Potentia",
-                source.contains("FUEL_ASPECTS = {Aspect.FIRE, Aspect.ENERGY}"));
-        assertTrue("интерференция — 16 блоков",
-                source.contains("INTERFERENCE_RADIUS = 16;"));
-        assertTrue("вис обращается в EU по канону",
-                source.contains("addEnergy(EnergyCanon.EU_PER_NODE_ASPECT_SELL)"));
-        assertTrue("после изменения узла обязателен синк",
-                source.contains("NodeCache.syncNode(this.world, nodePos)"));
-    }
-
-    @Test
     public void aethericEngineKeepsSpecLimits() throws IOException {
         String source = read(
                 "src/main/java/unboundtech/common/tiles/TileAethericEngine.java");
 
         assertTrue("буфер 40,000 EU", source.contains("CAPACITY = 40_000.0;"));
-        assertTrue("тир MV", source.contains("TIER = 2;"));
+        assertTrue("приём MV", source.contains("SINK_TIER = 2;"));
+        assertTrue("выдача LV", source.contains("SOURCE_TIER = 1;"));
         assertTrue("такт работы — 20 тиков", source.contains("WORK_INTERVAL = 20;"));
+        assertTrue("пол узла — 20% по-аспектной ёмкости",
+                source.contains("NODE_FLOOR = 0.2;"));
+        assertTrue("пол считается от getNodeVisBase, а не от текущего виса",
+                source.contains("Math.ceil(node.getNodeVisBase(aspect) * NODE_FLOOR)"));
+        assertTrue("в ток идут только Ignis и Potentia",
+                source.contains("FUEL_ASPECTS = {Aspect.FIRE, Aspect.ENERGY}"));
+        assertTrue("интерференция — 16 блоков",
+                source.contains("INTERFERENCE_RADIUS = 16;"));
+        assertTrue("вис обращается в EU по канону",
+                source.contains("addEnergy(EnergyCanon.EU_PER_NODE_ASPECT_SELL)"));
         assertTrue("вис покупается по канону",
                 source.contains("useEnergy(EnergyCanon.EU_PER_NODE_ASPECT_BUY)"));
         assertTrue("EU списываются только если вис реально влез",
@@ -166,8 +154,8 @@ public class ConverterCanonStaticGuardTest {
         assertTrue("стопка запрещена: Math.pow(mult, stackCount) у IC2",
                 upgrade.contains("setMaxStackSize(1)"));
 
-        assertTrue("расщепление — 6 000 EU за операцию",
-                canon.contains("EU_PER_SPLIT = 6_000;"));
+        assertTrue("расщепление — 1 200 EU за операцию",
+                canon.contains("EU_PER_SPLIT = 1_200;"));
         String splitter = read(
                 "src/main/java/unboundtech/common/tiles/TileResonantSplitter.java");
         assertTrue("расщепитель: темп родной центрифуги — 39 тиков",

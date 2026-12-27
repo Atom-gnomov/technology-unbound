@@ -28,56 +28,36 @@ public final class UTRecipes {
     private static final int SHARD_FIRE = 1;
     private static final int SHARD_ORDER = 4;
 
-    public static ShapedArcaneRecipe thaumGenerator;
     public static ShapedArcaneRecipe aethericEngine;
 
     private UTRecipes() {
     }
 
     public static void register() {
-        thaumGenerator = registerThaumGenerator();
         aethericEngine = registerAethericEngine();
     }
 
-    private static ShapedArcaneRecipe registerThaumGenerator() {
-        ItemStack generator = IC2Handles.item("te", "generator");
-        if (generator.isEmpty()) {
-            UTLog.warn("Thaum Generator recipe skipped: IC2 generator not found");
-            return null;
-        }
-        return ThaumcraftApi.addArcaneCraftingRecipe(
-                UTResearch.VIS_TO_EU_GENERATOR,
-                new ItemStack(UTBlocks.thaumGenerator),
-                // Ordo 8, Ignis 8, Aqua 8 — пересчёт по recipe_calibration.md §4
-                // (было 25/25/25 = 75 вис, в 3.1 раза выше эталона ТК;
-                // вилка T3 — 20–35 вис). Пропорции и главный примал те же.
-                new AspectList().add(Aspect.ORDER, 8).add(Aspect.FIRE, 8)
-                        .add(Aspect.WATER, 8),
-                "TST",
-                "TGT",
-                " S ",
-                'T', temperedThaumium(),
-                'S', new ItemStack(ConfigItems.itemShard, 1, SHARD_FIRE),
-                'G', generator);
-    }
-
+    /** Машина из двух: топка генератора IC2 внизу, управляющая схема рядом. */
     private static ShapedArcaneRecipe registerAethericEngine() {
+        ItemStack generator = IC2Handles.item("te", "generator");
         ItemStack circuit = IC2Handles.item("crafting", "advanced_circuit");
-        if (circuit.isEmpty()) {
-            UTLog.warn("Aetheric Engine recipe skipped: IC2 advanced circuit not found");
+        if (generator.isEmpty() || circuit.isEmpty()) {
+            UTLog.warn("Aetheric Engine recipe skipped: IC2 generator or advanced circuit not found");
             return null;
         }
         return ThaumcraftApi.addArcaneCraftingRecipe(
-                UTResearch.EU_TO_VIS_ENGINE,
+                UTResearch.AETHERIC_ENGINE,
                 new ItemStack(UTBlocks.aethericEngine),
-                // Ordo 8, Perditio 8, Aer 8 — тот же пересчёт (§4).
-                new AspectList().add(Aspect.ORDER, 8).add(Aspect.ENTROPY, 8)
-                        .add(Aspect.AIR, 8),
-                "TST",
-                "TCT",
-                " Q ",
+                // 24 виса: вилка T3 по recipe_calibration.md §4 — 20–35.
+                new AspectList().add(Aspect.ORDER, 8).add(Aspect.FIRE, 8)
+                        .add(Aspect.ENTROPY, 8),
+                "TFT",
+                "TGT",
+                "OCQ",
                 'T', temperedThaumium(),
-                'S', new ItemStack(ConfigItems.itemShard, 1, SHARD_ORDER),
+                'F', new ItemStack(ConfigItems.itemShard, 1, SHARD_FIRE),
+                'G', generator,
+                'O', new ItemStack(ConfigItems.itemShard, 1, SHARD_ORDER),
                 'C', circuit,
                 'Q', new ItemStack(ConfigItems.itemResource, 1,
                         ItemResource.META_QUICKSILVER));

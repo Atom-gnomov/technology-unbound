@@ -90,11 +90,8 @@ public class TileFluxCondenser extends TileMachine
         boolean worked = this.mode == Mode.CONDENSE ? this.condenseOne() : this.thickenOnce();
         if (worked) {
             this.activeHold = ACTIVE_HOLD_TICKS;
-            // Частицы: муть втягивается в колбу (§8). Смещения нет — нулевой
-            // параметр рисует искры у самого блока.
-            this.world.addBlockEvent(this.pos, this.getBlockType(),
-                    TileThaumGenerator.EVENT_VIS_FLOW, TileThaumGenerator.packOffset(
-                            this.pos, this.pos.up()));
+            // Частицы: муть втягивается в колбу (§8), разряд бьёт вверх.
+            VisThread.send(this.world, this.pos, this.pos.up());
         } else if (this.activeHold > 0) {
             this.activeHold -= CYCLE;
         }
@@ -199,10 +196,10 @@ public class TileFluxCondenser extends TileMachine
     @Override
     public boolean receiveClientEvent(int id, int param) {
         if (this.world == null || !this.world.isRemote) {
-            return id == TileThaumGenerator.EVENT_VIS_FLOW;
+            return VisThread.isThread(id);
         }
-        if (id == TileThaumGenerator.EVENT_VIS_FLOW) {
-            TileThaumGenerator.spawnVisThread(this.world, this.pos, param, true);
+        if (VisThread.isThread(id)) {
+            VisThread.spawn(this.world, this.pos, id, param, true);
             return true;
         }
         return super.receiveClientEvent(id, param);

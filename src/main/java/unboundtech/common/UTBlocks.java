@@ -21,12 +21,12 @@ import unboundtech.common.blocks.BlockCartridgeLine;
 import unboundtech.common.blocks.BlockEssentiaConduit;
 import unboundtech.common.blocks.BlockInductionCrucible;
 import unboundtech.common.blocks.BlockMechanistMortar;
+import unboundtech.common.blocks.BlockOldGenerator;
 import unboundtech.common.blocks.BlockPhotonLight;
 import unboundtech.common.blocks.BlockVaultCasing;
 import unboundtech.common.blocks.BlockVaultController;
 import unboundtech.common.blocks.BlockVaultGolemPort;
 import unboundtech.common.blocks.BlockResonantSplitter;
-import unboundtech.common.blocks.BlockThaumGenerator;
 import unboundtech.common.tiles.TileAethericEngine;
 import unboundtech.common.tiles.TileFluxCondenser;
 import unboundtech.common.tiles.TileBusNode;
@@ -35,7 +35,6 @@ import unboundtech.common.tiles.TileInductionCrucible;
 import unboundtech.common.tiles.TileMechanistMortar;
 import unboundtech.common.tiles.TileVaultGolemPort;
 import unboundtech.common.tiles.TileResonantSplitter;
-import unboundtech.common.tiles.TileThaumGenerator;
 
 /**
  * Реестр блоков мода и их ItemBlock-ов.
@@ -48,7 +47,6 @@ import unboundtech.common.tiles.TileThaumGenerator;
 @Mod.EventBusSubscriber(modid = UnboundTech.MODID)
 public final class UTBlocks {
 
-    public static final String THAUM_GENERATOR = "thaum_generator";
     public static final String AETHERIC_ENGINE = "aetheric_engine";
     public static final String FLUX_CONDENSER = "flux_condenser";
     public static final String RESONANT_SPLITTER = "resonant_splitter";
@@ -70,7 +68,6 @@ public final class UTBlocks {
      */
     private static final List<Block> ALL = new ArrayList<>();
 
-    public static Block thaumGenerator;
     public static Block aethericEngine;
     public static Block fluxCondenser;
     public static Block resonantSplitter;
@@ -85,16 +82,18 @@ public final class UTBlocks {
     public static Block vaultController;
     public static Block vaultGolemPort;
     public static Block mechanistMortar;
+    /** Таум-Генератор старых миров, превращается в Эфирный Двигатель. */
+    public static Block oldGenerator;
     /** Свет осветительного патрона: без предмета, ставится только снарядом. */
     public static Block photonLight;
 
-    /** Вкладка креатива мода; иконка — Таум-Генератор. */
+    /** Вкладка креатива мода; иконка — Эфирный Двигатель. */
     public static final CreativeTabs TAB = new CreativeTabs(UnboundTech.MODID) {
         @Override
         public ItemStack createIcon() {
-            return thaumGenerator == null
+            return aethericEngine == null
                     ? new ItemStack(net.minecraft.init.Items.REDSTONE)
-                    : new ItemStack(thaumGenerator);
+                    : new ItemStack(aethericEngine);
         }
     };
 
@@ -103,7 +102,6 @@ public final class UTBlocks {
 
     @SubscribeEvent
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
-        thaumGenerator = make(new BlockThaumGenerator(), THAUM_GENERATOR);
         aethericEngine = make(new BlockAethericEngine(), AETHERIC_ENGINE);
         fluxCondenser = make(new BlockFluxCondenser(), FLUX_CONDENSER);
         resonantSplitter = make(new BlockResonantSplitter(), RESONANT_SPLITTER);
@@ -122,10 +120,12 @@ public final class UTBlocks {
                 .setRegistryName(UnboundTech.MODID, "photon_light")
                 .setTranslationKey(UnboundTech.MODID + ".photon_light");
         event.getRegistry().register(photonLight);
+        oldGenerator = new BlockOldGenerator()
+                .setRegistryName(UnboundTech.MODID, "thaum_generator")
+                .setTranslationKey(UnboundTech.MODID + "." + AETHERIC_ENGINE);
+        event.getRegistry().register(oldGenerator);
         event.getRegistry().registerAll(all());
 
-        GameRegistry.registerTileEntity(TileThaumGenerator.class,
-                new ResourceLocation(UnboundTech.MODID, THAUM_GENERATOR));
         GameRegistry.registerTileEntity(TileAethericEngine.class,
                 new ResourceLocation(UnboundTech.MODID, AETHERIC_ENGINE));
         GameRegistry.registerTileEntity(TileFluxCondenser.class,

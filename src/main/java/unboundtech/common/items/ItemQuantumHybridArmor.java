@@ -1,5 +1,6 @@
 package unboundtech.common.items;
 
+import ic2.api.item.IElectricItem;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.model.ModelBiped;
@@ -7,6 +8,7 @@ import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.item.EnumRarity;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.translation.I18n;
@@ -15,32 +17,70 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * ПРОТОТИП Квант-Гибридной брони (`quantum_hybrid_armour.md`) — внешний
- * вид двух эндгейм-путей для примерки, тот же приём, что у Нано-Таума.
+ * Квант-Гибридная броня (`quantum_hybrid_armour.md`), пока только облик.
  *
- * Редизайн по директиве владельца (ХФ-8): пути РАЗОШЛИСЬ базой и
- * силуэтом. Путь А (Пустотный) — база ModelRobe (балахон, капюшон,
- * юбка) + квантовые части сверху, максимально тяжёлый вид
- * ({@code ModelQuantVoidArmour}). Путь Б (Ихорный) — квант-подкладка
- * + 3D робы/шаровары/шапка с короной-антенной, ихор течёт по кванту
- * ({@code ModelQuantIchorArmour}). Разница читается по силуэту.
+ * Внешность выбрал владелец по эскизам (2026-12-26 и 27), роба и шаровары
+ * канона (ХФ-8) заменены: Пустотный путь — «Ходячий узел», Ихорный —
+ * «Механический змей».
  *
- * ⚠️ Механики T4 здесь НЕТ: ни ISpecialArmor 92 %, ни заряда, ни
- * полёта пути Б — придут с настоящей реализацией. Характеристики —
- * заглушки уровня примерки.
+ * ⚠️ Берёт заряд, чтобы были видны оба вида, с током и без него. Защиты,
+ * лечения и полёта по канону ещё нет, поэтому предметы скрыты из вкладки.
  */
-public class ItemQuantumHybridArmor extends ItemArmor {
+public class ItemQuantumHybridArmor extends ItemArmor implements IElectricItem {
+
+    private static final double CAPACITY = 20_000_000.0;
+    private static final double TRANSFER_LIMIT = 12_000.0;
+    private static final int TIER = 4;
+    /** Ниже этой доли огни мигают: заряд на исходе. */
+    private static final double LOW_CHARGE = 0.1;
+    private static final int BLINK_TICKS = 8;
 
     /** 0 — Пустотный (А), 1 — Ихорный (Б). */
     public final int path;
 
-    private ModelBiped modelThick;
-    private ModelBiped modelThin;
+    /** {@code ModelBiped} в поле безопасен для сервера: {@code ItemArmor} держит такие же. */
+    private ModelBiped model;
 
-    public ItemQuantumHybridArmor(ArmorMaterial material,
-                                  EntityEquipmentSlot slot, int path) {
+    public ItemQuantumHybridArmor(ArmorMaterial material, EntityEquipmentSlot slot, int path) {
         super(material, 0, slot);
         this.path = path;
+        this.setMaxDamage(0);
+        this.setNoRepair();
+    }
+
+    @Override
+    public boolean canProvideEnergy(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public double getMaxCharge(ItemStack stack) {
+        return CAPACITY;
+    }
+
+    @Override
+    public int getTier(ItemStack stack) {
+        return TIER;
+    }
+
+    @Override
+    public double getTransferLimit(ItemStack stack) {
+        return TRANSFER_LIMIT;
+    }
+
+    @Override
+    public boolean showDurabilityBar(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public double getDurabilityForDisplay(ItemStack stack) {
+        return 1.0 - Math.min(1.0, ItemNanoThaumArmor.charge(stack) / CAPACITY);
+    }
+
+    @Override
+    public EnumRarity getRarity(ItemStack stack) {
+        return EnumRarity.EPIC;
     }
 
     @Override
@@ -53,49 +93,21 @@ public class ItemQuantumHybridArmor extends ItemArmor {
 
     @Override
     @SideOnly(Side.CLIENT)
-    public ModelBiped getArmorModel(EntityLivingBase entityLiving, ItemStack itemStack,
-                                    EntityEquipmentSlot armorSlot, ModelBiped fallback) {
-        boolean isVoid = this.path == 0;
-        if (this.modelThick == null) {
-            this.modelThick = isVoid
-                    ? new unboundtech.client.model.ModelQuantVoidArmour(1.0f)
-                    : new unboundtech.client.model.ModelQuantIchorArmour(1.0f);
+    public ModelBiped getArmorModel(EntityLivingBase entity, ItemStack stack,
+                                    EntityEquipmentSlot slot, ModelBiped fallback) {
+        if (this.model == null) {
+            this.model = this.path == 0
+                    ? new unboundtech.client.model.ModelQuantVoidArmour()
+                    : new unboundtech.client.model.ModelQuantIchorArmour();
         }
-        if (this.modelThin == null) {
-            this.modelThin = isVoid
-                    ? new unboundtech.client.model.ModelQuantVoidArmour(0.5f)
-                    : new unboundtech.client.model.ModelQuantIchorArmour(0.5f);
-        }
-        // Пустота — конвенция ItemVoidRobeArmor: толстая для груди и
-        // ботинок, тонкая для капюшона и ног (юбка живёт в тонкой);
-        // Ихор — как нано: тонкая только для поножей
-        boolean thin = isVoid
-                ? armorSlot == EntityEquipmentSlot.HEAD
-                        || armorSlot == EntityEquipmentSlot.LEGS
-                : armorSlot == EntityEquipmentSlot.LEGS;
-        ModelBiped model = thin ? this.modelThin : this.modelThick;
-        model.bipedHead.showModel = armorSlot == EntityEquipmentSlot.HEAD;
-        model.bipedHeadwear.showModel = false;
-        // у Пустоты юбка робы висит на body — телу быть и для поножей
-        model.bipedBody.showModel = armorSlot == EntityEquipmentSlot.CHEST
-                || (isVoid && armorSlot == EntityEquipmentSlot.LEGS);
-        model.bipedRightArm.showModel = armorSlot == EntityEquipmentSlot.CHEST;
-        model.bipedLeftArm.showModel = armorSlot == EntityEquipmentSlot.CHEST;
-        model.bipedRightLeg.showModel = armorSlot == EntityEquipmentSlot.LEGS
-                || armorSlot == EntityEquipmentSlot.FEET;
-        model.bipedLeftLeg.showModel = armorSlot == EntityEquipmentSlot.LEGS
-                || armorSlot == EntityEquipmentSlot.FEET;
-        model.isSneak = entityLiving.isSneaking();
-        model.isRiding = entityLiving.isRiding();
-        model.isChild = entityLiving.isChild();
-        if (isVoid) {
-            ((unboundtech.client.model.ModelQuantVoidArmour) model)
-                    .prepareSlot(armorSlot);
+        double charge = ItemNanoThaumArmor.charge(stack);
+        boolean lit = charge > LOW_CHARGE * CAPACITY || entity.ticksExisted / BLINK_TICKS % 2 == 0;
+        if (this.path == 0) {
+            ((unboundtech.client.model.ModelQuantVoidArmour) this.model).prepare(slot, charge > 0, lit);
         } else {
-            ((unboundtech.client.model.ModelQuantIchorArmour) model)
-                    .prepareSlot(armorSlot);
+            ((unboundtech.client.model.ModelQuantIchorArmour) this.model).prepare(slot, charge > 0, lit);
         }
-        return model;
+        return this.model;
     }
 
     @Override

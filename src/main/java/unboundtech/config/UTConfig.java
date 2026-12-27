@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 import unboundtech.UTLog;
 import unboundtech.aspects.AspectFormula;
 import unboundtech.energy.EnergyCanon;
@@ -15,6 +16,9 @@ import unboundtech.module.UTModule;
  * Категории: [modules] — выключатели модулей, [energy] — курсы EnergyCanon.
  */
 public final class UTConfig {
+
+    /** 2 — удешевлён Расщепитель. */
+    private static final String VERSION = "2";
 
     private static final String CAT_MODULES = "modules";
     private static final String CAT_ENERGY = "energy";
@@ -28,8 +32,9 @@ public final class UTConfig {
     }
 
     public static void load(File file) {
-        config = new Configuration(file);
+        config = new Configuration(file, VERSION);
         config.load();
+        boolean outdated = file.exists() && !VERSION.equals(config.getLoadedConfigVersion());
 
         config.setCategoryComment(CAT_MODULES,
                 "Content modules. A module also requires its companion mod to be present "
@@ -44,7 +49,7 @@ public final class UTConfig {
                 + "('second law of thaumodynamics'); a WARN is logged if this config breaks it.");
         EnergyCanon.EU_PER_NODE_ASPECT_SELL = config.get(CAT_ENERGY,
                 "eu_per_node_aspect_generated", 2000,
-                "EU produced by the Thaumic Alternator per 1 unit of node vis (Ignis/Potentia).")
+                "EU produced by the Aetheric Engine per 1 unit drawn of node vis (Ignis/Potentia).")
                 .getInt(2000);
         EnergyCanon.EU_PER_NODE_ASPECT_BUY = config.get(CAT_ENERGY,
                 "eu_per_node_aspect_restored", 8000,
@@ -59,9 +64,12 @@ public final class UTConfig {
         EnergyCanon.EU_PER_FLUX_ESSENTIA = config.get(CAT_ENERGY, "eu_per_flux_essentia", 2000,
                 "Flux Condenser: EU per 1 Praecantatio essentia from the TC flux scrubber.")
                 .getInt(2000);
-        EnergyCanon.EU_PER_SPLIT = config.get(CAT_ENERGY, "eu_per_split", 6000,
-                "Resonant Splitter: EU per operation (1 compound -> both components).")
-                .getInt(6000);
+        Property split = config.get(CAT_ENERGY, "eu_per_split", 1200,
+                "Resonant Splitter: EU per operation (1 compound -> both components).");
+        if (outdated && split.getInt() == 6000) {   // прежнее значение по умолчанию
+            split.set(1200);
+        }
+        EnergyCanon.EU_PER_SPLIT = split.getInt(1200);
 
         config.setCategoryComment(CAT_ASPECTS,
                 "Aspect economy. Item aspects are derived from recipe components at runtime "
@@ -101,7 +109,7 @@ public final class UTConfig {
         OverclockRules.FLUX_PER_OVERHEAT = config.get(CAT_OVERCLOCK, "flux_per_overheat", 1,
                 "Flux gas blocks released above the machine per overheat event.").getInt(1);
 
-        if (config.hasChanged()) {
+        if (outdated || config.hasChanged()) {
             config.save();
         }
 

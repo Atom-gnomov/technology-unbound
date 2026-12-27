@@ -20,10 +20,10 @@ import unboundtech.UTLog;
  */
 public final class EnergyCanon {
 
-    /** Узел → EU: Таум-Генератор, EU за 1 ед. аспекта узла (Ignis/Potentia). */
+    /** Узел → EU: Эфирный Двигатель на спуске, EU за 1 ед. аспекта узла (Ignis/Potentia). */
     public static int EU_PER_NODE_ASPECT_SELL = 2_000;
 
-    /** EU → узел: Эфирный Двигатель, EU за 1 ед. аспекта узла. */
+    /** EU → узел: он же на подъёме, EU за 1 ед. аспекта узла. */
     public static int EU_PER_NODE_ASPECT_BUY = 8_000;
 
     /**
@@ -36,7 +36,7 @@ public final class EnergyCanon {
 
     /**
      * Вис в жезле → EU: Фокус Заряда (канон §3.1, строка 4). Вдвое хуже
-     * Таум-Генератора намеренно. Цикл EU → жезл → EU возвращает 10 %.
+     * Эфирного Двигателя намеренно. Цикл EU → жезл → EU возвращает 10 %.
      */
     public static int EU_PER_WAND_VIS_BACK = 1_000;
 
@@ -61,18 +61,20 @@ public final class EnergyCanon {
 
     /**
      * Резонансный Расщепитель (T3): EU за операцию «1 составной → оба
-     * компонента» (канон §3.4). Правило §5.1 карточки: цена обязана быть
-     * больше 2 × лучшего курса любого будущего стока эссенции.
+     * компонента» (канон §3.4). Удешевлён с 6 000 решением владельца
+     * (2026-12-27): 39 тиков по 32 EU, то есть полный ток LV. Нижняя граница —
+     * половина курса Конденсатора: иначе отщеплять Praecantatio ради тока
+     * стало бы выгоднее, чем бесплатной центрифугой.
      */
-    public static int EU_PER_SPLIT = 6_000;
+    public static int EU_PER_SPLIT = 1_200;
 
     /**
-     * Ёмкость буфера Таум-Генератора. Дублируется здесь намеренно: тайл нельзя
+     * Ёмкость буфера Эфирного Двигателя. Дублируется здесь намеренно: тайл нельзя
      * трогать из проверки конфига (она бежит в preInit, до реестра блоков), а
      * курс больше буфера делает машину мёртвой — условие «есть место под целую
      * порцию» не выполнится никогда.
      */
-    public static final int THAUM_GENERATOR_CAPACITY = 20_000;
+    public static final int AETHERIC_ENGINE_CAPACITY = 40_000;
 
     private EnergyCanon() {
     }
@@ -88,11 +90,16 @@ public final class EnergyCanon {
                     + "(round-trip > 25%). Perpetuum mobile possible — fix unboundtech.cfg.",
                     EU_PER_NODE_ASPECT_BUY, EU_PER_NODE_ASPECT_SELL);
         }
-        if (EU_PER_NODE_ASPECT_SELL > THAUM_GENERATOR_CAPACITY) {
+        if (EU_PER_NODE_ASPECT_SELL > AETHERIC_ENGINE_CAPACITY) {
             UTLog.warn("Energy config: one node aspect is worth {} EU, which does not fit the "
-                    + "Thaumic Alternator buffer ({} EU) — the machine would never start. "
+                    + "Aetheric Engine buffer ({} EU) — the machine would never start. "
                     + "Lower eu_per_node_aspect_generated or the machine stays dead.",
-                    EU_PER_NODE_ASPECT_SELL, THAUM_GENERATOR_CAPACITY);
+                    EU_PER_NODE_ASPECT_SELL, AETHERIC_ENGINE_CAPACITY);
+        }
+        if (2 * EU_PER_SPLIT < EU_PER_FLUX_ESSENTIA) {
+            UTLog.warn("Energy config: splitting an aspect costs {} EU, less than half of what the "
+                    + "Flux Condenser pays for one Praecantatio ({} EU) — splitting for power beats "
+                    + "the free centrifuge. Raise eu_per_split.", EU_PER_SPLIT, EU_PER_FLUX_ESSENTIA);
         }
         if (EU_PER_VIS < EU_PER_NODE_ASPECT_SELL) {
             UTLog.warn("Energy config: wand vis ({} EU) is cheaper than node vis ({} EU) — "

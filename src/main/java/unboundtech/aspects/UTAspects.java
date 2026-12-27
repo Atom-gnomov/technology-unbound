@@ -36,8 +36,6 @@ public final class UTAspects {
     public static void register() {
         int registered = 0;
         registered += registerTemperedTier();
-        registered += fromArcane(UTBlocks.thaumGenerator, UTRecipes.thaumGenerator,
-                AspectFormula.Process.MACHINE_ASSEMBLY, "thaum_generator");
         registered += fromArcane(UTBlocks.aethericEngine, UTRecipes.aethericEngine,
                 AspectFormula.Process.MACHINE_ASSEMBLY, "aetheric_engine");
         registered += fromArcane(UTBlocks.fluxCondenser, UTRecipesT3.fluxCondenser,
@@ -99,11 +97,6 @@ public final class UTAspects {
                 stack(ingot, 1), sticks(2));
         count += fromComponents(UTItems.temperedHoe, "tempered_hoe",
                 stack(ingot, 2), sticks(2));
-
-        // Ключ — из ОБЫЧНОГО таумия (§2 карточки: ему нужна гибкость живого
-        // металла). Шесть слитков, сетка ключа IC2.
-        count += fromComponents(UTItems.thaumiumWrench, "thaumium_wrench",
-                stack(thaumium, 6));
 
         // Чернильница: аспекты компонентов чужие (ТК и IC2), точный итог
         // печатается в лог — карточка держит лишь ожидаемый профиль.

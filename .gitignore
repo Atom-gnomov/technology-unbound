@@ -27,6 +27,9 @@ Thumbs.db
 # и в публичный репозиторий не попадают.
 src/main/resources/assets/unboundtech/textures/models/armor/nano_thaum_armor*.png
 src/main/resources/assets/unboundtech/textures/items/nano_thaum_*.png
+# то же для Квант-Гибридной брони: tools/gen_quantum_armour.py
+src/main/resources/assets/unboundtech/textures/models/armor/quant_*.png
+src/main/resources/assets/unboundtech/textures/items/quant_*.png
 tools/__pycache__/
 
 # Логи клиента

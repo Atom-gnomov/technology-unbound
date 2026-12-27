@@ -21,7 +21,7 @@ BLOCKS = os.path.join(os.path.dirname(HERE), "src", "main", "resources",
 
 # грань -> насколько сильно разгорается (разные машины светят по-разному)
 ACTIVE = {
-    "thaum_generator_front": 1.9,
+    "aetheric_engine_drawing": 1.9,
     "aetheric_engine_front": 1.9,
     "flux_condenser_front": 1.7,
     "resonant_splitter_front": 1.7,

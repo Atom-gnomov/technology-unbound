@@ -46,6 +46,7 @@ public class UnboundTech {
         unboundtech.common.entities.UTVillagers.register();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(
                 new unboundtech.common.world.WorldGenExileHut(), 100);
+        unboundtech.common.UTMigrations.register();
         MinecraftForge.EVENT_BUS.register(this);
     }
 

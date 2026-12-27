@@ -30,6 +30,9 @@ public class GuiCartridgeLine extends GuiMachine {
             this.bar(60, 54, 38, 5, filled / (double) TileCartridgeLine.BELT_SIZE, 0xC79A3E,
                     this.text("belt", filled, TileCartridgeLine.BELT_SIZE));
         }
+        if (!TileCartridgeLine.BELTS) {
+            return;
+        }
         this.button(0, 128, 24, 46, 14, this.text("mode.0"), !belt, this.text("mode.0.help"));
         this.button(1, 128, 42, 46, 14, this.text("mode.1"), belt, this.text("mode.1.help"));
     }

@@ -1,33 +1,63 @@
 {
   "variants": {
-    "active=false,facing=north": {
+    "active=false,drawing=false,facing=north": {
       "model": "unboundtech:aetheric_engine"
     },
-    "active=false,facing=east": {
+    "active=false,drawing=false,facing=east": {
       "model": "unboundtech:aetheric_engine",
       "y": 90
     },
-    "active=false,facing=south": {
+    "active=false,drawing=false,facing=south": {
       "model": "unboundtech:aetheric_engine",
       "y": 180
     },
-    "active=false,facing=west": {
+    "active=false,drawing=false,facing=west": {
       "model": "unboundtech:aetheric_engine",
       "y": 270
     },
-    "active=true,facing=north": {
+    "active=true,drawing=false,facing=north": {
       "model": "unboundtech:aetheric_engine_active"
     },
-    "active=true,facing=east": {
+    "active=true,drawing=false,facing=east": {
       "model": "unboundtech:aetheric_engine_active",
       "y": 90
     },
-    "active=true,facing=south": {
+    "active=true,drawing=false,facing=south": {
       "model": "unboundtech:aetheric_engine_active",
       "y": 180
     },
-    "active=true,facing=west": {
+    "active=true,drawing=false,facing=west": {
       "model": "unboundtech:aetheric_engine_active",
+      "y": 270
+    },
+    "active=false,drawing=true,facing=north": {
+      "model": "unboundtech:aetheric_engine_drawing"
+    },
+    "active=false,drawing=true,facing=east": {
+      "model": "unboundtech:aetheric_engine_drawing",
+      "y": 90
+    },
+    "active=false,drawing=true,facing=south": {
+      "model": "unboundtech:aetheric_engine_drawing",
+      "y": 180
+    },
+    "active=false,drawing=true,facing=west": {
+      "model": "unboundtech:aetheric_engine_drawing",
+      "y": 270
+    },
+    "active=true,drawing=true,facing=north": {
+      "model": "unboundtech:aetheric_engine_drawing_active"
+    },
+    "active=true,drawing=true,facing=east": {
+      "model": "unboundtech:aetheric_engine_drawing_active",
+      "y": 90
+    },
+    "active=true,drawing=true,facing=south": {
+      "model": "unboundtech:aetheric_engine_drawing_active",
+      "y": 180
+    },
+    "active=true,drawing=true,facing=west": {
+      "model": "unboundtech:aetheric_engine_drawing_active",
       "y": 270
     }
   }

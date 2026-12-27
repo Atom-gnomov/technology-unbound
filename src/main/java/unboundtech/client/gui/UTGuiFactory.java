@@ -16,7 +16,6 @@ import unboundtech.common.tiles.TileMachine;
 import unboundtech.common.tiles.TileMechanistMortar;
 import unboundtech.common.tiles.TileResonantSplitter;
 import unboundtech.common.tiles.TileSingulator;
-import unboundtech.common.tiles.TileThaumGenerator;
 
 /** Какой экран у какой машины. */
 @SideOnly(Side.CLIENT)
@@ -26,7 +25,6 @@ public final class UTGuiFactory {
             SCREENS = new HashMap<>();
 
     static {
-        SCREENS.put(TileThaumGenerator.class, GuiThaumGenerator::new);
         SCREENS.put(TileAethericEngine.class, GuiAethericEngine::new);
         SCREENS.put(TileFluxCondenser.class, GuiFluxCondenser::new);
         SCREENS.put(TileResonantSplitter.class, GuiResonantSplitter::new);

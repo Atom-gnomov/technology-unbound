@@ -52,8 +52,8 @@ public final class UTResearch {
     public static final String TEMPERED_TOOLS = "TEMPERED_TOOLS";
     public static final String ELECTRIC_SCRIBING = "ELECTRIC_SCRIBING";
     /** Фаза 3а: конвертеры (спека phase3_converters_spec.md §3). */
-    public static final String VIS_TO_EU_GENERATOR = "VIS_TO_EU_GENERATOR";
-    public static final String EU_TO_VIS_ENGINE = "EU_TO_VIS_ENGINE";
+    /** Ключ прежнего Таум-Генератора: он изучен у всех, кто дошёл до двигателя. */
+    public static final String AETHERIC_ENGINE = "VIS_TO_EU_GENERATOR";
     public static final String LORE_RESONANCE_LIMITS = "LORE_RESONANCE_LIMITS";
     /** Сводка курсов и темпов — справочник игрока, все числа в одном месте. */
     public static final String THAUMODYNAMIC_TABLES = "THAUMODYNAMIC_TABLES";
@@ -237,31 +237,31 @@ public final class UTResearch {
      * Исследования фазы 3а (конвертеры). Вызывается ПОСЛЕ {@link #register()}
      * и после регистрации рецептов: страницы показывают объекты рецептов
      * напрямую, поэтому карта ConfigResearch.recipes не нужна.
-     *
-     * Родитель двигателя — сам генератор, а не INTRO: генератор и так растёт
-     * из INTRO, а прямая линия через пол-вкладки только запутывала бы схему
-     * (спека §3 требует лишь «требует VIS_TO_EU_GENERATOR»).
      */
     public static void registerConverters() {
-        ResearchItem generator = new ResearchItem(
-                VIS_TO_EU_GENERATOR, CATEGORY,
+        new ResearchItem(
+                AETHERIC_ENGINE, CATEGORY,
                 // complexity 3: §2.4 канона отводит тройку конвертерам
-                // («всё, что меняет правила игры»); было 2.
-                // 28 единиц: T3 по §2.2 (25–35); было 24 — ниже границы.
+                // («всё, что меняет правила игры»). 28 единиц: T3 по §2.2.
                 new AspectList().add(Aspect.ENERGY, 10).add(Aspect.MECHANISM, 8)
-                        .add(Aspect.MAGIC, 6).add(Aspect.FIRE, 4),
+                        .add(Aspect.AURA, 6).add(Aspect.EXCHANGE, 4),
                 4, -2, 3,
-                new ItemStack(unboundtech.common.UTBlocks.thaumGenerator))
-                // Родитель по канону (03_progression §3): корпус конвертера —
-                // закалённый таумий, значит гейт T2 стоит перед гейтом T3.
-                // Заглушка ORE_MACERATION (T1_T4_audit А-7) снята.
+                new ItemStack(unboundtech.common.UTBlocks.aethericEngine))
+                // Корпус конвертера — закалённый таумий, значит гейт T2
+                // стоит перед гейтом T3 (03_progression §3).
                 .setParents(TEMPERED_THAUMIUM)
                 .setPages(pagesWithRecipe(
-                        unboundtech.common.UTRecipes.thaumGenerator,
-                        new ResearchPage("unboundtech.research_page.VIS_TO_EU_GENERATOR.1"),
-                        new ResearchPage("unboundtech.research_page.VIS_TO_EU_GENERATOR.2"),
-                        new ResearchPage("unboundtech.research_page.VIS_TO_EU_GENERATOR.3")));
-        generator.registerResearchItem();
+                        unboundtech.common.UTRecipes.aethericEngine,
+                        new ResearchPage("unboundtech.research_page.AETHERIC_ENGINE.1"),
+                        new ResearchPage("unboundtech.research_page.AETHERIC_ENGINE.2"),
+                        new ResearchPage("unboundtech.research_page.AETHERIC_ENGINE.3"),
+                        new ResearchPage("unboundtech.research_page.AETHERIC_ENGINE.4"),
+                        new ResearchPage("unboundtech.research_page.AETHERIC_ENGINE.5")))
+                .registerResearchItem();
+
+        // Ключ прежнего второго конвертера: без него стол исследований падает
+        // на записке, оставшейся в старом мире. Во вкладке его не видно.
+        new ResearchItem("EU_TO_VIS_ENGINE", CATEGORY).registerResearchItem();
 
         new ResearchItem(
                 LORE_RESONANCE_LIMITS, CATEGORY,
@@ -270,24 +270,9 @@ public final class UTResearch {
                 new ItemStack(net.minecraft.init.Items.BOOK))
                 .setRound()
                 .setSecondary()
-                .setParents(VIS_TO_EU_GENERATOR)
+                .setParents(AETHERIC_ENGINE)
                 .setPages(new ResearchPage(
                         "unboundtech.research_page.LORE_RESONANCE_LIMITS.1"))
-                .registerResearchItem();
-
-        new ResearchItem(
-                EU_TO_VIS_ENGINE, CATEGORY,
-                // complexity 3 — как у генератора, оба конвертера (§2.4).
-                new AspectList().add(Aspect.ENERGY, 10).add(Aspect.AURA, 8)
-                        .add(Aspect.EXCHANGE, 6).add(Aspect.ORDER, 4),
-                6, -1, 3,
-                new ItemStack(unboundtech.common.UTBlocks.aethericEngine))
-                .setParents(VIS_TO_EU_GENERATOR)
-                .setPages(pagesWithRecipe(
-                        unboundtech.common.UTRecipes.aethericEngine,
-                        new ResearchPage("unboundtech.research_page.EU_TO_VIS_ENGINE.1"),
-                        new ResearchPage("unboundtech.research_page.EU_TO_VIS_ENGINE.2"),
-                        new ResearchPage("unboundtech.research_page.EU_TO_VIS_ENGINE.3")))
                 .registerResearchItem();
 
         // Справочник: все курсы, темпы и сравнение с обычным топливом IC2
@@ -298,11 +283,11 @@ public final class UTResearch {
                 THAUMODYNAMIC_TABLES, CATEGORY,
                 new AspectList().add(Aspect.ORDER, 5).add(Aspect.MIND, 5)
                         .add(Aspect.ENERGY, 3),
-                8, -1, 1,
+                6, -1, 1,
                 new ItemStack(net.minecraft.init.Items.PAPER))
                 .setRound()
                 .setSecondary()
-                .setParents(EU_TO_VIS_ENGINE)
+                .setParents(AETHERIC_ENGINE)
                 .setPages(
                         new ResearchPage("unboundtech.research_page.THAUMODYNAMIC_TABLES.1"),
                         new ResearchPage("unboundtech.research_page.THAUMODYNAMIC_TABLES.2"),
@@ -608,7 +593,7 @@ public final class UTResearch {
                         .add(Aspect.MAGIC, 10).add(Aspect.EXCHANGE, 8),
                 10, -1, 2,
                 new ItemStack(unboundtech.common.UTItems.voidIridium))
-                .setParents(EU_TO_VIS_ENGINE, TEMPERED_THAUMIUM)
+                .setParents(AETHERIC_ENGINE, TEMPERED_THAUMIUM)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.VOID_IRIDIUM.1"),
                         new ResearchPage("unboundtech.research_page.VOID_IRIDIUM.2"),
@@ -670,7 +655,7 @@ public final class UTResearch {
                         .add(Aspect.MAGIC, 10).add(Aspect.ENERGY, 8),
                 8, 1, 3,
                 new ItemStack(unboundtech.common.UTItems.nanoThaumChestplate))
-                .setParents(EU_TO_VIS_ENGINE)
+                .setParents(AETHERIC_ENGINE)
                 .setParentsHidden(TEMPERED_ARMOR, "ARMORFORTRESS", "GOGGLES",
                         "BOOTSTRAVELLER", "VOIDMETAL")
                 .setPages(pages(nanoPages))
@@ -699,7 +684,7 @@ public final class UTResearch {
                         .add(Aspect.MAGIC, 6),
                 4, -8, 1,
                 new ItemStack(unboundtech.common.UTItems.chargedSpark))
-                .setParents(VIS_TO_EU_GENERATOR)
+                .setParents(AETHERIC_ENGINE)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.TECHNO_SPIRITS.1"),
                         new ResearchPage("unboundtech.research_page.TECHNO_SPIRITS.2"),
@@ -713,7 +698,7 @@ public final class UTResearch {
                         .add(Aspect.MECHANISM, 8),
                 8, -4, 2,
                 new ItemStack(unboundtech.common.UTItems.focusCharge))
-                .setParents(VIS_TO_EU_GENERATOR)
+                .setParents(AETHERIC_ENGINE)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.FOCUS_CHARGE.1"),
                         new ResearchPage("unboundtech.research_page.FOCUS_CHARGE.2"),
@@ -730,7 +715,7 @@ public final class UTResearch {
                         .add(Aspect.MAGIC, 10),
                 6, -7, 2,
                 new ItemStack(unboundtech.common.UTItems.ringFrame))
-                .setParents(EU_TO_VIS_ENGINE)
+                .setParents(AETHERIC_ENGINE)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.SCHEMA_RINGS.1"),
                         new ResearchPage("unboundtech.research_page.SCHEMA_RINGS.2"),
@@ -790,7 +775,7 @@ public final class UTResearch {
 
     /**
      * Страницы записи о материале: лор, затем ОБА пути (§6 карточки — игрок
-     * сразу видит, что путей два), затем ключ, который идёт в комплекте.
+     * сразу видит, что путей два).
      *
      * ⚠️ Путь А показан текстом, а не страницей рецепта: рецепт доменной печи
      * живёт в реестре IC2, а {@code ResearchPage} умеет только рецепты ТК и
@@ -803,8 +788,7 @@ public final class UTResearch {
                 new ResearchPage("unboundtech.research_page.TEMPERED_THAUMIUM.3"),
                 unboundtech.common.UTRecipesT2.temperedCrucible == null
                         ? null
-                        : new ResearchPage(unboundtech.common.UTRecipesT2.temperedCrucible),
-                recipePage(unboundtech.common.UTCrafting.wrench));
+                        : new ResearchPage(unboundtech.common.UTRecipesT2.temperedCrucible));
     }
 
     private static ResearchPage recipePage(net.minecraft.item.crafting.IRecipe recipe) {

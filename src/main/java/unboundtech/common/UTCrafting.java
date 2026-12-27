@@ -49,7 +49,6 @@ public final class UTCrafting {
     public static IRecipe shovel;
     public static IRecipe hoe;
 
-    public static IRecipe wrench;
     public static IRecipe scribingTools;
     public static IRecipe vaultCasing;
     public static IRecipe casingRecipe;
@@ -88,11 +87,6 @@ public final class UTCrafting {
                 "X", "S", "S", 'X', ingot, 'S', stick);
         hoe = shaped(event, UTItems.TEMPERED_HOE, UTItems.temperedHoe,
                 "XX", " S", " S", 'X', ingot, 'S', stick);
-
-        // --- Таумиевый ключ: сетка ключа IC2, но из ОБЫЧНОГО таумия
-        // (`thaumium_wrench.md` §2: ключу нужна гибкость живого металла) ---
-        wrench = shaped(event, UTItems.THAUMIUM_WRENCH, UTItems.thaumiumWrench,
-                "T T", "TTT", " T ", 'T', UTItems.ORE_THAUMIUM);
 
         // --- Корпус Накопителя (`essentia_vault.md` §6): 4 закалённых
         // таумия + корпус машины IC2 -> 4 шт. Обычный верстак: корпуса —

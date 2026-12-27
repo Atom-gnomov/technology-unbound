@@ -4,7 +4,7 @@
     "particle": "unboundtech:blocks/machine_side",
     "down": "unboundtech:blocks/machine_bottom",
     "up": "unboundtech:blocks/machine_top",
-    "north": "unboundtech:blocks/thaum_generator_front_active",
+    "north": "unboundtech:blocks/aetheric_engine_drawing_active",
     "south": "unboundtech:blocks/machine_side",
     "east": "unboundtech:blocks/machine_side",
     "west": "unboundtech:blocks/machine_side"

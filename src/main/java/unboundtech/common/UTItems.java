@@ -27,7 +27,6 @@ import unboundtech.common.items.ItemQuantumHybridArmor;
 import unboundtech.common.items.ItemTemperedArmor;
 import unboundtech.common.items.ItemThaumicOverclocker;
 import unboundtech.common.items.ItemTemperedTools;
-import unboundtech.common.items.ItemThaumiumWrench;
 import unboundtech.common.items.ItemUTResource;
 
 /**
@@ -50,7 +49,6 @@ public final class UTItems {
     public static final String TEMPERED_AXE = "tempered_axe";
     public static final String TEMPERED_SHOVEL = "tempered_shovel";
     public static final String TEMPERED_HOE = "tempered_hoe";
-    public static final String THAUMIUM_WRENCH = "thaumium_wrench";
     public static final String ELECTRIC_SCRIBING = "electric_scribing_tools";
     /** T3: сгущённый флюкс, сырьё флюкс-патрона (`flux_condenser.md` §4.2). */
     public static final String FLUX_CHARGE = "flux_charge";
@@ -125,7 +123,6 @@ public final class UTItems {
     public static Item temperedAxe;
     public static Item temperedShovel;
     public static Item temperedHoe;
-    public static Item thaumiumWrench;
     public static Item electricScribingTools;
     public static Item fluxCharge;
     public static Item thaumicOverclocker;
@@ -194,7 +191,6 @@ public final class UTItems {
         temperedShovel = make(new ItemTemperedTools.Spade(TOOL_MATERIAL), TEMPERED_SHOVEL);
         temperedHoe = make(new ItemTemperedTools.Hoe(TOOL_MATERIAL), TEMPERED_HOE);
 
-        thaumiumWrench = make(new ItemThaumiumWrench(), THAUMIUM_WRENCH);
         electricScribingTools = make(new ItemElectricScribingTools(), ELECTRIC_SCRIBING);
         fluxCharge = make(new ItemFluxCharge(), FLUX_CHARGE);
         thaumicOverclocker = make(new ItemThaumicOverclocker(), THAUMIC_OVERCLOCKER);
@@ -258,6 +254,13 @@ public final class UTItems {
         ringDrive = make(new ItemSchemaRing(ItemSchemaRing.Variant.DRIVE), RING_DRIVE);
         ringStride = make(new ItemSchemaRing(ItemSchemaRing.Variant.STRIDE), RING_STRIDE);
         ringBrace = make(new ItemSchemaRing(ItemSchemaRing.Variant.BRACE), RING_BRACE);
+
+        // Ещё не готовы: в мире выдаются командой, во вкладке и JEI их нет.
+        for (Item unfinished : new Item[]{cartridgeBelt,
+                quantVoidHelmet, quantVoidChestplate, quantVoidLeggings, quantVoidBoots,
+                quantIchorHelmet, quantIchorChestplate, quantIchorLeggings, quantIchorBoots}) {
+            unfinished.setCreativeTab(null);
+        }
 
         event.getRegistry().registerAll(all());
     }
@@ -337,7 +340,7 @@ public final class UTItems {
                 temperedIngot,
                 temperedHelmet, temperedChestplate, temperedLeggings, temperedBoots,
                 temperedSword, temperedPickaxe, temperedAxe, temperedShovel, temperedHoe,
-                thaumiumWrench, electricScribingTools, fluxCharge, thaumicOverclocker,
+                electricScribingTools, fluxCharge, thaumicOverclocker,
                 nanoThaumHelmet, nanoThaumChestplate, nanoThaumLeggings, nanoThaumBoots,
                 quantVoidHelmet, quantVoidChestplate, quantVoidLeggings, quantVoidBoots,
                 quantIchorHelmet, quantIchorChestplate, quantIchorLeggings, quantIchorBoots,
