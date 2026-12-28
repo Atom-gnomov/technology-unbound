@@ -62,9 +62,11 @@ public final class UTItems {
     public static final String CARTRIDGE_ILLUMINATING = "cartridge_illuminating";
     public static final String FLUX_REVOLVER = "flux_revolver";
     public static final String FLUX_ARQUEBUS = "flux_arquebus";
+    public static final String FLUX_MACHINEGUN = "flux_machinegun";
     public static final String CARTRIDGE_VIS = "cartridge_vis";
     public static final String CARTRIDGE_FLUX = "cartridge_flux";
     public static final String CARTRIDGE_BALL = "cartridge_ball";
+    public static final String CARTRIDGE_SPARK = "cartridge_spark";
     public static final String VOID_IRIDIUM = "void_iridium";
     public static final String IRIDIUM_WAND_CAP = "iridium_wand_cap";
     public static final String VIS_EDGE = "vis_edge";
@@ -145,9 +147,11 @@ public final class UTItems {
     public static Item cartridgeIlluminating;
     public static Item fluxRevolver;
     public static Item fluxArquebus;
+    public static Item fluxMachinegun;
     public static Item cartridgeVis;
     public static Item cartridgeFlux;
     public static Item cartridgeBall;
+    public static Item cartridgeSpark;
     public static Item voidIridium;
     public static Item iridiumWandCap;
     public static Item visEdge;
@@ -247,21 +251,22 @@ public final class UTItems {
                 CARTRIDGE_BELT);
         fluxRevolver = make(new ItemFluxRevolver(), FLUX_REVOLVER);
         fluxArquebus = make(new ItemFluxArquebus(), FLUX_ARQUEBUS);
+        fluxMachinegun = make(new unboundtech.common.items.ItemFluxMachinegun(), FLUX_MACHINEGUN);
         cartridgeVis = make(new ItemCartridge(
                 unboundtech.common.entities.EntityFluxBullet.TYPE_VIS,
                 "unboundtech.tooltip.cartridge_vis"), CARTRIDGE_VIS);
         cartridgeFlux = make(new ItemCartridge(
                 unboundtech.common.entities.EntityFluxBullet.TYPE_FLUX,
                 "unboundtech.tooltip.cartridge_flux"), CARTRIDGE_FLUX);
+        cartridgeSpark = make(new ItemCartridge(
+                unboundtech.common.entities.EntityFluxBullet.TYPE_SPARK,
+                "unboundtech.tooltip.cartridge_spark"), CARTRIDGE_SPARK);
         focusCharge = make(new ItemFocusCharge(), FOCUS_CHARGE);
         chargedSpark = make(new ItemChargedSpark(), CHARGED_SPARK);
         ringFrame = make(new ItemSchemaRing(ItemSchemaRing.Variant.FRAME), RING_FRAME);
         ringDrive = make(new ItemSchemaRing(ItemSchemaRing.Variant.DRIVE), RING_DRIVE);
         ringStride = make(new ItemSchemaRing(ItemSchemaRing.Variant.STRIDE), RING_STRIDE);
         ringBrace = make(new ItemSchemaRing(ItemSchemaRing.Variant.BRACE), RING_BRACE);
-
-        // Лента ждёт пулемёта: в мире выдаётся командой, во вкладке и JEI её нет.
-        cartridgeBelt.setCreativeTab(null);
 
         event.getRegistry().registerAll(all());
     }
@@ -309,6 +314,13 @@ public final class UTItems {
                         .add(thaumcraft.api.aspects.Aspect.METAL, 10)
                         .add(thaumcraft.api.aspects.Aspect.MECHANISM, 6)
                         .add(thaumcraft.api.aspects.Aspect.MAGIC, 5));
+        // Пулемёт (`flux_machinegun.md` §7): профиль тоже ручной.
+        thaumcraft.api.ThaumcraftApi.registerObjectTag(new ItemStack(fluxMachinegun),
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.WEAPON, 16)
+                        .add(thaumcraft.api.aspects.Aspect.METAL, 12)
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 10)
+                        .add(thaumcraft.api.aspects.Aspect.MOTION, 6));
         thaumcraft.api.ThaumcraftApi.registerObjectTag(new ItemStack(fluxRevolver),
                 new thaumcraft.api.aspects.AspectList()
                         .add(thaumcraft.api.aspects.Aspect.METAL, 8)
@@ -324,6 +336,7 @@ public final class UTItems {
             case 2: return cartridgeVis;
             case 3: return cartridgeFlux;
             case 4: return cartridgeBall;
+            case 5: return cartridgeSpark;
             default: return cartridgeIncendiary;
         }
     }
@@ -346,7 +359,7 @@ public final class UTItems {
                 quantVoidHelmet, quantVoidChestplate, quantVoidLeggings, quantVoidBoots,
                 quantIchorHelmet, quantIchorChestplate, quantIchorLeggings, quantIchorBoots,
                 casing, cartridgeIncendiary, cartridgeIlluminating, fluxRevolver,
-                fluxArquebus, cartridgeVis, cartridgeFlux, cartridgeBall,
+                fluxArquebus, fluxMachinegun, cartridgeVis, cartridgeFlux, cartridgeBall, cartridgeSpark,
                 voidIridium, iridiumWandCap, visEdge, cartridgeBelt,
                 resonanceAmulet, teslaGirdle,
                 focusCharge, chargedSpark, ringFrame, ringDrive, ringStride, ringBrace,

@@ -25,7 +25,7 @@ public class ModelQuantVoidArmour extends ModelQuantumArmour {
     @Override
     protected void drawPass(int pass, float scale) {
         int index = 0;
-        for (ArmourMesh.Bone bone : this.mesh().bones) {
+        for (BakedMesh.Bone bone : this.mesh().bones) {
             index++;
             if (bone.slot != this.slot || !bone.has(pass)) {
                 continue;
@@ -33,7 +33,7 @@ public class ModelQuantVoidArmour extends ModelQuantumArmour {
             boolean still = Arrays.equals(bone.dock, bone.fly);   // поддоспешник, пояс, манжеты
             float e = still ? 0.0F : this.openness((index % 5) * 0.18F);
             float glow = still ? this.openness() : e;
-            if (pass != ArmourMesh.SOLID) {
+            if (pass != BakedMesh.SOLID) {
                 float breath = bone.name.equals("core") ? 1.0F
                         : 0.90F + 0.10F * wave(this.time * 0.09F + index * 0.7F);
                 GlStateManager.color(1.0F, 1.0F, 1.0F, glow * breath);
@@ -47,7 +47,7 @@ public class ModelQuantVoidArmour extends ModelQuantumArmour {
         }
     }
 
-    private void pose(ArmourMesh.Bone bone, float e, int index) {
+    private void pose(BakedMesh.Bone bone, float e, int index) {
         boolean core = bone.name.equals("core") || bone.name.equals("shell");
         if (bone.name.startsWith("halo")) {
             float spin = MathHelper.wrapDegrees(this.motion.spin);
@@ -95,7 +95,7 @@ public class ModelQuantVoidArmour extends ModelQuantumArmour {
     /** Мягкий свет у каждого сегмента нимба и у щели маски. */
     private void haloLight(float e, float scale) {
         int index = 0;
-        for (ArmourMesh.Bone bone : this.mesh().bones) {
+        for (BakedMesh.Bone bone : this.mesh().bones) {
             index++;
             if (bone.slot == 0 && bone.name.startsWith("halo")) {
                 this.enterPart(bone.part, 1.0F, scale);

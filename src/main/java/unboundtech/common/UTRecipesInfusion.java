@@ -55,6 +55,33 @@ public final class UTRecipesInfusion {
      * вершине оружейной ветки. Центр — продвинутый корпус машины IC2,
      * аркебуза расходуется.
      */
+    /** Флюкс-Пулемёт (`flux_machinegun.md` §6). Аркебуза годится и потёртая. */
+    public static InfusionRecipe registerFluxMachinegun() {
+        ItemStack fibre = IC2Handles.item("crafting", "carbon_fibre");
+        ItemStack circuit = IC2Handles.item("crafting", "advanced_circuit");
+        if (fibre.isEmpty() || circuit.isEmpty()) {
+            UTLog.warn("Flux Machinegun recipe skipped: IC2 parts not found");
+            return null;
+        }
+        InfusionRecipe recipe = new unboundtech.common.crafting.RecipeMachinegun(
+                UTResearch.FLUX_MACHINEGUN,
+                new ItemStack(UTItems.fluxMachinegun),
+                9,
+                new AspectList().add(Aspect.WEAPON, 56).add(Aspect.MECHANISM, 40)
+                        .add(Aspect.FIRE, 28).add(Aspect.MAGIC, 26),
+                new ItemStack(UTItems.fluxArquebus, 1,
+                        net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE),
+                new ItemStack[]{
+                        new ItemStack(UTItems.voidIridium),
+                        fibre,
+                        circuit,
+                        new ItemStack(UTItems.temperedIngot),
+                        fibre.copy(),
+                });
+        ThaumcraftApi.getCraftingRecipes().add(recipe);
+        return recipe;
+    }
+
     public static InfusionRecipe registerMechanistMortar() {
         ItemStack casing = IC2Handles.item("resource", "advanced_machine");
         ItemStack iridium = IC2Handles.item("crafting", "iridium");
@@ -425,7 +452,7 @@ public final class UTRecipesInfusion {
     private static InfusionRecipe armourInfusion(String research, net.minecraft.item.Item result,
                                                  int instability, AspectList aspects,
                                                  ItemStack central, ItemStack... pedestals) {
-        InfusionRecipe recipe = new unboundtech.common.crafting.RecipeArmourInfusion(
+        InfusionRecipe recipe = new unboundtech.common.crafting.RecipeUpgradeInfusion(
                 research, new ItemStack(result), instability, aspects, central, pedestals);
         ThaumcraftApi.getCraftingRecipes().add(recipe);
         return recipe;

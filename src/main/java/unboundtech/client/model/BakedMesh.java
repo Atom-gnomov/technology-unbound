@@ -16,22 +16,22 @@ import unboundtech.UTLog;
 import unboundtech.UnboundTech;
 
 /**
- * Сетка брони, запечённая {@code tools/gen_quantum_armour.py} из эскиза.
- *
- * Единица — воксель, y вверх, ступни в нуле, перёд смотрит в -z. Деталь —
- * жёсткий кусок с двумя позами: без заряда и с зарядом.
+ * Сетка из файла: броня из {@code tools/gen_quantum_armour.py}, пулемёт из
+ * {@code tools/gen_machinegun.py}. Деталь — жёсткий кусок; у брони у неё две
+ * позы, без заряда и с зарядом, и там единица — воксель, y вверх, ступни в
+ * нуле, перёд смотрит в -z.
  */
 @SideOnly(Side.CLIENT)
-final class ArmourMesh {
+public final class BakedMesh {
 
     /** Проходы: обычный, свечение поверх него, полупрозрачное сияние. */
-    static final int SOLID = 0;
-    static final int GLOW = 1;
+    public static final int SOLID = 0;
+    public static final int GLOW = 1;
     static final int GHOST = 2;
 
     private static final int MAGIC = 0x55544D31;
 
-    static final class Bone {
+    public static final class Bone {
         String name;
         /** 0 шлем, 1 нагрудник, 2 поножи, 3 ботинки. */
         int slot;
@@ -43,7 +43,7 @@ final class ArmourMesh {
         private final int[] lists = {-1, -1, -1};
 
         /** Пусто ли в этом проходе; рисует деталь там, где сейчас стоит матрица. */
-        boolean draw(int pass) {
+        public boolean draw(int pass) {
             if (this.lists[pass] < 0) {
                 return false;
             }
@@ -57,31 +57,30 @@ final class ArmourMesh {
     }
 
     final List<Bone> bones = new ArrayList<>();
-    final ResourceLocation texture;
-    final ResourceLocation glow;
+    public final ResourceLocation texture;
+    public final ResourceLocation glow;
 
-    ArmourMesh(String name) {
-        this.texture = new ResourceLocation(UnboundTech.MODID,
-                "textures/models/armor/" + name + ".png");
+    /** Пути внутри {@code models} и {@code textures/models}, без расширения. */
+    public BakedMesh(String mesh, String atlas) {
+        this.texture = new ResourceLocation(UnboundTech.MODID, "textures/models/" + atlas + ".png");
         this.glow = new ResourceLocation(UnboundTech.MODID,
-                "textures/models/armor/" + name + "_glow.png");
-        ResourceLocation file = new ResourceLocation(UnboundTech.MODID,
-                "models/armor/" + name + ".bin");
+                "textures/models/" + atlas + "_glow.png");
+        ResourceLocation file = new ResourceLocation(UnboundTech.MODID, "models/" + mesh + ".bin");
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(
                 Minecraft.getMinecraft().getResourceManager().getResource(file).getInputStream()))) {
             if (in.readInt() != MAGIC) {
-                throw new IOException("not an armour mesh");
+                throw new IOException("not a mesh");
             }
             for (int left = in.readInt(); left > 0; left--) {
                 this.bones.add(read(in));
             }
         } catch (IOException e) {
-            UTLog.warn("Armour mesh {} is unreadable, the armour will be invisible: {}",
+            UTLog.warn("Mesh {} is unreadable, the model will be invisible: {}",
                     file, e.toString());
         }
     }
 
-    Bone bone(String name) {
+    public Bone bone(String name) {
         for (Bone bone : this.bones) {
             if (bone.name.equals(name)) {
                 return bone;

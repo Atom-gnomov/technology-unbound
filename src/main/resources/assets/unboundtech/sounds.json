@@ -26,6 +26,35 @@
       }
     ]
   },
+  "machinegun_shot": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "unboundtech:revolver_shot",
+        "pitch": 0.78,
+        "volume": 0.9
+      },
+      {
+        "name": "unboundtech:revolver_shot",
+        "pitch": 0.82,
+        "volume": 0.9
+      },
+      {
+        "name": "unboundtech:revolver_shot",
+        "pitch": 0.86,
+        "volume": 0.85
+      }
+    ]
+  },
+  "machinegun_reload": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "unboundtech:revolver_reload",
+        "pitch": 0.7
+      }
+    ]
+  },
   "mortar_fire": {
     "category": "block",
     "sounds": [

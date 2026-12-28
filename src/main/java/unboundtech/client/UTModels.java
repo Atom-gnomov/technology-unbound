@@ -25,32 +25,30 @@ public final class UTModels {
     }
 
     /**
-     * Аркебуза: обёртка модели пишет TransformType до TEISR-рендера —
-     * анимации отдачи/шомпола положены только в руках (ТЗ п.1).
+     * Аркебуза и пулемёт: обёртка модели пишет TransformType до
+     * TEISR-рендера, потому что движение положено только в руках.
      */
     @SubscribeEvent
     @SideOnly(Side.CLIENT)
     public static void onModelBake(net.minecraftforge.client.event.ModelBakeEvent event) {
-        ModelResourceLocation key = new ModelResourceLocation(
-                UTItems.fluxArquebus.getRegistryName(), "inventory");
-        net.minecraft.client.renderer.block.model.IBakedModel base =
-                event.getModelRegistry().getObject(key);
-        if (base != null) {
-            event.getModelRegistry().putObject(key, new PerspectiveCapture(base));
+        for (Item gun : new Item[]{UTItems.fluxArquebus, UTItems.fluxMachinegun}) {
+            ModelResourceLocation key = new ModelResourceLocation(
+                    gun.getRegistryName(), "inventory");
+            net.minecraft.client.renderer.block.model.IBakedModel base =
+                    event.getModelRegistry().getObject(key);
+            if (base != null) {
+                event.getModelRegistry().putObject(key, new PerspectiveCapture(base));
+            }
         }
     }
 
     @SubscribeEvent
     @SideOnly(Side.CLIENT)
     public static void registerModels(ModelRegistryEvent event) {
-        // Снаряд револьвера: рендер вращающейся иконки патрона.
         net.minecraftforge.fml.client.registry.RenderingRegistry
                 .registerEntityRenderingHandler(
                         unboundtech.common.entities.EntityFluxBullet.class,
-                        manager -> new net.minecraft.client.renderer.entity.RenderSnowball<>(
-                                manager, UTItems.cartridgeIncendiary,
-                                net.minecraft.client.Minecraft.getMinecraft()
-                                        .getRenderItem()));
+                        RenderFluxBullet::new);
         net.minecraftforge.fml.client.registry.RenderingRegistry
                 .registerEntityRenderingHandler(
                         unboundtech.common.entities.EntityTechnoSpirit.class,
@@ -70,6 +68,8 @@ public final class UTModels {
                 new RenderFluxRevolver());
         UTItems.fluxArquebus.setTileEntityItemStackRenderer(
                 new RenderFluxArquebus());
+        UTItems.fluxMachinegun.setTileEntityItemStackRenderer(
+                new RenderFluxMachinegun());
         for (Block block : UTBlocks.all()) {
             Item item = Item.getItemFromBlock(block);
             ModelLoader.setCustomModelResourceLocation(item, 0,

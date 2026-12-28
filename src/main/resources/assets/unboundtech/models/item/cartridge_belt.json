@@ -1,6 +1,38 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "unboundtech:items/cartridge_belt"
-  }
+    "layer0": "unboundtech:items/cartridge_belt_incendiary"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "unboundtech:type": 1
+      },
+      "model": "unboundtech:item/cartridge_belt_illuminating"
+    },
+    {
+      "predicate": {
+        "unboundtech:type": 2
+      },
+      "model": "unboundtech:item/cartridge_belt_vis"
+    },
+    {
+      "predicate": {
+        "unboundtech:type": 3
+      },
+      "model": "unboundtech:item/cartridge_belt_flux"
+    },
+    {
+      "predicate": {
+        "unboundtech:type": 4
+      },
+      "model": "unboundtech:item/cartridge_belt_ball"
+    },
+    {
+      "predicate": {
+        "unboundtech:type": 5
+      },
+      "model": "unboundtech:item/cartridge_belt_spark"
+    }
+  ]
 }

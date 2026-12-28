@@ -24,14 +24,12 @@ public class GuiCartridgeLine extends GuiMachine {
         this.tip(34, 48, 16, 16, this.text("raw"), "§7" + this.text("raw.kinds"));
         this.tip(34, 24, 16, 16, this.text("casings"));
         this.arrow(60, 40, 40, this.tile.field(TileCartridgeLine.OWN_PROGRESS)
-                / (double) TileCartridgeLine.CYCLE_TICKS);
+                / (double) TileCartridgeLine.cycleTicks(
+                        this.tile.field(TileCartridgeLine.OWN_BATCH)));
         if (belt) {
             int filled = this.tile.field(TileCartridgeLine.OWN_BELT);
             this.bar(60, 54, 38, 5, filled / (double) TileCartridgeLine.BELT_SIZE, 0xC79A3E,
                     this.text("belt", filled, TileCartridgeLine.BELT_SIZE));
-        }
-        if (!TileCartridgeLine.BELTS) {
-            return;
         }
         this.button(0, 128, 24, 46, 14, this.text("mode.0"), !belt, this.text("mode.0.help"));
         this.button(1, 128, 42, 46, 14, this.text("mode.1"), belt, this.text("mode.1.help"));

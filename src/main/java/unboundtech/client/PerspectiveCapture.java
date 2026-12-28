@@ -17,11 +17,14 @@ import org.apache.commons.lang3.tuple.Pair;
 /**
  * Обёртка запечённой модели, записывающая ТЕКУЩИЙ TransformType перед
  * TEISR-рендером (ТЗ аркебузы §1: TEISR сам не знает контекста — а
- * анимации положены только в руках). Ставится на модель предмета в
+ * анимации положены только в руках). Ставится на модель ствола в
  * ModelBakeEvent; всё делегирует, в handlePerspective пишет контекст.
  */
 @SideOnly(Side.CLIENT)
 public class PerspectiveCapture implements IBakedModel {
+
+    /** Где сейчас рисуют ствол. Рендер, прочитав, возвращает NONE. */
+    static ItemCameraTransforms.TransformType context = ItemCameraTransforms.TransformType.NONE;
 
     private final IBakedModel parent;
 
@@ -29,10 +32,17 @@ public class PerspectiveCapture implements IBakedModel {
         this.parent = parent;
     }
 
+    static boolean inHand() {
+        return context == ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND
+                || context == ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND
+                || context == ItemCameraTransforms.TransformType.THIRD_PERSON_RIGHT_HAND
+                || context == ItemCameraTransforms.TransformType.THIRD_PERSON_LEFT_HAND;
+    }
+
     @Override
     public Pair<? extends IBakedModel, Matrix4f> handlePerspective(
             ItemCameraTransforms.TransformType type) {
-        RenderFluxArquebus.context = type;
+        context = type;
         Pair<? extends IBakedModel, Matrix4f> pair = this.parent.handlePerspective(type);
         return Pair.of(this, pair.getRight());
     }

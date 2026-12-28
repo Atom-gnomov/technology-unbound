@@ -21,7 +21,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Общее у двух путей Квант-Гибридной брони: сетка из {@link ArmourMesh},
+ * Общее у двух путей Квант-Гибридной брони: сетка из {@link BakedMesh},
  * проходы рисования и состояние носителя.
  *
  * Детали стоят в координатах эскиза (воксели, y вверх, ступни в нуле).
@@ -58,7 +58,7 @@ abstract class ModelQuantumArmour extends ModelBiped {
 
     private final Map<Entity, Motion> motions = new WeakHashMap<>();
     private final String meshName;
-    private ArmourMesh mesh;
+    private BakedMesh mesh;
     @Nullable
     private ModelBiped wearer;
 
@@ -75,9 +75,9 @@ abstract class ModelQuantumArmour extends ModelBiped {
     }
 
     /** Сетка читается при первом показе: к этому времени ресурсы уже загружены. */
-    protected final ArmourMesh mesh() {
+    protected final BakedMesh mesh() {
         if (this.mesh == null) {
-            this.mesh = new ArmourMesh(this.meshName);
+            this.mesh = new BakedMesh("armor/" + this.meshName, "armor/" + this.meshName);
             this.meshLoaded();
         }
         return this.mesh;
@@ -126,7 +126,7 @@ abstract class ModelQuantumArmour extends ModelBiped {
         this.copyPose();
         this.time = ageInTicks;
         this.motion = this.track(entity, limbSwingAmount, ageInTicks);
-        ArmourMesh parts = this.mesh();
+        BakedMesh parts = this.mesh();
         // Блеск чар ваниль рисует повтором с depthFunc(EQUAL) и своей текстурой.
         boolean glint = GL11.glGetInteger(GL11.GL_DEPTH_FUNC) == GL11.GL_EQUAL;
 
@@ -138,7 +138,7 @@ abstract class ModelQuantumArmour extends ModelBiped {
         if (!glint) {
             Minecraft.getMinecraft().getTextureManager().bindTexture(parts.texture);
         }
-        this.drawPass(ArmourMesh.SOLID, scale);
+        this.drawPass(BakedMesh.SOLID, scale);
         if (!glint && this.lit && this.openness() > 0.01F) {
             this.drawLit(parts, scale);
         }
@@ -146,7 +146,7 @@ abstract class ModelQuantumArmour extends ModelBiped {
         GlStateManager.popMatrix();
     }
 
-    private void drawLit(ArmourMesh parts, float scale) {
+    private void drawLit(BakedMesh parts, float scale) {
         float lastX = OpenGlHelper.lastBrightnessX;
         float lastY = OpenGlHelper.lastBrightnessY;
         Minecraft.getMinecraft().getTextureManager().bindTexture(parts.glow);
@@ -156,9 +156,9 @@ abstract class ModelQuantumArmour extends ModelBiped {
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.004F);
-        this.drawPass(ArmourMesh.GLOW, scale);
+        this.drawPass(BakedMesh.GLOW, scale);
         GlStateManager.depthMask(false);
-        this.drawPass(ArmourMesh.GHOST, scale);
+        this.drawPass(BakedMesh.GHOST, scale);
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE);
         this.drawLight(scale);

@@ -21,6 +21,7 @@ import net.minecraftforge.items.IItemHandler;
 import thaumcraft.common.Thaumcraft;
 import thaumcraft.common.config.Config;
 import thaumcraft.common.lib.events.EventHandlerRunic;
+import unboundtech.common.entities.SparkArc;
 import unboundtech.common.items.baubles.ItemPoweredBauble;
 import unboundtech.common.items.baubles.ItemResonanceAmulet;
 import unboundtech.common.items.baubles.ItemTeslaGirdle;
@@ -237,22 +238,8 @@ public final class UTRunicBillingHandler {
             if (chained >= ItemTeslaGirdle.CHAIN_TARGETS) {
                 break;
             }
-            if (next == first || next == owner
+            if (next == first || SparkArc.spares(owner, next)
                     || next.getDistance(first) > ItemTeslaGirdle.CHAIN_RANGE) {
-                continue;
-            }
-            // §4.2 по духу: дуга ищет врага, а не свой зверинец
-            if (next instanceof net.minecraft.entity.passive.EntityTameable
-                    && ((net.minecraft.entity.passive.EntityTameable) next)
-                            .getOwner() == owner) {
-                continue;
-            }
-            if (owner.isOnSameTeam(next)) {
-                continue;
-            }
-            if (next instanceof EntityPlayer
-                    && next.world.getMinecraftServer() != null
-                    && !next.world.getMinecraftServer().isPVPEnabled()) {
                 continue;
             }
             this.hit(owner, next, electric);

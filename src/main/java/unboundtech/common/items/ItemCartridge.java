@@ -26,6 +26,7 @@ public class ItemCartridge extends Item {
             case 2: return "vis";
             case 3: return "flux";
             case 4: return "ball";
+            case 5: return "spark";
             default: return "incendiary";
         }
     }

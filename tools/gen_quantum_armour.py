@@ -38,7 +38,7 @@ def bloom(t,g):
     return col,a
 
 def save(rig,name,size=512):
-    """Раскладывает грани по атласу и пишет сетку (big-endian, читает ArmourMesh)."""
+    """Раскладывает грани по атласу и пишет сетку (big-endian, читает BakedMesh)."""
     faces={}
     for _,_,_,_,_,b in rig.bones:
         for o,u,v,n,t,g,al in b.f: faces.setdefault((t.shape,np.round(t).astype("uint8").tobytes(),np.round(g,2).tobytes(),al),(t,g,al))

@@ -6,13 +6,13 @@ import net.minecraft.nbt.NBTTagCompound;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.crafting.InfusionRecipe;
 
-/** Наполнение, которое переносит на новую броню зачарования, руническое усиление, имя и заряд прежней. */
-public final class RecipeArmourInfusion extends InfusionRecipe {
+/** Наполнение, которое переносит на новую вещь зачарования, руническое усиление, имя и заряд прежней. */
+public class RecipeUpgradeInfusion extends InfusionRecipe {
 
     /** Последний ключ: уровень рунического усиления ТК ({@code InfusionRunicAugmentRecipe}). */
     private static final String[] KEPT = {"ench", "display", "RS.HARDEN"};
 
-    public RecipeArmourInfusion(String research, ItemStack output, int instability, AspectList aspects,
+    public RecipeUpgradeInfusion(String research, ItemStack output, int instability, AspectList aspects,
                            ItemStack central, ItemStack[] components) {
         super(research, output, instability, aspects, central, components);
     }

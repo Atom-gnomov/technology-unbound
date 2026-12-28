@@ -18,7 +18,7 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import thaumcraft.api.aspects.AspectList;
-import unboundtech.common.crafting.RecipeArmourInfusion;
+import unboundtech.common.crafting.RecipeUpgradeInfusion;
 import unboundtech.common.items.ItemNanoThaumArmor;
 
 import static org.junit.Assert.assertEquals;
@@ -110,7 +110,7 @@ public class NanoThaumArmorTest {
 
     @Test
     public void infusionShouldKeepEnchantmentsNameAndCharge() {
-        RecipeArmourInfusion recipe = new RecipeArmourInfusion("X", new ItemStack(armor(EntityEquipmentSlot.HEAD)), 6,
+        RecipeUpgradeInfusion recipe = new RecipeUpgradeInfusion("X", new ItemStack(armor(EntityEquipmentSlot.HEAD)), 6,
                 new AspectList(), new ItemStack(Items.IRON_HELMET, 1, Short.MAX_VALUE), new ItemStack[0]);
         ItemStack central = new ItemStack(Items.IRON_HELMET);
         central.addEnchantment(Enchantments.PROTECTION, 4);

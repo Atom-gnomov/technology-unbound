@@ -35,6 +35,7 @@ public final class UTRecipesT3 {
     public static ShapedArcaneRecipe fluxRevolver;
     public static thaumcraft.api.crafting.InfusionRecipe focusCharge;
     public static thaumcraft.api.crafting.InfusionRecipe fluxArquebus;
+    public static thaumcraft.api.crafting.InfusionRecipe fluxMachinegun;
     public static thaumcraft.api.crafting.InfusionRecipe mechanistMortar;
     public static ShapedArcaneRecipe ringFrame;
     public static ShapedArcaneRecipe ringDrive;
@@ -68,6 +69,7 @@ public final class UTRecipesT3 {
         registerRings();
         focusCharge = UTRecipesInfusion.registerFocusCharge();
         fluxArquebus = UTRecipesInfusion.registerFluxArquebus();
+        fluxMachinegun = UTRecipesInfusion.registerFluxMachinegun();
         mechanistMortar = UTRecipesInfusion.registerMechanistMortar();
         // T4 (#23): порядок В-10 — иридий -> наконечник -> Сингулятор
         voidIridium = UTRecipesInfusion.registerVoidIridium();

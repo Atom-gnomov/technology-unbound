@@ -33,16 +33,21 @@ public final class BayonetThrust {
                 || !Bayonet.isFixed(event.getItemStack())) {
             return;
         }
+        // Резко вперёд, медленнее назад, как у ванильного взмаха.
+        float reach = MathHelper.sin(MathHelper.sqrt(event.getSwingProgress()) * (float) Math.PI);
+        drawHeld(event, INWARD * reach, UPWARD * reach - event.getEquipProgress() * 0.6F,
+                FORWARD * reach);
+    }
+
+    /** Рисует предмет главной руки вместо ванили, со сдвигом от обычного места. */
+    static void drawHeld(RenderSpecificHandEvent event, float inward, float up, float forward) {
         event.setCanceled(true);
         EntityPlayer player = Minecraft.getMinecraft().player;
         boolean right = player.getPrimaryHand() == EnumHandSide.RIGHT;
         float side = right ? 1.0F : -1.0F;
-        // Резко вперёд, медленнее назад, как у ванильного взмаха.
-        float reach = MathHelper.sin(MathHelper.sqrt(event.getSwingProgress()) * (float) Math.PI);
         GlStateManager.pushMatrix();
         // Место предмета в руке — то же, что в ItemRenderer.
-        GlStateManager.translate(side * (0.56F - INWARD * reach),
-                -0.52F - event.getEquipProgress() * 0.6F + UPWARD * reach, -0.72F - FORWARD * reach);
+        GlStateManager.translate(side * (0.56F - inward), -0.52F + up, -0.72F - forward);
         Minecraft.getMinecraft().getItemRenderer().renderItemSide(player, event.getItemStack(),
                 right ? TransformType.FIRST_PERSON_RIGHT_HAND : TransformType.FIRST_PERSON_LEFT_HAND, !right);
         GlStateManager.popMatrix();

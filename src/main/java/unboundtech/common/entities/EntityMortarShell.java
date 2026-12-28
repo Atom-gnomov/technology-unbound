@@ -101,7 +101,7 @@ public class EntityMortarShell extends EntityThrowable {
                 : result.hitVec.subtract(new Vec3d(this.motionX, this.motionY, this.motionZ)
                         .normalize().scale(0.1));
         this.setPosition(burst.x, burst.y, burst.z);
-        float mult = this.type == EntityFluxBullet.TYPE_ILLUMINATING ? 0.5F : 1.0F;
+        float mult = EntityFluxBullet.damageFactor(this.type);
         AxisAlignedBB zone = this.getEntityBoundingBox().grow(BLAST_RADIUS);
         List<EntityLivingBase> hit = this.world
                 .getEntitiesWithinAABB(EntityLivingBase.class, zone);
@@ -132,6 +132,12 @@ public class EntityMortarShell extends EntityThrowable {
                     && this.type == EntityFluxBullet.TYPE_INCENDIARY) {
                 target.setFire(5);
             }
+        }
+        if (this.type == EntityFluxBullet.TYPE_SPARK) {
+            // Взрыв задел всех вблизи, разряд достаёт ещё двоих за его краем.
+            SparkArc.strike(this, this.getThrower(), new Vec3d(this.posX, this.posY + 0.5, this.posZ),
+                    BLAST_RADIUS + SparkArc.RANGE, next -> hit.contains(next) || this.spares(next),
+                    EDGE_DAMAGE, SparkArc.CARTRIDGE_TARGETS);
         }
         // эффекты среды патрона — в точке падения
         BlockPos at = this.getPosition();

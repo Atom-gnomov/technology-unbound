@@ -74,9 +74,10 @@ public final class UTResearch {
     public static final String FLUX_ARQUEBUS = "FLUX_ARQUEBUS";
     public static final String BAYONET_ARQUEBUS = "BAYONET_ARQUEBUS";
 
-    /** Мортира Механистов: вершина оружейной ветки (T5).
-     *  ⚠️ Родитель по канону — FLUX_MACHINEGUN, которого ещё нет;
-     *  временно висит на аркебузе (приём А-7), перевесить с пулемётом. */
+    /** Флюкс-Пулемёт, ленты и искровой патрон (T5). */
+    public static final String FLUX_MACHINEGUN = "FLUX_MACHINEGUN";
+
+    /** Мортира Механистов: вершина оружейной ветки (T5). */
     public static final String MECHANIST_MORTAR = "MECHANIST_MORTAR";
 
     /** Техномаг: лорная запись об изгнаннике двух школ (§3.1). */
@@ -538,14 +539,37 @@ public final class UTResearch {
                                         net.minecraft.item.crafting.Ingredient.fromStacks(sword))))))
                 .registerResearchItem();
 
+        // Пулемёт: Telum 18, Machina 16, Ignis 12, Praecantatio 12, Motus 8 = 66 (T5).
+        new ResearchItem(
+                FLUX_MACHINEGUN, CATEGORY,
+                new AspectList().add(Aspect.WEAPON, 18).add(Aspect.MECHANISM, 16)
+                        .add(Aspect.FIRE, 12).add(Aspect.MAGIC, 12).add(Aspect.MOTION, 8),
+                12, -6, 3,
+                unboundtech.common.items.ItemFluxMachinegun.load(
+                        new ItemStack(unboundtech.common.UTItems.fluxMachinegun),
+                        unboundtech.common.entities.EntityFluxBullet.TYPE_INCENDIARY,
+                        unboundtech.common.items.ItemCartridgeBelt.SIZE))
+                .setParents(FLUX_ARQUEBUS)
+                .setParentsHidden(CARTRIDGE_PRESS, VOID_IRIDIUM)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.FLUX_MACHINEGUN.1"),
+                        new ResearchPage("unboundtech.research_page.FLUX_MACHINEGUN.2"),
+                        unboundtech.common.UTRecipesT3.fluxMachinegun == null ? null
+                                : new ResearchPage(
+                                        unboundtech.common.UTRecipesT3.fluxMachinegun),
+                        new ResearchPage("unboundtech.research_page.FLUX_MACHINEGUN.3"),
+                        new ResearchPage("unboundtech.research_page.FLUX_MACHINEGUN.4"),
+                        recipePage(unboundtech.common.UTCrafting.cartridgeSpark)))
+                .registerResearchItem();
+
         // Мортира: Telum 18, Machina 14, Terra 12, Praecantatio 10 = 54.
         new ResearchItem(
                 MECHANIST_MORTAR, CATEGORY,
                 new AspectList().add(Aspect.WEAPON, 18).add(Aspect.MECHANISM, 14)
                         .add(Aspect.EARTH, 12).add(Aspect.MAGIC, 10),
-                12, -6, 3,
+                16, -6, 3,
                 new ItemStack(unboundtech.common.UTBlocks.mechanistMortar))
-                .setParents(FLUX_ARQUEBUS)
+                .setParents(FLUX_MACHINEGUN)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.MECHANIST_MORTAR.1"),
                         new ResearchPage("unboundtech.research_page.MECHANIST_MORTAR.2"),

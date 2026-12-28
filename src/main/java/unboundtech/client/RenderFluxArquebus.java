@@ -17,7 +17,6 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import unboundtech.UnboundTech;
 import unboundtech.client.model.ModelFluxArquebus;
-import unboundtech.common.entities.EntityFluxBullet;
 import unboundtech.common.items.Bayonet;
 import unboundtech.common.items.ItemFluxArquebus;
 
@@ -39,10 +38,6 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
 
     private static final ResourceLocation TEXTURE = new ResourceLocation(
             UnboundTech.MODID, "textures/models/flux_arquebus.png");
-
-    /** Контекст рендера; пишется PerspectiveCapture до вызова TEISR. */
-    public static ItemCameraTransforms.TransformType context =
-            ItemCameraTransforms.TransformType.NONE;
 
     /** ТЗ §3: старт окна перезарядки, только клиент. */
     private static final WeakHashMap<EntityPlayer, Long> RELOAD_START =
@@ -70,10 +65,7 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
     public void renderByItem(ItemStack stack, float partialTicks) {
         Minecraft mc = Minecraft.getMinecraft();
         EntityPlayer player = mc.player;
-        boolean inHand = context == ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND
-                || context == ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND
-                || context == ItemCameraTransforms.TransformType.THIRD_PERSON_RIGHT_HAND
-                || context == ItemCameraTransforms.TransformType.THIRD_PERSON_LEFT_HAND;
+        boolean inHand = PerspectiveCapture.inHand();
 
         boolean loaded = ItemFluxArquebus.isLoaded(stack);
         float time = mc.world != null
@@ -118,7 +110,8 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
         GlStateManager.pushMatrix();
         GlStateManager.translate(0.5F, 0.45F, 0.5F);
         ItemStack bayonet = Bayonet.blade(stack);
-        if (!bayonet.isEmpty() && context == ItemCameraTransforms.TransformType.GUI) {
+        if (!bayonet.isEmpty()
+                && PerspectiveCapture.context == ItemCameraTransforms.TransformType.GUI) {
             GlStateManager.translate(BAYONET_ICON_SHIFT / 32.0F, 0.0F, 0.0F);
         }
         if (recoil > 0.0F) {
@@ -142,7 +135,7 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         if (loaded) {
             int type = ItemFluxArquebus.ammoType(stack);
-            float[] tint = glowTint(type);
+            float[] tint = AmmoTint.of(type);
             GlStateManager.color(tint[0], tint[1], tint[2], 1.0F);
             this.model.renderChamberGlow(1.0F / 32.0F);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -161,7 +154,7 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
             GlStateManager.popMatrix();
         }
         GlStateManager.popMatrix();
-        context = ItemCameraTransforms.TransformType.NONE;
+        PerspectiveCapture.context = ItemCameraTransforms.TransformType.NONE;
     }
 
     /**
@@ -175,19 +168,5 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
         IBakedModel model = renderer.getItemModelWithOverrides(stack, null, null);
         renderer.renderItem(stack, ForgeHooksClient.handleCameraTransforms(
                 model, ItemCameraTransforms.TransformType.NONE, false));
-    }
-
-    /** Цвета щелей по типу патрона (ТЗ §Состояния). */
-    private static float[] glowTint(int type) {
-        switch (type) {
-            case EntityFluxBullet.TYPE_ILLUMINATING:
-                return new float[]{1.0F, 1.0F, 0.92F};
-            case EntityFluxBullet.TYPE_VIS:
-                return new float[]{0.77F, 0.57F, 0.91F};
-            case EntityFluxBullet.TYPE_FLUX:
-                return new float[]{0.42F, 0.48F, 0.18F};
-            default:
-                return new float[]{1.0F, 0.55F, 0.18F};
-        }
     }
 }

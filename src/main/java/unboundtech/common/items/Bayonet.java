@@ -137,14 +137,16 @@ public final class Bayonet {
     }
 
     /**
-     * Наковальня расходует вторую аркебузу, меч с неё достаётся игроку. Запретить
-     * само соединение нельзя: при отмене в ячейке остаётся прежний результат.
+     * Наковальня расходует второй ствол; меч с аркебузы и лента из пулемёта
+     * достаются игроку. Запретить само соединение нельзя: при отмене в ячейке
+     * остаётся прежний результат.
      */
     @SubscribeEvent
     public static void onAnvil(AnvilRepairEvent event) {
-        ItemStack blade = blade(event.getIngredientInput());
-        if (!blade.isEmpty() && !event.getEntityPlayer().world.isRemote) {
-            ItemHandlerHelper.giveItemToPlayer(event.getEntityPlayer(), blade);
+        if (!event.getEntityPlayer().world.isRemote) {
+            ItemStack spent = event.getIngredientInput();
+            ItemHandlerHelper.giveItemToPlayer(event.getEntityPlayer(), blade(spent));
+            ItemHandlerHelper.giveItemToPlayer(event.getEntityPlayer(), ItemFluxMachinegun.belt(spent));
         }
     }
 }

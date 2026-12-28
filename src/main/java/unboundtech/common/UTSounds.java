@@ -21,6 +21,8 @@ public final class UTSounds {
     public static SoundEvent revolverShot;
     public static SoundEvent revolverReload;
     public static SoundEvent arquebusShot;
+    public static SoundEvent machinegunShot;
+    public static SoundEvent machinegunReload;
     public static SoundEvent mortarFire;
     public static SoundEvent mortarImpact;
     public static SoundEvent teslaDischarge;
@@ -42,6 +44,8 @@ public final class UTSounds {
         revolverShot = make("revolver_shot", event);
         revolverReload = make("revolver_reload", event);
         arquebusShot = make("arquebus_shot", event);
+        machinegunShot = make("machinegun_shot", event);
+        machinegunReload = make("machinegun_reload", event);
         mortarFire = make("mortar_fire", event);
         mortarImpact = make("mortar_impact", event);
         teslaDischarge = make("tesla_discharge", event);

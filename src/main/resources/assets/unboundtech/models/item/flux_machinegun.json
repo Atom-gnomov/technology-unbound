@@ -1,0 +1,43 @@
+{
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "unboundtech:items/casing"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [0, -90, 0],
+      "translation": [0, 0, -3.5],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, 90, 0],
+      "translation": [0, 0, -3.5],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, -71, 3],
+      "translation": [2.6, 3, -4.8],
+      "scale": [0.34, 0.34, 0.34]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 109, -3],
+      "translation": [2.6, 3, -4.8],
+      "scale": [0.34, 0.34, 0.34]
+    },
+    "gui": {
+      "rotation": [0, 0, 35],
+      "translation": [0, 0, 0],
+      "scale": [0.37, 0.37, 0.37]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.45, 0.45, 0.45]
+    }
+  }
+}

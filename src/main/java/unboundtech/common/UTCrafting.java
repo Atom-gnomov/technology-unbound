@@ -57,6 +57,7 @@ public final class UTCrafting {
     public static IRecipe cartridgeVis;
     public static IRecipe cartridgeFlux;
     public static IRecipe cartridgeBall;
+    public static IRecipe cartridgeSpark;
 
     private UTCrafting() {
     }
@@ -134,6 +135,11 @@ public final class UTCrafting {
                 new ItemStack(UTItems.cartridgeFlux),
                 new ItemStack(UTItems.casing),
                 new ItemStack(UTItems.fluxCharge));
+        // T5: искровой патрон открывает Пулемёт.
+        cartridgeSpark = shapelessStack(event, "cartridge_spark",
+                new ItemStack(UTItems.cartridgeSpark),
+                new ItemStack(UTItems.casing),
+                new ItemStack(UTItems.chargedSpark));
 
         // --- Электрочернильница: чернильница ТК + слиток + RE-батарея (§6).
         // Сетка в карточке не задана — значит бесформенный рецепт. ---

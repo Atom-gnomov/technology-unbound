@@ -47,11 +47,11 @@ public class ModelQuantIchorArmour extends ModelQuantumArmour {
     private final FloatBuffer matrix = GLAllocation.createDirectFloatBuffer(16);
     private double linkLength;
 
-    private final ArmourMesh.Bone[] vertebra = new ArmourMesh.Bone[2];
-    private ArmourMesh.Bone tail;
-    private ArmourMesh.Bone skull;
-    private ArmourMesh.Bone jaw;
-    private final ArmourMesh.Bone[] hood = new ArmourMesh.Bone[2];
+    private final BakedMesh.Bone[] vertebra = new BakedMesh.Bone[2];
+    private BakedMesh.Bone tail;
+    private BakedMesh.Bone skull;
+    private BakedMesh.Bone jaw;
+    private final BakedMesh.Bone[] hood = new BakedMesh.Bone[2];
 
     public ModelQuantIchorArmour() {
         super("quant_ichor");
@@ -70,11 +70,11 @@ public class ModelQuantIchorArmour extends ModelQuantumArmour {
 
     @Override
     protected void drawPass(int pass, float scale) {
-        if (pass != ArmourMesh.SOLID) {
+        if (pass != BakedMesh.SOLID) {
             GlStateManager.color(1.0F, 1.0F, 1.0F,
                     this.openness() * (0.92F + 0.08F * wave(this.time * 0.10F)));
         }
-        for (ArmourMesh.Bone bone : this.mesh().bones) {
+        for (BakedMesh.Bone bone : this.mesh().bones) {
             if (bone.slot == this.slot && bone.part < 7 && bone.has(pass)) {
                 this.enterPart(bone.part, 1.0F, scale);
                 bone.draw(pass);
@@ -82,7 +82,7 @@ public class ModelQuantIchorArmour extends ModelQuantumArmour {
             }
         }
         if (this.slot == 1) {
-            if (pass == ArmourMesh.SOLID) {
+            if (pass == BakedMesh.SOLID) {
                 this.layBody();
             }
             this.enterRoot(scale);
@@ -218,7 +218,7 @@ public class ModelQuantIchorArmour extends ModelQuantumArmour {
         for (int i = 0; i < LINKS; i++) {
             double s = i / (double) LINKS;
             double width = (1.35 + 1.65 * Math.min(1.0, s * 2.8)) * (s > 0.93 ? 0.92 : 1.0);
-            if (pass != ArmourMesh.SOLID) {
+            if (pass != BakedMesh.SOLID) {
                 // Ихор гонит волной от хвоста к голове.
                 float pulse = 0.74F + 0.26F * wave(this.time * 0.28F - i * 0.75F);
                 GlStateManager.color(1.0F, 1.0F, 1.0F, e * pulse);
@@ -232,7 +232,7 @@ public class ModelQuantIchorArmour extends ModelQuantumArmour {
                         0.9, 0.9, pass, this.tail);
             }
         }
-        if (pass != ArmourMesh.SOLID) {
+        if (pass != BakedMesh.SOLID) {
             GlStateManager.color(1.0F, 1.0F, 1.0F, e);
         }
         this.drawHead(pass, e);
@@ -275,7 +275,7 @@ public class ModelQuantIchorArmour extends ModelQuantumArmour {
     }
 
     private void place(double[] at, double[] ahead, double[] up, double width, double length,
-                       int pass, ArmourMesh.Bone bone) {
+                       int pass, BakedMesh.Bone bone) {
         if (!bone.has(pass)) {
             return;
         }
