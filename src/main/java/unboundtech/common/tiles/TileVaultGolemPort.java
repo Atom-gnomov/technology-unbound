@@ -169,7 +169,7 @@ public class TileVaultGolemPort extends TileThaumcraft
     @Override
     public int getEssentiaAmount(EnumFacing face) {
         TileEssentiaVaultController c = this.controller();
-        return c == null ? 0 : c.containerContains(c.offerAt(this.pos, face));
+        return c == null || !c.canGive(1) ? 0 : c.containerContains(c.offerAt(this.pos, face));
     }
 
     @Override

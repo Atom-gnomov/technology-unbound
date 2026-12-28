@@ -196,7 +196,7 @@ unboundtech.research_page.ESSENTIA_BUS.3=Connect the conduit to any side of the 
 tc.research_name.ESSENTIA_VAULT=Essentia Vault
 tc.research_text.ESSENTIA_VAULT=A very big jar
 unboundtech.research_page.ESSENTIA_VAULT.1=Your shelves of jars take up more and more space, so you have decided to build one big storage for all your essentia.<BR>The §lEssentia Vault§r stores many different aspects at once and only needs a single tube. Golems can use it as well if you build in a port for them.<BR>The Vault needs electricity to work. Low voltage (LV) is enough.
-unboundtech.research_page.ESSENTIA_VAULT.2=Build a 3x3x3 cube out of 25 casings, one controller and one golem port. The controller must be in the center of one of the four sides, facing outwards, and the port can take the place of any casing.<BR>The Vault holds 3,840 points of essentia, but no more than 960 of any one aspect.<BR>For comparison, a normal jar holds 64 points.
+unboundtech.research_page.ESSENTIA_VAULT.2=Build a 3x3x3 cube out of 25 casings, one controller and one golem port. The controller must be in the center of one of the four sides, facing outwards, and the port can take the place of any casing.<BR>The Vault holds 3,840 points of essentia, but no more than 960 of any one aspect. Once no more than 64 points of room are left, for one aspect or in the whole Vault, the Bus Node only accepts essentia that is already on its way through the tubes. Otherwise it would get stuck there and block everything else.<BR>For comparison, a normal jar holds 64 points.
 unboundtech.research_page.ESSENTIA_VAULT.3=Each stored aspect uses 1 EU per tick and each point of essentia that goes in or out costs 20 EU. If the power runs out the essentia is kept, but you will not be able to get to it until the power is restored.<BR>An empty phial takes 8 points of the first aspect in alphabetical order.<BR>Use a wrench to remove the controller and the contents will stay inside it. A pickaxe will destroy all the essentia.
 unboundtech.research_page.ESSENTIA_VAULT.4=Tubes can be connected to the controller or to the port. You can also bring essentia conduit to the controller, and then the Vault will supply every node on the line.<BR>The Vault draws essentia more strongly than a normal jar, but not as strongly as a labelled one. It will empty jars without a label and fill the ones that have it. Attach labels to all the jars you wish to keep full.
 
@@ -205,6 +205,7 @@ item.unboundtech.casing.name=Casing
 item.unboundtech.cartridge_ball.name=Ball Cartridge
 item.unboundtech.void_iridium.name=Void Iridium
 item.unboundtech.iridium_wand_cap.name=Iridium Wand Cap
+item.Wand.iridium.cap=Iridium Bossed
 tile.unboundtech.singulator.name=Singulator
 tile.unboundtech.cartridge_line.name=Cartridge Line
 item.unboundtech.vis_edge.name=Vis Edge
@@ -314,6 +315,16 @@ tc.research_text.FLUX_ARQUEBUS=Reach out and touch someone
 unboundtech.research_page.FLUX_ARQUEBUS.1=The revolver is good at short range, but sometimes you would like to hit an enemy before it notices you. For this you have created the long-barreled §lFlux Arquebus§r.<BR>It hits twice as hard, shoots much farther and is far more accurate. The bullet goes right through the first target and deals half its damage to the next one. Unfortunately the barrel only holds a single cartridge and reloading takes two seconds.
 unboundtech.research_page.FLUX_ARQUEBUS.2=The arquebus is created by infusion with a Flux Revolver as its base. It is loaded in the same way.<BR>It has a strong recoil, so firing it at the edge of a cliff is a bad idea. As before, you can sometimes recover the casings.
 unboundtech.research_page.FLUX_ARQUEBUS.3=Along with the arquebus you have invented two more kinds of cartridges.<BR>The §lVis Cartridge§r contains essentia. Half of its damage goes through any armor.<BR>The §lFlux Cartridge§r contains a Flux Charge and leaves a cloud of flux gas where it hits. The gas harms everyone including you, so do not fire it at your own feet.
+
+# --- Bayonet Arquebus ---
+item.unboundtech.flux_arquebus.bayonet.name=Bayonet Arquebus
+unboundtech.tooltip.bayonet=Bayonet
+unboundtech.tooltip.bayonet_lost=this sword no longer exists
+unboundtech.tooltip.bayonet_plain=Special properties of the sword have no effect
+tc.research_name.BAYONET_ARQUEBUS=Bayonet Arquebus
+tc.research_text.BAYONET_ARQUEBUS=A sword on a long stick
+unboundtech.research_page.BAYONET_ARQUEBUS.1=While you are reloading the arquebus, enemies have enough time to get close. Carrying a sword as well is inconvenient, so you have learned to fasten it to the barrel.<BR>A thrust with this §lbayonet§r is slightly stronger than a blow with the sword itself, and it does not get in the way of shooting.<BR>Almost any sword will do, even one made by the mechanists. Axes and other tools will not stay on the barrel.
+unboundtech.research_page.BAYONET_ARQUEBUS.2=Combine the arquebus with a sword on an ordinary crafting table.<BR>The enchantments of the sword are kept, but its special properties have no effect. The sword does not wear out or use any charge. Four thrusts wear the arquebus as much as a single shot.<BR>It is best to switch a nano saber on beforehand, since this cannot be done once it is on the barrel.<LINE>To remove the bayonet, place the arquebus on a crafting table together with a wrench. You will get back both the gun and the sword. If the arquebus breaks, the sword simply falls to the ground.
 
 # --- Quantum Hybrid armour (prototype, both paths) ---
 item.unboundtech.quant_void_helmet.name=Quantum-Void Helmet

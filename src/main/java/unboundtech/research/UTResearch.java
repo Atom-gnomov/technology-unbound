@@ -72,6 +72,7 @@ public final class UTResearch {
 
     /** Флюкс-Аркебуза: T4-ствол, открывает вис- и флюкс-патроны. */
     public static final String FLUX_ARQUEBUS = "FLUX_ARQUEBUS";
+    public static final String BAYONET_ARQUEBUS = "BAYONET_ARQUEBUS";
 
     /** Мортира Механистов: вершина оружейной ветки (T5).
      *  ⚠️ Родитель по канону — FLUX_MACHINEGUN, которого ещё нет;
@@ -514,6 +515,27 @@ public final class UTResearch {
                                         unboundtech.common.UTRecipesT3.fluxArquebus),
                         recipePage(unboundtech.common.UTCrafting.cartridgeVis),
                         recipePage(unboundtech.common.UTCrafting.cartridgeFlux)))
+                .registerResearchItem();
+
+        // Штык: Telum 14, Instrumentum 10, Machina 10, Praecantatio 6 = 40 (T4).
+        // Рецепт на странице — пример с железным мечом, настоящий берёт любой.
+        ItemStack gun = new ItemStack(unboundtech.common.UTItems.fluxArquebus);
+        ItemStack sword = new ItemStack(net.minecraft.init.Items.IRON_SWORD);
+        ItemStack withBayonet = unboundtech.common.items.Bayonet.fix(gun, sword);
+        new ResearchItem(
+                BAYONET_ARQUEBUS, CATEGORY,
+                new AspectList().add(Aspect.WEAPON, 14).add(Aspect.TOOL, 10)
+                        .add(Aspect.MECHANISM, 10).add(Aspect.MAGIC, 6),
+                10, -9, 2, withBayonet)
+                .setParents(FLUX_ARQUEBUS)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.BAYONET_ARQUEBUS.1"),
+                        new ResearchPage("unboundtech.research_page.BAYONET_ARQUEBUS.2"),
+                        recipePage(new net.minecraft.item.crafting.ShapelessRecipes("", withBayonet,
+                                net.minecraft.util.NonNullList.from(
+                                        net.minecraft.item.crafting.Ingredient.EMPTY,
+                                        net.minecraft.item.crafting.Ingredient.fromStacks(gun),
+                                        net.minecraft.item.crafting.Ingredient.fromStacks(sword))))))
                 .registerResearchItem();
 
         // Мортира: Telum 18, Machina 14, Terra 12, Praecantatio 10 = 54.

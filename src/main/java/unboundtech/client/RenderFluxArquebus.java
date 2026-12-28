@@ -4,16 +4,21 @@ import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.RenderItem;
+import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
+import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntityItemStackRenderer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import unboundtech.UnboundTech;
 import unboundtech.client.model.ModelFluxArquebus;
 import unboundtech.common.entities.EntityFluxBullet;
+import unboundtech.common.items.Bayonet;
 import unboundtech.common.items.ItemFluxArquebus;
 
 /**
@@ -27,7 +32,7 @@ import unboundtech.common.items.ItemFluxArquebus;
  *    UTModels), fullbright-проходы — везде (ТЗ §1);
  *  - уголёк мерцает с null-check мира (ТЗ §6); после каждого
  *    fullbright-прохода — сброс color и lightmap (ТЗ §5);
- *  - штык: рендер ВЛОЖЕННОГО меча из NBT UTBayonet у хомута.
+ *  - штык: сам вложенный меч из NBT, вдоль ствола у хомута.
  */
 @SideOnly(Side.CLIENT)
 public class RenderFluxArquebus extends TileEntityItemStackRenderer {
@@ -45,6 +50,13 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
 
     private static final int RELOAD_WINDOW = ItemFluxArquebus.RELOAD_TICKS;
     private static final float SERPENTINE_COCKED = -0.9F;
+
+    /** Середина меча в единицах модели и его размер. */
+    private static final float BAYONET_X = -55.0F;
+    private static final float BAYONET_Y = -4.0F;
+    private static final float BAYONET_SCALE = 0.7F;
+    /** Со штыком аркебуза длиннее: в ячейке её сдвигаем, чтобы остриё не вылезло. */
+    private static final float BAYONET_ICON_SHIFT = 10.0F;
 
     private final ModelFluxArquebus model = new ModelFluxArquebus();
 
@@ -105,6 +117,10 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
 
         GlStateManager.pushMatrix();
         GlStateManager.translate(0.5F, 0.45F, 0.5F);
+        ItemStack bayonet = Bayonet.blade(stack);
+        if (!bayonet.isEmpty() && context == ItemCameraTransforms.TransformType.GUI) {
+            GlStateManager.translate(BAYONET_ICON_SHIFT / 32.0F, 0.0F, 0.0F);
+        }
         if (recoil > 0.0F) {
             // отдача: назад по стволу + задирание до 12°
             GlStateManager.translate(0.12F * recoil, 0.0F, 0.0F);
@@ -134,20 +150,31 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit,
                 lastX, lastY);
 
-        // --- штык: вложенный меч из NBT у хомута (канон §8 штыка) ---
-        ItemStack bayonet = ItemFluxArquebus.bayonet(stack);
         if (!bayonet.isEmpty()) {
+            // Рукоять в хомуте под дулом, лезвие вдоль ствола. Без преобразований
+            // модели (NONE) любой меч нарисован остриём вправо вверх.
             GlStateManager.pushMatrix();
-            GlStateManager.translate(-44.0F / 32.0F, 0.0F, 3.0F / 32.0F);
-            GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotate(-45.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.scale(0.6F, 0.6F, 0.6F);
-            mc.getRenderItem().renderItem(bayonet,
-                    ItemCameraTransforms.TransformType.FIXED);
+            GlStateManager.translate(BAYONET_X / 32.0F, BAYONET_Y / 32.0F, 0.0F);
+            GlStateManager.rotate(135.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.scale(BAYONET_SCALE, BAYONET_SCALE, BAYONET_SCALE);
+            drawInside(mc, bayonet);
             GlStateManager.popMatrix();
         }
         GlStateManager.popMatrix();
         context = ItemCameraTransforms.TransformType.NONE;
+    }
+
+    /**
+     * Предмет внутри чужой отрисовки. Обычный {@code renderItem(stack, transform)}
+     * запоминает настройку мипмапов атласа только на один уровень, и вложенный
+     * вызов оставил бы весь мир без них.
+     */
+    private static void drawInside(Minecraft mc, ItemStack stack) {
+        RenderItem renderer = mc.getRenderItem();
+        mc.getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+        IBakedModel model = renderer.getItemModelWithOverrides(stack, null, null);
+        renderer.renderItem(stack, ForgeHooksClient.handleCameraTransforms(
+                model, ItemCameraTransforms.TransformType.NONE, false));
     }
 
     /** Цвета щелей по типу патрона (ТЗ §Состояния). */

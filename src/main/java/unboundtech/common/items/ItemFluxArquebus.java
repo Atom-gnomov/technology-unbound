@@ -1,11 +1,16 @@
 package unboundtech.common.items;
 
+import com.google.common.collect.Multimap;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.util.ITooltipFlag;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -45,6 +50,9 @@ public class ItemFluxArquebus extends Item {
     public static final int RELOAD_TICKS = 40;
     public static final int RECOIL_TICKS = 12;
     public static final int DURABILITY_SHOTS = 1024;
+    private static final double BUTT_DAMAGE = 3.0;
+    /** Удар прикладом не быстрее меча. */
+    private static final double BUTT_SPEED = -2.4;
     public static final int PIERCE_TARGETS = 1;   // +1 цель сквозь первую
     /** Скорость 4.8 и жизнь ~56 тиков дают ~64 блока при точности 0.5°. */
     private static final float VELOCITY = 4.8F;
@@ -57,6 +65,53 @@ public class ItemFluxArquebus extends Item {
     public ItemFluxArquebus() {
         this.setMaxStackSize(1);
         this.setMaxDamage(DURABILITY_SHOTS);
+        // Две аркебузы в сетке слились бы в пустую: без патронов и штыков.
+        this.setNoRepair();
+    }
+
+    @Override
+    public String getItemStackDisplayName(ItemStack stack) {
+        return Bayonet.isFixed(stack)
+                ? I18n.translateToLocal("item.unboundtech.flux_arquebus.bayonet.name")
+                : super.getItemStackDisplayName(stack);
+    }
+
+    /** Без штыка бьют прикладом (`flux_arquebus.md` §9). */
+    @Override
+    public Multimap<String, AttributeModifier> getAttributeModifiers(EntityEquipmentSlot slot,
+                                                                     ItemStack stack) {
+        Multimap<String, AttributeModifier> map = super.getAttributeModifiers(slot, stack);
+        if (slot != EntityEquipmentSlot.MAINHAND) {
+            return map;
+        }
+        if (!Bayonet.blade(stack).isEmpty()) {
+            Bayonet.addStrike(stack, map);
+        } else {
+            map.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(
+                    ATTACK_DAMAGE_MODIFIER, "Weapon modifier", BUTT_DAMAGE - 1.0, 0));
+            map.put(SharedMonsterAttributes.ATTACK_SPEED.getName(), new AttributeModifier(
+                    ATTACK_SPEED_MODIFIER, "Weapon modifier", BUTT_SPEED, 0));
+        }
+        return map;
+    }
+
+    @Override
+    public boolean hitEntity(ItemStack stack, EntityLivingBase target, EntityLivingBase attacker) {
+        if (Bayonet.isFixed(stack)) {
+            Bayonet.strike(stack, attacker);
+        }
+        return true;
+    }
+
+    /** Когда аркебузу расходует алтарь или чужой рецепт, штык остаётся на её месте. */
+    @Override
+    public boolean hasContainerItem(ItemStack stack) {
+        return Bayonet.isFixed(stack);
+    }
+
+    @Override
+    public ItemStack getContainerItem(ItemStack stack) {
+        return Bayonet.blade(stack);
     }
 
     @Override
@@ -100,7 +155,7 @@ public class ItemFluxArquebus extends Item {
         }
         int type = ammoType(stack);
         setLoaded(stack, type, false);
-        stack.damageItem(1, player);
+        Bayonet.wear(stack, player);
         // §8 ТЗ: отдача-анимация едет от этой кулдаун-кривой (12 тиков)
         player.getCooldownTracker().setCooldown(this, RECOIL_TICKS);
         // §4.1: игрока толкает назад на ~0.4 блока — на обеих сторонах,
@@ -175,15 +230,6 @@ public class ItemFluxArquebus extends Item {
         tag.setBoolean(TAG_LOADED, loaded);
     }
 
-    /** Штык (§9 ТЗ модели): вложенный меч в NBT; установка — с данжем. */
-    public static ItemStack bayonet(ItemStack stack) {
-        NBTTagCompound tag = stack.getTagCompound();
-        if (tag == null || !tag.hasKey("UTBayonet")) {
-            return ItemStack.EMPTY;
-        }
-        return new ItemStack(tag.getCompoundTag("UTBayonet"));
-    }
-
     @Override
     public void addInformation(ItemStack stack, @Nullable World world,
                                List<String> lines, ITooltipFlag flag) {
@@ -197,5 +243,12 @@ public class ItemFluxArquebus extends Item {
         }
         lines.add("§7" + I18n.translateToLocal("unboundtech.tooltip.revolver_damage")
                 + " " + (int) BASE_DAMAGE);
+        if (Bayonet.isFixed(stack)) {
+            ItemStack blade = Bayonet.blade(stack);
+            lines.add("§7" + I18n.translateToLocal("unboundtech.tooltip.bayonet") + ": "
+                    + (blade.isEmpty() ? I18n.translateToLocal("unboundtech.tooltip.bayonet_lost")
+                            : blade.getDisplayName()));
+            lines.add("§8" + I18n.translateToLocal("unboundtech.tooltip.bayonet_plain"));
+        }
     }
 }

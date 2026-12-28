@@ -88,7 +88,7 @@ public class EssentiaFlowTest {
     }
 
     private static Map<Aspect, Integer> east() {
-        return EssentiaFlow.reach(world, NODE, EnumFacing.EAST);
+        return EssentiaFlow.reach(world, NODE, EnumFacing.EAST, new HashMap<>());
     }
 
     @Test
@@ -133,5 +133,34 @@ public class EssentiaFlowTest {
         }
         jar(6, Aspect.WATER, 64, Aspect.WATER);
         assertEquals(Integer.valueOf(64 + 6), east().get(Aspect.WATER));
+    }
+
+    /** Короткая дорога через сужающую трубу требует больше тяги, чем обход. */
+    @Test
+    public void wayAroundTheRestrictedTubeIsFound() {
+        put(1, 0, new TileTube());
+        put(2, 0, new TileTubeRestrict());
+        put(3, 0, new TileTube());
+        for (int x = 1; x <= 3; x++) {
+            put(x, 1, new TileTube());
+        }
+        jar(3, Aspect.WATER, 64, Aspect.WATER);
+        assertEquals(Integer.valueOf(64 + 5), east().get(Aspect.WATER));
+    }
+
+    /** Через занятую трубу просьба о другом аспекте не пройдёт: просить надо то, что в ней лежит. */
+    @Test
+    public void occupiedTubeHidesEverythingElse() {
+        put(1, 0, new TileTube());
+        TileTube busy = put(2, 0, new TileTube());
+        busy.addEssentia(Aspect.FIRE, 1, EnumFacing.EAST);
+        put(3, 0, new TileTube());
+        jar(3, Aspect.AIR, 64, null);
+        Map<Aspect, Integer> lying = new HashMap<>();
+        assertEquals(Collections.singletonMap(Aspect.FIRE, 2),
+                EssentiaFlow.reach(world, NODE, EnumFacing.EAST, lying));
+        assertEquals(Collections.singletonMap(Aspect.FIRE, 2), lying);
+        busy.takeEssentia(Aspect.FIRE, 1, EnumFacing.WEST);
+        assertEquals(Collections.singleton(Aspect.AIR), east().keySet());
     }
 }

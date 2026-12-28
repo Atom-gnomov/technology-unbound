@@ -22,8 +22,11 @@ import thaumcraft.common.tiles.TileArcaneFurnaceNozzle;
 import thaumcraft.common.tiles.TileArcaneLampFertility;
 import thaumcraft.common.tiles.TileArcaneLampGrowth;
 import thaumcraft.common.tiles.TileCentrifuge;
+import thaumcraft.common.tiles.TileEssentiaCrystalizer;
+import thaumcraft.common.tiles.TileJarFillable;
 import thaumcraft.common.tiles.TileTube;
 import thaumcraft.common.tiles.TileTubeBuffer;
+import thaumcraft.common.tiles.tinkerer.TileRepairer;
 import unboundtech.common.blocks.BlockEssentiaConduit;
 import unboundtech.common.gui.AspectIds;
 
@@ -83,6 +86,8 @@ public class TileBusNode extends TileMachine
     private final int[] pullAmount = new int[6];
     /** Что лежит за трубой каждой стороны и какая тяга нужна, чтобы это взять. */
     private final List<Map<Aspect, Integer>> beyond = new ArrayList<>();
+    /** То же, но только о застрявшем в самих трубах. */
+    private final List<Map<Aspect, Integer>> lying = new ArrayList<>();
 
     /** Для экрана: что прошло через сторону последним, куда и когда. */
     private final Aspect[] movedAspect = new Aspect[6];
@@ -145,6 +150,8 @@ public class TileBusNode extends TileMachine
         final TileBusNode node;
         final EnumFacing side;
         final TileEssentiaVaultController vault;
+        /** Уже получил своё в этот проход, а нужно ли ещё, станет ясно к следующему. */
+        private boolean fed;
 
         Outlet(int pull, Aspect type, TileBusNode node, EnumFacing side, TileEssentiaVaultController vault) {
             this.pull = pull;
@@ -159,12 +166,22 @@ public class TileBusNode extends TileMachine
                     : (this.type == null || this.type == aspect) && this.node.accepts(this.side, aspect);
         }
 
+        /** В накопителе осталось место только для того, что уже едет по трубам. */
+        boolean nearlyFull(Aspect aspect) {
+            return this.vault != null && this.vault.isNearlyFull(aspect);
+        }
+
         /** Примет ли прямо сейчас: занятая труба просит, но места в ней нет. */
         boolean ready() {
             if (this.vault != null) {
                 return true;
             }
             IEssentiaTransport to = this.node.neighbour(this.side);
+            // Занятые машины продолжают просить, но взять ничего не могут.
+            if (this.fed || to instanceof TileCentrifuge && ((TileCentrifuge) to).aspectIn != null
+                    || to instanceof TileEssentiaCrystalizer && ((TileEssentiaCrystalizer) to).aspect != null) {
+                return false;
+            }
             if (to instanceof TileTubeBuffer) {
                 return ((TileTubeBuffer) to).aspects.visSize() < TUBE_BUFFER;
             }
@@ -173,14 +190,22 @@ public class TileBusNode extends TileMachine
         }
 
         boolean give(Aspect aspect) {
-            return this.vault != null ? this.vault.busInsert(aspect) : this.node.giveOut(this.side, aspect);
+            if (this.vault != null) {
+                return this.vault.busInsert(aspect);
+            }
+            if (!this.node.giveOut(this.side, aspect)) {
+                return false;
+            }
+            this.fed = !(this.node.neighbour(this.side) instanceof TileJarFillable);
+            return true;
         }
     }
 
-    /** Лампы, сопло печи и бур забирают эссенцию сами, а положить в них нельзя. */
+    /** Лампы, сопло печи, бур и ремонтный стол забирают эссенцию сами, а положить в них нельзя. */
     private static boolean helpsItself(IEssentiaTransport to) {
         return to instanceof TileArcaneLampGrowth || to instanceof TileArcaneLampFertility
-                || to instanceof TileArcaneFurnaceNozzle || to instanceof TileArcaneBoreBase;
+                || to instanceof TileArcaneFurnaceNozzle || to instanceof TileArcaneBoreBase
+                || to instanceof TileRepairer;
     }
 
     /** Кто просит любой аспект, но берёт не всякий: ради него тянуть чужое нельзя. */
@@ -221,9 +246,12 @@ public class TileBusNode extends TileMachine
 
     private void lookBeyond() {
         this.beyond.clear();
+        this.lying.clear();
         List<EnumFacing> pipes = java.util.Arrays.asList(this.served);
         for (EnumFacing side : EnumFacing.VALUES) {
-            this.beyond.add(pipes.contains(side) ? EssentiaFlow.reach(this.world, this.pos, side)
+            Map<Aspect, Integer> stuck = new java.util.HashMap<>();
+            this.lying.add(stuck);
+            this.beyond.add(pipes.contains(side) ? EssentiaFlow.reach(this.world, this.pos, side, stuck)
                     : java.util.Collections.<Aspect, Integer>emptyMap());
         }
     }
@@ -237,6 +265,13 @@ public class TileBusNode extends TileMachine
                 Aspect aspect = entry.getKey();
                 List<Outlet> takers = this.strongest(asking, aspect, side);
                 int wanted = takers.isEmpty() ? 0 : takers.get(0).pull;
+                if (wanted > 0 && takers.get(0).nearlyFull(aspect)) {
+                    // Добираем только застрявшее в трубах: дальше ближайшей занятой
+                    // трубы такая тяга не дотянется. Источник того же аспекта, который
+                    // стоит ближе неё, продолжит отдавать, здесь тягой не помочь.
+                    Integer stuck = this.lying.get(side.getIndex()).get(aspect);
+                    wanted = stuck == null ? 0 : Math.min(wanted, stuck + 1);
+                }
                 // На это тяги не хватит, а просьба заперла бы трубу для остального.
                 if (wanted - 1 < entry.getValue()) {
                     continue;
@@ -274,7 +309,7 @@ public class TileBusNode extends TileMachine
         for (EnumFacing side : this.served) {
             IEssentiaTransport to = this.neighbour(side);
             EnumFacing remote = side.getOpposite();
-            int pull = to == null || !to.canInputFrom(remote) ? 0 : to.getSuctionAmount(remote);
+            int pull = to == null || !to.canInputFrom(remote) && !helpsItself(to) ? 0 : to.getSuctionAmount(remote);
             // Труба с тягой не больше нашей лишь отражает нашу же просьбу.
             if (pull > (to instanceof TileTube ? this.pullAmount[side.getIndex()] : 0)) {
                 all.add(new Outlet(pull, to.getSuctionType(remote), this, side, null));
@@ -286,11 +321,17 @@ public class TileBusNode extends TileMachine
      * Кто из просящих тянет аспект сильнее всех. Остальные ждут, как и в трубах
      * ТК: иначе взятое с большой силой, например из банки с биркой, доставалось
      * бы слабому накопителю. Обратно в сторону-источник {@code except} не отдаём.
+     * Почти полный накопитель получает, только если больше отдать некому.
      */
     private List<Outlet> strongest(List<Outlet> sorted, Aspect aspect, EnumFacing except) {
+        List<Outlet> best = this.strongest(sorted, aspect, except, false);
+        return best.isEmpty() ? this.strongest(sorted, aspect, except, true) : best;
+    }
+
+    private List<Outlet> strongest(List<Outlet> sorted, Aspect aspect, EnumFacing except, boolean nearlyFull) {
         List<Outlet> best = new ArrayList<>();
         for (Outlet outlet : sorted) {
-            if ((outlet.node != this || outlet.side != except)
+            if (outlet.nearlyFull(aspect) == nearlyFull && (outlet.node != this || outlet.side != except)
                     && (best.isEmpty() || outlet.pull == best.get(0).pull) && outlet.wants(aspect)) {
                 best.add(outlet);
             }
@@ -503,7 +544,13 @@ public class TileBusNode extends TileMachine
 
     @Override
     public Aspect getSuctionType(EnumFacing face) {
-        return face == null ? null : this.pullAspect[face.getIndex()];
+        if (face == null) {
+            return null;
+        }
+        int idx = face.getIndex();
+        // Ремонтный стол смотрит не на то, что лежит у соседа, а на то, что сосед просит.
+        return this.pullAspect[idx] == null && this.bufAmount[idx] > 0
+                ? this.bufAspect[idx] : this.pullAspect[idx];
     }
 
     @Override

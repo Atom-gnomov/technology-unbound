@@ -33,9 +33,18 @@ public class RecipeVisEdge extends IForgeRegistryEntry.Impl<IRecipe>
         boolean junk;
     }
 
-    private static boolean isWrench(ItemStack stack) {
+    static boolean isWrench(ItemStack stack) {
         ResourceLocation name = stack.getItem().getRegistryName();
         return name != null && WRENCHES.contains(name.toString());
+    }
+
+    /**
+     * Сетка-образец пакетного верстака IC2. Результат он копирует с образца, а
+     * сырьё сверяет только через {@code matches}, поэтому рецепт, который
+     * сохраняет предмет, размножал бы его за дешёвую замену.
+     */
+    static boolean isTemplate(InventoryCrafting inv) {
+        return inv.getClass().getName().contains("TileEntityBatchCrafter");
     }
 
     private Grid scan(InventoryCrafting inv) {
@@ -70,6 +79,9 @@ public class RecipeVisEdge extends IForgeRegistryEntry.Impl<IRecipe>
 
     @Override
     public boolean matches(InventoryCrafting inv, World world) {
+        if (isTemplate(inv)) {
+            return false;
+        }
         Grid grid = this.scan(inv);
         if (grid.junk || grid.blade.isEmpty() || grid.edge == grid.wrench) {
             return false;

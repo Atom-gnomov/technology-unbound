@@ -1,10 +1,9 @@
 package unboundtech.common.tiles;
 
-import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
+import java.util.PriorityQueue;
 import javax.annotation.Nullable;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -24,7 +23,7 @@ import thaumcraft.common.tiles.TileTubeRestrict;
 final class EssentiaFlow {
 
     private static final Aspect[] NOTHING = new Aspect[0];
-    /** Дальше стольких труб тяга не доходит: на каждой она слабеет на единицу. */
+    /** Сильнее этого в ТК не тянет никто, поэтому дальше искать незачем. */
     private static final int REACH = 128;
     /** Предохранитель для очень больших сетей. */
     private static final int CELLS = 2048;
@@ -77,22 +76,26 @@ final class EssentiaFlow {
     }
 
     /** Шаг обхода труб: откуда, куда и что тяга потеряла по дороге. */
-    private static final class Step {
+    private static final class Step implements Comparable<Step> {
 
         final BlockPos from;
         final EnumFacing side;
         final Aspect label;
         final int times;
         final int plus;
-        final int length;
 
-        Step(BlockPos from, EnumFacing side, Aspect label, int times, int plus, int length) {
+        Step(BlockPos from, EnumFacing side, Aspect label, int times, int plus) {
             this.from = from;
             this.side = side;
             this.label = label;
             this.times = times;
             this.plus = plus;
-            this.length = length;
+        }
+
+        @Override
+        public int compareTo(Step other) {
+            return this.plus != other.plus ? Integer.compare(this.plus, other.plus)
+                    : Integer.compare(this.times, other.times);
         }
     }
 
@@ -101,22 +104,29 @@ final class EssentiaFlow {
      * этого нужна здесь: каждая труба ослабляет её на единицу, сужающая вдвое,
      * а банка с биркой меньше чем за 64 не отдаст. Просить то, на что тяги не
      * хватит, нельзя: труба замерла бы, не пропуская и остальное.
+     *
+     * @param lying сюда попадает то, что застряло в самих трубах
      */
-    static Map<Aspect, Integer> reach(World world, BlockPos pos, EnumFacing side) {
+    static Map<Aspect, Integer> reach(World world, BlockPos pos, EnumFacing side, Map<Aspect, Integer> lying) {
         Map<Aspect, Integer> found = new HashMap<>();
-        Set<BlockPos> seen = new HashSet<>();
-        ArrayDeque<Step> queue = new ArrayDeque<>();
-        seen.add(pos);
-        queue.add(new Step(pos, side, null, 1, 0, 0));
+        // Для каждой клетки и ярлыка: наименьшее ослабление среди уже пройденных путей.
+        Map<BlockPos, Map<Aspect, Integer>> seen = new HashMap<>();
+        PriorityQueue<Step> queue = new PriorityQueue<>();
+        queue.add(new Step(pos, side, null, 1, 0));
         while (!queue.isEmpty() && seen.size() < CELLS) {
             Step step = queue.poll();
             BlockPos at = step.from.offset(step.side);
             EnumFacing remote = step.side.getOpposite();
-            IEssentiaTransport next = seen.contains(at) ? null : neighbour(world, step.from, step.side);
+            Map<Aspect, Integer> known = seen.getOrDefault(at, Collections.emptyMap());
+            if (at.equals(pos) || known.getOrDefault(step.label, REACH) <= step.times
+                    || known.getOrDefault(null, REACH) <= step.times) {
+                continue;
+            }
+            IEssentiaTransport next = neighbour(world, step.from, step.side);
             if (next == null) {
                 continue;
             }
-            seen.add(at);
+            seen.computeIfAbsent(at, key -> new HashMap<>()).put(step.label, step.times);
             // Закрытый клапан и односторонняя труба, которая смотрит не к нам.
             if (!next.canOutputTo(remote)
                     || next instanceof TileTubeOneway && ((TileTube) next).facing != step.side) {
@@ -127,22 +137,32 @@ final class EssentiaFlow {
             for (Aspect aspect : offered(next, remote)) {
                 if (step.label == null || step.label == aspect) {
                     found.merge(aspect, here * step.times + step.plus, Math::min);
+                    if (tube) {
+                        lying.merge(aspect, step.times + step.plus, Math::min);
+                    }
                 }
             }
             // Буфер ТК тянет сам по себе, нашу тягу дальше не передаёт.
-            if (!tube || step.length >= REACH) {
+            if (!tube) {
                 continue;
             }
             Aspect label = next instanceof TileTubeFilter ? ((TileTubeFilter) next).aspectFilter : null;
+            // Занятая труба передаёт дальше только просьбу о том, что в ней лежит.
+            if (label == null && next.getEssentiaAmount(remote) > 0) {
+                label = next.getEssentiaType(remote);
+            }
             if (label != null && step.label != null && label != step.label) {
                 continue;
             }
             boolean narrow = next instanceof TileTubeRestrict;
+            int times = narrow ? step.times * 2 : step.times;
+            int plus = narrow ? step.plus : step.plus + step.times;
+            if (times + plus > REACH) {
+                continue;
+            }
             for (EnumFacing onward : EnumFacing.VALUES) {
                 if (onward != remote && next.isConnectable(onward)) {
-                    queue.add(new Step(at, onward, label == null ? step.label : label,
-                            narrow ? Math.min(step.times * 2, CELLS) : step.times,
-                            narrow ? step.plus : step.plus + step.times, step.length + 1));
+                    queue.add(new Step(at, onward, label == null ? step.label : label, times, plus));
                 }
             }
         }

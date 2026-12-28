@@ -116,6 +116,10 @@ public final class UTCrafting {
                 new unboundtech.common.crafting.RecipeVisEdge()
                         .setRegistryName(unboundtech.UnboundTech.MODID,
                                 "vis_edge_apply"));
+        // Штык: меч внутри аркебузы любой, поэтому рецепт тоже динамический
+        event.getRegistry().register(
+                new unboundtech.common.crafting.RecipeBayonet()
+                        .setRegistryName(unboundtech.UnboundTech.MODID, "bayonet"));
         cartridgeBall = shapelessStack(event, "cartridge_ball",
                 new ItemStack(UTItems.cartridgeBall),
                 new ItemStack(UTItems.casing),

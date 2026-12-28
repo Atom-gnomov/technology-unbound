@@ -17,8 +17,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  * (только offsetX), переключаемые щели гнезда.
  *
  * Текстура — полосы материалов 128x64 (как у револьвера):
- * сталь y0..14, таумий y16..30, великодрево y32..46, латунь y48..56,
- * свечение y58..63.
+ * сталь y0..14, таумий y16..30, великодрево y32..46, латунь y48..63,
+ * свечение x104..127, y57..63.
  */
 @SideOnly(Side.CLIENT)
 public class ModelFluxArquebus extends ModelBase {
@@ -46,7 +46,7 @@ public class ModelFluxArquebus extends ModelBase {
         this.stock.setTextureOffset(20, 32).addBox(14.0F, -7.0F, -3.0F, 16, 8, 6);
         this.stock.setTextureOffset(40, 32).addBox(16.0F, 1.0F, -2.0F, 14, 2, 4);
         this.stock.setTextureOffset(50, 38).addBox(22.0F, -10.0F, -2.5F, 8, 3, 5);
-        this.stock.setTextureOffset(16, 48).addBox(30.0F, -10.0F, -3.0F, 1, 13, 6);
+        this.stock.setTextureOffset(16, 45).addBox(30.0F, -10.0F, -3.0F, 1, 13, 6);
         this.stock.setTextureOffset(34, 48).addBox(-28.0F, -7.0F, -1.0F, 2, 2, 2);
         this.stock.setTextureOffset(34, 48).addBox(-20.0F, -7.0F, -1.0F, 2, 2, 2);
 
@@ -89,7 +89,7 @@ public class ModelFluxArquebus extends ModelBase {
         // тлеющий кончик — ЭМИССИВ №1: НЕ child, а близнец с тем же
         // пивотом; рендер копирует ему угол серпентина и рисует отдельным
         // fullbright-проходом, не окрашивая сталь плеча
-        this.matchTip = new ModelRenderer(this, 0, 58);
+        this.matchTip = new ModelRenderer(this, 124, 58);
         this.matchTip.setRotationPoint(3.0F, -1.0F, 3.5F);
         this.matchTip.addBox(-4.5F, 2.5F, -0.5F, 1, 1, 1);
 
@@ -99,9 +99,9 @@ public class ModelFluxArquebus extends ModelBase {
         this.ramrod.setTextureOffset(34, 48).addBox(-48.0F, -7.0F, -1.0F, 2, 2, 2);
 
         // === chamberGlow: ЭМИССИВ №2, greyscale + тонировка цветом ===
-        this.glowTop = new ModelRenderer(this, 8, 58);
+        this.glowTop = new ModelRenderer(this, 104, 58);
         this.glowTop.addBox(-10.0F, 3.01F, -1.5F, 6, 1, 3);
-        this.glowSide = new ModelRenderer(this, 8, 58);
+        this.glowSide = new ModelRenderer(this, 104, 58);
         this.glowSide.addBox(-10.0F, -1.5F, 3.01F, 5, 3, 1);
     }
 

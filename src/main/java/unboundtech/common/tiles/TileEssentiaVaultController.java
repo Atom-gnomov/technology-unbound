@@ -39,6 +39,7 @@ public class TileEssentiaVaultController extends TileMachine
     public static final int TIER = 1;
     public static final int TOTAL_CAP = 3_840;
     public static final int PER_ASPECT_CAP = 960;
+    private static final int IN_PIPES = 64;
     public static final int EU_PER_UNIT = 20;
     private static final int STRUCTURE_CHECK_TICKS = 20;
     private static final int FILL_TICKS = 5;
@@ -188,6 +189,12 @@ public class TileEssentiaVaultController extends TileMachine
                 && this.sink.canUseEnergy(EU_PER_UNIT);
     }
 
+    /** Осталось место только для того, что уже едет по трубам: иначе оно их заперло бы. */
+    boolean isNearlyFull(Aspect aspect) {
+        return this.aspects.getAmount(aspect) >= PER_ASPECT_CAP - IN_PIPES
+                || this.tagAmount() >= TOTAL_CAP - IN_PIPES;
+    }
+
     /** Хватит ли тока на выдачу стольких единиц. */
     boolean canGive(int amount) {
         return this.operational() && this.sink.canUseEnergy(EU_PER_UNIT * amount);
@@ -285,7 +292,8 @@ public class TileEssentiaVaultController extends TileMachine
 
     @Override
     public int getEssentiaAmount(EnumFacing face) {
-        return this.containerContains(this.getEssentiaType(face));
+        // Без тока отдать нечего, и просить об этом запасе никто не должен.
+        return this.canGive(1) ? this.containerContains(this.getEssentiaType(face)) : 0;
     }
 
     @Override
