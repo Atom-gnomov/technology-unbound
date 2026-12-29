@@ -666,6 +666,7 @@ public class EntityMechanistArtisan extends EntityCreature implements IMob {
     @Override
     protected void dropFewItems(boolean wasRecentlyHit, int looting) {
         this.drop(IC2Handles.item("plate", "iron"), 1 + this.rand.nextInt(3 + looting));
+        unboundtech.common.AddonDrops.ARTISAN.drop(this, this.rand);
         if (this.rand.nextInt(4) == 0) {
             this.drop(IC2Handles.item("crafting", "circuit"), 1);
         }

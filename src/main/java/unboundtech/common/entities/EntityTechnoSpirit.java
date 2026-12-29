@@ -207,6 +207,7 @@ public class EntityTechnoSpirit extends EntityFlying {
     /** §4.3: Искра — всегда, даже от не-игрока; редстоун 0–2 при 60 %. */
     @Override
     protected void dropFewItems(boolean recentlyHit, int looting) {
+        unboundtech.common.AddonDrops.SPIRIT.drop(this, this.rand);
         this.entityDropItem(new ItemStack(UTItems.chargedSpark), 0.0f);
         if (this.rand.nextInt(100) < 60) {
             int dust = this.rand.nextInt(3);

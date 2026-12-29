@@ -473,6 +473,7 @@ public class EntityThaumonaut extends EntityCreature implements IMob {
     @Override
     protected void dropFewItems(boolean wasRecentlyHit, int looting) {
         this.entityDropItem(new ItemStack(UTItems.mechanistFuse), 0.5F);
+        unboundtech.common.AddonDrops.THAUMONAUT.drop(this, this.rand);
         this.entityDropItem(new ItemStack(UTItems.chargedSpark), 0.5F);
         ItemStack lead = IC2Handles.item("plate", "lead");
         if (!lead.isEmpty()) {

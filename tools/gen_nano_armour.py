@@ -4,7 +4,7 @@
 нано-костюм, многоглазый ПНВ, зелёные руны, ножны для нано-сабли, флаг и ранец.
 Свет только зелёный. Движение — в ModelNanoThaumArmor, здесь форма.
 
-Запуск: python tools/gen_nano_armour.py — сетка, атласы, иконки и эскизный лист.
+Запуск: python tools/gen_nano_armour.py — сетка, атласы и эскизный лист.
 Атласы сделаны из текстур модов, в репозиторий не идут (.gitignore).
 """
 import math,os,sys
@@ -157,4 +157,3 @@ def sheet(r,out):
 
 if __name__=="__main__":
     r=nano(); Q.save(r,"nano_thaum_armor"); sheet(r,os.path.join(Q.HERE,"concepts","out","nano_final.png"))
-    Q.icons(r,"nano_thaum",("mast","yard","roll","cloth","sabre","saya"),gain=1.25,yaws=(24,18,24,24)).resize((512,128),0).save(os.path.join(Q.HERE,"concepts","out","nano_icons.png"))

@@ -81,10 +81,12 @@ public final class ModuleManager {
         if (UTModule.ASP.isEnabled()) {
             ASPAspects.register();
             UTResearch.registerAspLore();
+            unboundtech.common.UTRecipesAddons.registerAsp();
         }
         if (UTModule.METS.isEnabled()) {
             METSAspects.register();
             UTResearch.registerMetsLore();
+            unboundtech.common.UTRecipesAddons.registerMets();
         }
     }
 

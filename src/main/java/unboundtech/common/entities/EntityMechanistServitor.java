@@ -258,6 +258,7 @@ public class EntityMechanistServitor extends EntityCreature implements IMob {
         if (!this.stocked) {
             return;
         }
+        unboundtech.common.AddonDrops.SERVITOR.drop(this, this.rand);
         ItemStack plate = IC2Handles.item("plate", "copper");
         int count = this.rand.nextInt(3 + looting);
         if (!plate.isEmpty() && count > 0) {

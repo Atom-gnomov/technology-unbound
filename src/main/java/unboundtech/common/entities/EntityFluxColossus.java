@@ -520,6 +520,7 @@ public class EntityFluxColossus extends EntityCreature implements IMob {
     private void leaveSpoils() {
         this.spill(new ItemStack(UTItems.colossusHeart));
         this.spill(new ItemStack(UTItems.archiveKey));
+        unboundtech.common.AddonDrops.COLOSSUS.drop(this, this.rand);
         this.spill(new ItemStack(UTItems.chargedSpark, 4 + this.rand.nextInt(5)));
         this.spill(new ItemStack(ConfigItems.itemResource, 2 + this.rand.nextInt(3), 9));
         for (int left = this.experienceValue; left > 0; ) {

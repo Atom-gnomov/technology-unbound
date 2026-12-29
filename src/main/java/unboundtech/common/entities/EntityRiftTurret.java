@@ -177,6 +177,7 @@ public class EntityRiftTurret extends EntityLiving implements IMob {
 
     @Override
     protected void dropFewItems(boolean wasRecentlyHit, int looting) {
+        unboundtech.common.AddonDrops.TURRET.drop(this, this.rand);
         ItemStack circuit = IC2Handles.item("crafting", "circuit");
         if (!circuit.isEmpty() && this.rand.nextInt(3) <= looting) {
             this.entityDropItem(circuit, 0.0F);

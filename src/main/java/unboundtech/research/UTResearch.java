@@ -992,6 +992,7 @@ public final class UTResearch {
                                         unboundtech.common.UTRecipesT3.vaultGolemPort)))
                 .registerResearchItem();
 
+        registerWarp();
         UTLog.info("Tier T3 research registered (overclocker, condenser, splitter,"
                 + " crucible, bus, vault)");
     }
@@ -1047,6 +1048,22 @@ public final class UTResearch {
             }
         }
         return kept.toArray(new ResearchPage[0]);
+    }
+
+    /** Знания Механистов даром не даются: поздние открытия приносят Искажение (решение владельца). */
+    private static void registerWarp() {
+        warp(VOID_IRIDIUM, 1);
+        warp(FLUX_MACHINEGUN, 1);
+        warp(IRIDIUM_WAND_ROD, 2);
+        warp(ASPECT_SYNTHESIZER, 2);
+        warp(ICHOR_IRIDIUM_BLADE, 2);
+        warp(QUANT_ICHOR_ARMOR, 2);
+        warp(QUANT_VOID_ARMOR, 3);
+        warp(DISINTEGRATOR, 3);
+    }
+
+    private static void warp(String key, int amount) {
+        thaumcraft.api.ThaumcraftApi.addWarpToResearch(key, amount);
     }
 
     /**

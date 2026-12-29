@@ -21,6 +21,7 @@ import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import unboundtech.CompatIds;
 import unboundtech.UnboundTech;
+import unboundtech.module.UTModule;
 
 /**
  * Добыча Разлома. Основное лежит в `loot_tables/chests`, сюда вынесены вещи
@@ -84,15 +85,36 @@ public final class RiftLoot {
         } else if (WORKSHOP.equals(event.getName())) {
             add(event, "mets", 1, entry(CompatIds.METS, "titanium_plate", 0, 5, 1, 4),
                     entry(CompatIds.METS, "super_circuit", 0, 2, 1, 1));
+        } else if (store(RiftKind.CIRCUITS).equals(event.getName())) {
+            add(event, "mets", 1, entry(CompatIds.METS, "superconducting_cable", 0, 5, 2, 6),
+                    entry(CompatIds.METS, "super_circuit", 0, 3, 1, 1),
+                    entry(CompatIds.METS, "living_circuit", 0, 1, 1, 1));
+        } else if (store(RiftKind.CRYSTALS).equals(event.getName())) {
+            add(event, "mets", 1, entry(CompatIds.METS, "lithium_battery", 0, 5, 1, 2),
+                    entry(CompatIds.METS, "super_lapotron_crystal", 0, 1, 1, 1));
+            add(event, "asp", 1, entry(CompatIds.ASP, "crafting", 0, 5, 1, 2),
+                    entry(CompatIds.ASP, "crafting", 6, 3, 1, 3),
+                    entry(CompatIds.ASP, "crafting", 4, 1, 1, 1));
+        } else if (store(RiftKind.FOUNDRY).equals(event.getName())) {
+            add(event, "mets", 1, entry(CompatIds.METS, "titanium_plate", 0, 5, 2, 4),
+                    entry(CompatIds.METS, "niobium_titanium_plate", 0, 3, 1, 2),
+                    entry(CompatIds.METS, "nano_living_metal", 0, 1, 1, 1));
+            add(event, "asp", 1, entry(CompatIds.ASP, "crafting", 7, 4, 1, 2),
+                    entry(CompatIds.ASP, "crafting", 2, 3, 1, 1),
+                    entry(CompatIds.ASP, "crafting", 8, 1, 1, 1));
+        } else if (store(RiftKind.ARMORY).equals(event.getName())) {
+            add(event, "mets", 1, entry(CompatIds.METS, "rocket", 0, 4, 2, 6),
+                    entry(CompatIds.METS, "titanium_plate", 0, 4, 1, 3));
         }
     }
 
     private static LootEntry entry(String mod, String name, int meta, int weight, int min, int max) {
-        Item item = Item.getByNameOrId(mod + ":" + name);
+        boolean allowed = (CompatIds.METS.equals(mod) ? UTModule.METS : UTModule.ASP).isEnabled();
+        Item item = allowed ? Item.getByNameOrId(mod + ":" + name) : null;
         LootCondition[] always = new LootCondition[0];
         return item == null ? null : new LootEntryItem(item, weight, 0, new LootFunction[]{
                 new SetMetadata(always, new RandomValueRange(meta)),
-                new SetCount(always, new RandomValueRange(min, max))}, always, mod + ":" + name);
+                new SetCount(always, new RandomValueRange(min, max))}, always, mod + ":" + name + ":" + meta);
     }
 
     /** Нет аддона или предмета в нём, значит, нет и строки. */

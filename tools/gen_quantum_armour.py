@@ -209,19 +209,5 @@ def posed(r,on=True,keep=lambda bone: True,place=None):
             if on or al==1: sc.f.append((M@o+np.array(pos),M@u,M@v,M@n,t if on else t*(1-np.clip(g,0,1)[...,None]*.78),g if on else g*0,al))
     return sc
 
-def icons(r,name,skip=(),place=None,px=32,gain=1.0,yaws=(24,24,24,24)):
-    """Иконки 32×32: каждая вещь крупно, с тёмным кантом, как у предметов IC2."""
-    sheet=Image.new("RGBA",(px*4,px))
-    for slot,nm in enumerate(SLOTS):
-        sc=posed(r,True,lambda b: b[1]==slot and not b[0].startswith(tuple(skip)) and (b[2]!=P_FREE or b[0] in (place or {})),place)
-        big=sc.render(yaws[slot],900,900,scale=22.0,pitch=14,cy=(29,20,9,4)[slot],cut=True); box=big.getchannel("A").getbbox(); big=big.crop(box); k=(px-2)/max(big.size)
-        a=np.asarray(big).astype(float); a[...,:3]*=a[...,3:]/255; w,h=max(1,round(big.width*k)),max(1,round(big.height*k))
-        lay=[np.asarray(Image.fromarray(a[...,c].astype("float32")).resize((w,h),Image.BOX)) for c in range(4)]; al=lay[3]; rgb=np.dstack(lay[:3])/np.maximum(al,1)[...,None]*255
-        rgb=np.clip(rgb*gain+6,0,255); im=np.zeros((px,px,4)); y,x=(px-h)//2,(px-w)//2
-        im[y:y+h,x:x+w,:3]=rgb; im[y:y+h,x:x+w,3]=(al>110)*255; on=im[...,3]>0; p=np.pad(on,1); rim=(p[:-2,1:-1]|p[2:,1:-1]|p[1:-1,:-2]|p[1:-1,2:])&~on; im[rim]=(*((22,14,34) if name=="quant_void" else (44,34,24)),255)
-        im=Image.fromarray(im.astype("uint8"),"RGBA"); im.save(os.path.join(ITEMS,"%s_%s.png"%(name,nm))); sheet.paste(im,(px*slot,0))
-    return sheet
-
 if __name__=="__main__":
     v=void(); i=ichor(); sketch(v,os.path.join(HERE,"concepts","out","void_quant.png"),"1б. Ходячий узел с квантом","Пустотный иридий, дорожки от рун к контактам, катушки на руках, окна в пустоту. Всё в свете узла")
-    at=(-5.6,28.6,-1.5); turn=(0,0,0); icons(v,"quant_void",("wing","heel","halo3","halo4","halo5","halo6","halo7","shoulder2"),gain=1.45,yaws=(24,14,20,24)); icons(i,"quant_ichor",(),{"skull":(at,turn),"hood_r":(at,turn),"hood_l":(at,turn),"jaw":((at[0],at[1]-1.2,at[2]-.4),(-14,0,0))})

@@ -482,6 +482,7 @@ public class EntityMechanistOverseer extends EntityCreature implements IMob {
         this.entityDropItem(new ItemStack(UTItems.chargedSpark), 0.0F);
         this.drop(IC2Handles.item("plate", "copper"), 4 + this.rand.nextInt(5 + looting));
         this.drop(IC2Handles.item("crafting", "advanced_circuit"), 1 + this.rand.nextInt(2));
+        unboundtech.common.AddonDrops.OVERSEER.drop(this, this.rand);
     }
 
     private void drop(ItemStack stack, int count) {
