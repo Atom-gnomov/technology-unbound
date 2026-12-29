@@ -22,6 +22,9 @@ import unboundtech.research.UTResearch;
  */
 public final class UTRecipesT3 {
 
+    /** Промежуточные материалы (`docs/design/materials.md`). */
+    public static thaumcraft.api.crafting.CrucibleRecipe thaumCarbonMesh;
+    public static thaumcraft.api.crafting.InfusionRecipe visCrystal;
     public static ShapedArcaneRecipe fluxCondenser;
     public static ShapedArcaneRecipe thaumicOverclocker;
     public static ShapedArcaneRecipe resonantSplitter;
@@ -65,6 +68,8 @@ public final class UTRecipesT3 {
     public static thaumcraft.api.crafting.InfusionRecipe[] quantRecast;
 
     public static void register() {
+        thaumCarbonMesh = UTRecipesInfusion.registerCarbonMesh();
+        visCrystal = UTRecipesInfusion.registerVisCrystal();
         fluxCondenser = registerFluxCondenser();
         thaumicOverclocker = registerThaumicOverclocker();
         resonantSplitter = registerResonantSplitter();
@@ -134,24 +139,18 @@ public final class UTRecipesT3 {
 
     /**
      * Кольца Схемы (`schema_rings.md` §6): закалённый таумий сверху и
-     * снизу, по бокам углеволокно IC2, в центре вис-кристалл СВОЕГО
+     * снизу, по бокам Таум-углеродная ткань, в центре осколок СВОЕГО
      * примала: Остова — Terra, Привода — Ignis, Хода — Aer, Упора —
      * Ordo. Аспекты — Ordo 9, Terra 7, Aer 4 (пересчитаны §4).
      */
     private static void registerRings() {
-        ItemStack fibre = IC2Handles.item("crafting", "carbon_fibre");
-        if (fibre.isEmpty()) {
-            UTLog.warn("Schema rings recipes skipped: IC2 carbon fibre not found");
-            return;
-        }
-        ringFrame = ring(UTItems.ringFrame, fibre, 3);
-        ringDrive = ring(UTItems.ringDrive, fibre, 1);
-        ringStride = ring(UTItems.ringStride, fibre, 0);
-        ringBrace = ring(UTItems.ringBrace, fibre, 4);
+        ringFrame = ring(UTItems.ringFrame, 3);
+        ringDrive = ring(UTItems.ringDrive, 1);
+        ringStride = ring(UTItems.ringStride, 0);
+        ringBrace = ring(UTItems.ringBrace, 4);
     }
 
-    private static ShapedArcaneRecipe ring(net.minecraft.item.Item result,
-                                           ItemStack fibre, int shardMeta) {
+    private static ShapedArcaneRecipe ring(net.minecraft.item.Item result, int shardMeta) {
         return ThaumcraftApi.addArcaneCraftingRecipe(
                 UTResearch.SCHEMA_RINGS,
                 new ItemStack(result),
@@ -161,7 +160,7 @@ public final class UTRecipesT3 {
                 "CVC",
                 " T ",
                 'T', new ItemStack(UTItems.temperedIngot),
-                'C', fibre,
+                'C', new ItemStack(UTItems.thaumCarbonMesh),
                 'V', new ItemStack(ConfigItems.itemShard, 1, shardMeta));
     }
 
@@ -272,7 +271,7 @@ public final class UTRecipesT3 {
                     " S ",
                     " C ",
                     " M ",
-                    'S', new ItemStack(ConfigItems.itemShard, 1, 32767),
+                    'S', new ItemStack(UTItems.visCrystal),
                     'C', circuit,
                     'M', new ItemStack(UTBlocks.vaultCasing));
         }

@@ -166,6 +166,21 @@
             }
           ],
           "entryName": "charged_spark_None"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:vis_crystal",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          ],
+          "entryName": "vis_crystal"
         }
       ]
     },

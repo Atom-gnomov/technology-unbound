@@ -42,6 +42,8 @@ import unboundtech.common.items.ItemUTResource;
 public final class UTItems {
 
     public static final String TEMPERED_INGOT = "tempered_thaumium_ingot";
+    public static final String THAUM_CARBON_MESH = "thaum_carbon_mesh";
+    public static final String VIS_CRYSTAL = "vis_crystal";
     public static final String TEMPERED_HELMET = "tempered_helmet";
     public static final String TEMPERED_CHESTPLATE = "tempered_chestplate";
     public static final String TEMPERED_LEGGINGS = "tempered_leggings";
@@ -124,6 +126,9 @@ public final class UTItems {
             new int[]{3, 7, 10, 4}, 6, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 1.0F);
 
     public static Item temperedIngot;
+    /** Промежуточные материалы (`docs/design/materials.md`). */
+    public static Item thaumCarbonMesh;
+    public static Item visCrystal;
     public static Item temperedHelmet;
     public static Item temperedChestplate;
     public static Item temperedLeggings;
@@ -201,6 +206,8 @@ public final class UTItems {
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
+        thaumCarbonMesh = make(new ItemUTResource("unboundtech.tooltip.thaum_carbon_mesh"), THAUM_CARBON_MESH);
+        visCrystal = make(new ItemUTResource("unboundtech.tooltip.vis_crystal"), VIS_CRYSTAL);
         temperedIngot = make(new ItemUTResource("unboundtech.tooltip.tempered_ingot"),
                 TEMPERED_INGOT);
 
@@ -475,7 +482,7 @@ public final class UTItems {
     /** Все предметы мода — для регистрации и для моделей на клиенте. */
     public static Item[] all() {
         return new Item[]{
-                temperedIngot,
+                temperedIngot, thaumCarbonMesh, visCrystal,
                 temperedHelmet, temperedChestplate, temperedLeggings, temperedBoots,
                 temperedSword, temperedPickaxe, temperedAxe, temperedShovel, temperedHoe,
                 electricScribingTools, fluxCharge, thaumicOverclocker,

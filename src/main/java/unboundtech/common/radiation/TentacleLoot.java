@@ -45,7 +45,7 @@ public final class TentacleLoot {
         all.add(tier(line(new ItemStack(UTItems.temperedIngot), 1, 2), line(IC2Handles.item("plate", "iron"), 4, 6),
                 line(new ItemStack(ConfigItems.itemResource, 1, ItemResource.META_NITOR), 1, 1)));
         all.add(tier(line(new ItemStack(UTItems.chargedSpark), 1, 2), line(new ItemStack(ConfigItems.itemShard), 2, 4),
-                line(IC2Handles.item("crafting", "carbon_fibre"), 2, 2)));
+                line(new ItemStack(UTItems.thaumCarbonMesh), 1, 2)));
         all.add(tier(line(IC2Handles.item("misc_resource", "iridium_ore"), 1, 2),
                 line(new ItemStack(UTItems.cartridgeVis), 8, 8),
                 line(new ItemStack(ConfigItems.itemResource, 1, ItemResource.META_VOID_INGOT), 1, 1)));

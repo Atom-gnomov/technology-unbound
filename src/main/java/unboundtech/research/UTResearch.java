@@ -48,6 +48,9 @@ public final class UTResearch {
     public static final String NITOR_HEAT = "NITOR_HEAT";
     /** Тир T2: материал моста и всё, что из него (`03_progression.md` §3). */
     public static final String TEMPERED_THAUMIUM = "TEMPERED_THAUMIUM";
+    /** Промежуточные материалы (`docs/design/materials.md`). */
+    public static final String THAUM_CARBON_MESH = "THAUM_CARBON_MESH";
+    public static final String VIS_CRYSTAL = "VIS_CRYSTAL";
     public static final String TEMPERED_ARMOR = "TEMPERED_ARMOR";
     public static final String TEMPERED_TOOLS = "TEMPERED_TOOLS";
     public static final String ELECTRIC_SCRIBING = "ELECTRIC_SCRIBING";
@@ -428,6 +431,35 @@ public final class UTResearch {
      * «всё, что меняет правила игры» (§2.4).
      */
     public static void registerT3() {
+        // Промежуточные материалы: ткань 32 единицы, кристалл 38 (вилка T3).
+        new ResearchItem(
+                THAUM_CARBON_MESH, CATEGORY,
+                new AspectList().add(Aspect.CLOTH, 10).add(Aspect.MAGIC, 8)
+                        .add(Aspect.METAL, 8).add(Aspect.ORDER, 6),
+                6, 1, 2,
+                new ItemStack(unboundtech.common.UTItems.thaumCarbonMesh))
+                .setParents(TEMPERED_THAUMIUM)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.THAUM_CARBON_MESH.1"),
+                        unboundtech.common.UTRecipesT3.thaumCarbonMesh == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.thaumCarbonMesh),
+                        new ResearchPage("unboundtech.research_page.THAUM_CARBON_MESH.2")))
+                .registerResearchItem();
+
+        new ResearchItem(
+                VIS_CRYSTAL, CATEGORY,
+                new AspectList().add(Aspect.CRYSTAL, 12).add(Aspect.ENERGY, 10)
+                        .add(Aspect.MAGIC, 10).add(Aspect.ORDER, 6),
+                10, 1, 2,
+                new ItemStack(unboundtech.common.UTItems.visCrystal))
+                .setParents(AETHERIC_ENGINE)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.VIS_CRYSTAL.1"),
+                        unboundtech.common.UTRecipesT3.visCrystal == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.visCrystal),
+                        new ResearchPage("unboundtech.research_page.VIS_CRYSTAL.2")))
+                .registerResearchItem();
+
         // Оверклокер: Machina 12, Motus 10, Potentia 8, Praecantatio 4 = 34.
         new ResearchItem(
                 THAUMIC_OVERCLOCKER, CATEGORY,
@@ -529,6 +561,7 @@ public final class UTResearch {
                 10, -4, 3,
                 new ItemStack(unboundtech.common.UTItems.fluxArquebus))
                 .setParents(FLUX_REVOLVER)
+                .setParentsHidden(THAUM_CARBON_MESH)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.FLUX_ARQUEBUS.1"),
                         new ResearchPage("unboundtech.research_page.FLUX_ARQUEBUS.2"),
@@ -768,6 +801,7 @@ public final class UTResearch {
                 15, 2, 3,
                 new ItemStack(unboundtech.common.UTBlocks.singulator))
                 .setParents(IRIDIUM_WAND_CAP)
+                .setParentsHidden(VIS_CRYSTAL)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.SINGULATOR.1"),
                         new ResearchPage("unboundtech.research_page.SINGULATOR.2"),
@@ -787,7 +821,7 @@ public final class UTResearch {
                 8, 4, 3,
                 new ItemStack(unboundtech.common.UTItems.nanoThaumChestplate))
                 .setParents(AETHERIC_ENGINE)
-                .setParentsHidden(TEMPERED_ARMOR, "ARMORFORTRESS", "GOGGLES",
+                .setParentsHidden(THAUM_CARBON_MESH, VIS_CRYSTAL, TEMPERED_ARMOR, "ARMORFORTRESS", "GOGGLES",
                         "BOOTSTRAVELLER", "VOIDMETAL")
                 .setPages(armourPages(NANO_THAUM_ARMOR, unboundtech.common.UTRecipesT3.nanoThaum))
                 .registerResearchItem();
@@ -939,6 +973,7 @@ public final class UTResearch {
                 7, 2, 2,
                 new ItemStack(unboundtech.common.UTItems.ringFrame))
                 .setParents(AETHERIC_ENGINE)
+                .setParentsHidden(THAUM_CARBON_MESH)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.SCHEMA_RINGS.1"),
                         new ResearchPage("unboundtech.research_page.SCHEMA_RINGS.2"),
@@ -979,6 +1014,7 @@ public final class UTResearch {
                 5, 4, 3,
                 new ItemStack(unboundtech.common.UTBlocks.vaultController))
                 .setParents(ESSENTIA_BUS)
+                .setParentsHidden(VIS_CRYSTAL)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.ESSENTIA_VAULT.1"),
                         new ResearchPage("unboundtech.research_page.ESSENTIA_VAULT.2"),

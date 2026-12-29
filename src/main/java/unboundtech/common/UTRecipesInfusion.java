@@ -22,17 +22,43 @@ public final class UTRecipesInfusion {
     private UTRecipesInfusion() {
     }
 
+    /** Таум-углеродная ткань (`materials.md` §1): в тигле, поэтому составные аспекты законны и тут. */
+    public static thaumcraft.api.crafting.CrucibleRecipe registerCarbonMesh() {
+        ItemStack mesh = IC2Handles.item("crafting", "carbon_mesh");
+        if (mesh.isEmpty()) {
+            UTLog.warn("Thaum-Carbon Mesh recipe skipped: IC2 carbon mesh not found");
+            return null;
+        }
+        return ThaumcraftApi.addCrucibleRecipe(
+                UTResearch.THAUM_CARBON_MESH,
+                new ItemStack(UTItems.thaumCarbonMesh),
+                mesh,
+                new AspectList().add(Aspect.METAL, 8).add(Aspect.MAGIC, 8).add(Aspect.CLOTH, 8));
+    }
+
+    /** Вис-Кристалл (`materials.md` §2). energy_crystal у IC2 отдельный предмет, не вариант crafting. */
+    public static InfusionRecipe registerVisCrystal() {
+        ItemStack crystal = anyCharge(IC2Handles.item("energy_crystal"));
+        if (crystal.isEmpty()) {
+            UTLog.warn("Vis Crystal recipe skipped: IC2 energy crystal not found");
+            return null;
+        }
+        ItemStack shard = new ItemStack(ConfigItems.itemShard, 1, 6);
+        return ThaumcraftApi.addInfusionCraftingRecipe(
+                UTResearch.VIS_CRYSTAL,
+                new ItemStack(UTItems.visCrystal),
+                3,
+                new AspectList().add(Aspect.ENERGY, 16).add(Aspect.CRYSTAL, 16).add(Aspect.MAGIC, 16),
+                crystal,
+                new ItemStack[]{shard, shard.copy(), shard.copy(), shard.copy()});
+    }
+
     /**
      * Флюкс-Аркебуза (`flux_arquebus.md` §6): первый ствол, требующий
      * алтаря. Центр — Флюкс-Револьвер (расходуется), нестабильность 5
      * (нижняя граница вилки T4 после калибровки).
      */
     public static InfusionRecipe registerFluxArquebus() {
-        ItemStack fibre = IC2Handles.item("crafting", "carbon_fibre");
-        if (fibre.isEmpty()) {
-            UTLog.warn("Flux Arquebus recipe skipped: IC2 carbon fibre not found");
-            return null;
-        }
         return ThaumcraftApi.addInfusionCraftingRecipe(
                 UTResearch.FLUX_ARQUEBUS,
                 new ItemStack(UTItems.fluxArquebus),
@@ -45,7 +71,7 @@ public final class UTRecipesInfusion {
                         new ItemStack(ConfigItems.itemShard, 1, 1),
                         new ItemStack(UTItems.temperedIngot),
                         new ItemStack(ConfigItems.itemShard, 1, 4),
-                        fibre,
+                        new ItemStack(UTItems.thaumCarbonMesh),
                 });
     }
 
@@ -57,9 +83,9 @@ public final class UTRecipesInfusion {
      */
     /** Флюкс-Пулемёт (`flux_machinegun.md` §6). Аркебуза годится и потёртая. */
     public static InfusionRecipe registerFluxMachinegun() {
-        ItemStack fibre = IC2Handles.item("crafting", "carbon_fibre");
+        ItemStack mesh = new ItemStack(UTItems.thaumCarbonMesh);
         ItemStack circuit = IC2Handles.item("crafting", "advanced_circuit");
-        if (fibre.isEmpty() || circuit.isEmpty()) {
+        if (circuit.isEmpty()) {
             UTLog.warn("Flux Machinegun recipe skipped: IC2 parts not found");
             return null;
         }
@@ -73,10 +99,10 @@ public final class UTRecipesInfusion {
                         net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE),
                 new ItemStack[]{
                         new ItemStack(UTItems.voidIridium),
-                        fibre,
+                        mesh,
                         circuit,
                         new ItemStack(UTItems.temperedIngot),
-                        fibre.copy(),
+                        mesh.copy(),
                 });
         ThaumcraftApi.getCraftingRecipes().add(recipe);
         return recipe;
@@ -173,9 +199,8 @@ public final class UTRecipesInfusion {
     /** §6: Пулемёт и Сердце внутрь; вторая половина рецепта из IC2. */
     public static InfusionRecipe registerDisintegrator() {
         ItemStack crystal = anyCharge(IC2Handles.item("lapotron_crystal"));
-        ItemStack plate = IC2Handles.item("crafting", "carbon_plate");
-        if (crystal.isEmpty() || plate.isEmpty()) {
-            UTLog.warn("Disintegrator recipe skipped: IC2 lapotron crystal or carbon plate not found");
+        if (crystal.isEmpty()) {
+            UTLog.warn("Disintegrator recipe skipped: IC2 lapotron crystal not found");
             return null;
         }
         return ThaumcraftApi.addInfusionCraftingRecipe(
@@ -191,7 +216,7 @@ public final class UTRecipesInfusion {
                         crystal,
                         new ItemStack(ConfigItems.itemShard, 1, 5),
                         new ItemStack(UTItems.voidIridium),
-                        plate,
+                        new ItemStack(UTItems.thaumCarbonMesh),
                 });
     }
 
@@ -248,11 +273,6 @@ public final class UTRecipesInfusion {
     }
 
     public static InfusionRecipe registerIridiumWandRod() {
-        ItemStack plate = IC2Handles.item("crafting", "carbon_plate");
-        if (plate.isEmpty()) {
-            UTLog.warn("Iridium Wand Rod recipe skipped: IC2 carbon plate not found");
-            return null;
-        }
         return ThaumcraftApi.addInfusionCraftingRecipe(
                 UTResearch.IRIDIUM_WAND_ROD,
                 new ItemStack(UTItems.iridiumWandRod),
@@ -263,7 +283,7 @@ public final class UTRecipesInfusion {
                 new ItemStack[]{
                         new ItemStack(UTItems.voidIridium),
                         new ItemStack(ConfigItems.itemWandRod, 1, 2),
-                        plate,
+                        new ItemStack(UTItems.thaumCarbonMesh),
                         new ItemStack(UTItems.voidIridium),
                         new ItemStack(ConfigItems.itemShard, 1, 0),
                 });
@@ -288,7 +308,7 @@ public final class UTRecipesInfusion {
                 new ItemStack[]{
                         new ItemStack(UTItems.voidIridium),
                         new ItemStack(UTItems.iridiumWandCap),
-                        new ItemStack(ConfigItems.itemShard, 1, 4),
+                        new ItemStack(UTItems.visCrystal),
                         new ItemStack(UTItems.voidIridium),
                         new ItemStack(UTItems.temperedIngot),
                         new ItemStack(UTItems.temperedIngot),
@@ -330,12 +350,6 @@ public final class UTRecipesInfusion {
      * амулет ТК (ItemBaubleBlanks мета 0), нестабильность 5.
      */
     public static InfusionRecipe registerResonanceAmulet() {
-        // energy_crystal — самостоятельный ItemName, НЕ вариант crafting
-        ItemStack crystal = anyCharge(IC2Handles.item("energy_crystal"));
-        if (crystal.isEmpty()) {
-            UTLog.warn("Resonance Amulet recipe skipped: IC2 energy crystal not found");
-            return null;
-        }
         return ThaumcraftApi.addInfusionCraftingRecipe(
                 UTResearch.PROTECTIVE_BAUBLES,
                 new ItemStack(UTItems.resonanceAmulet),
@@ -347,7 +361,7 @@ public final class UTRecipesInfusion {
                         new ItemStack(ConfigItems.itemShard, 1, 4),
                         new ItemStack(ConfigItems.itemShard, 1, 3),
                         new ItemStack(UTItems.temperedIngot),
-                        crystal,
+                        new ItemStack(UTItems.visCrystal),
                 });
     }
 
@@ -430,14 +444,14 @@ public final class UTRecipesInfusion {
                                             ItemStack lead, net.minecraft.item.Item armour,
                                             ItemStack special) {
         ItemStack voidMetal = new ItemStack(ConfigItems.itemResource, 1, 16);
-        ItemStack tempered = new ItemStack(UTItems.temperedIngot);
+        ItemStack mesh = new ItemStack(UTItems.thaumCarbonMesh);
         return armourInfusion(UTResearch.NANO_THAUM_ARMOR, result, 6,
                 new AspectList().add(Aspect.MAGIC, 32).add(Aspect.MECHANISM, 24)
                         .add(Aspect.ARMOR, 24).add(Aspect.ENERGY, 16).add(Aspect.METAL, 16),
                 nano,
-                anyCharge(new ItemStack(armour)), voidMetal, tempered,
-                new ItemStack(ConfigItems.itemShard, 1, 6),
-                special.copy(), voidMetal.copy(), tempered.copy(), lead.copy());
+                anyCharge(new ItemStack(armour)), voidMetal, mesh,
+                new ItemStack(UTItems.visCrystal),
+                special.copy(), voidMetal.copy(), mesh.copy(), lead.copy());
     }
 
     /** Квантовый костюм IC2: шлем, нагрудник, поножи, ботинки; null, если чего-то нет. */

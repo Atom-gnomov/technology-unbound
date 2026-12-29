@@ -33,10 +33,10 @@ public final class UTRecipesAddons {
         ItemStack niobium = mets("niobium_titanium_plate");
         ItemStack titanium = mets("titanium_plate");
         ItemStack tempered = new ItemStack(UTItems.temperedIngot);
-        ItemStack fibre = IC2Handles.item("crafting", "carbon_fibre");
+        ItemStack mesh = new ItemStack(UTItems.thaumCarbonMesh);
 
         publish(UTResearch.FLUX_MACHINEGUN, "mets", variant(UTRecipesT3.fluxMachinegun, 7, null,
-                fibre, niobium, fibre, niobium,
+                mesh, niobium, mesh, niobium,
                 IC2Handles.item("crafting", "advanced_circuit"), circuit));
         publish(UTResearch.MECHANIST_MORTAR, "mets", variant(UTRecipesT3.mechanistMortar, 7, null,
                 tempered, titanium, tempered, titanium));
@@ -49,7 +49,7 @@ public final class UTRecipesAddons {
             InfusionRecipe[] living = new InfusionRecipe[suit.length];
             for (int i = 0; i < suit.length; i++) {
                 living[i] = variant(suit[i], 4, null,
-                        tempered, mets("nano_living_metal"), tempered, mets("nano_living_metal"));
+                        mesh, mets("nano_living_metal"), mesh, mets("nano_living_metal"));
             }
             publish(UTResearch.NANO_THAUM_ARMOR, "mets", living);
         }
@@ -63,7 +63,7 @@ public final class UTRecipesAddons {
         publish(UTResearch.PROTECTIVE_BAUBLES, "asp", variant(UTRecipesT3.resonanceAmulet, 3, null,
                 new ItemStack(ConfigItems.itemShard, 1, 4), sunnarium));
         publish(UTResearch.IRIDIUM_WAND_ROD, "asp", variant(UTRecipesT3.iridiumWandRod, 6, null,
-                IC2Handles.item("crafting", "carbon_plate"), asp(9)));
+                new ItemStack(UTItems.thaumCarbonMesh), asp(9)));
         publish(UTResearch.ASPECT_SYNTHESIZER, "asp", variant(UTRecipesT3.aspectSynthesizer, 8, null,
                 IC2Handles.item("te", "mfsu"), asp(13)));
     }
