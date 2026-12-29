@@ -802,3 +802,26 @@ unboundtech.research_page.FLUX_MACHINEGUN.mets=The mechanists make plates of §l
 unboundtech.research_page.MECHANIST_MORTAR.mets=§lTitanium plates§r can replace the tempered thaumium ingots. Titanium is good enough for the mortar's barrel, and the infusion goes smoother with it.
 unboundtech.research_page.DISINTEGRATOR.mets=A §lsuper lapotron crystal§r holds far more energy than an ordinary one, and the Heart of the Colossus hardly trembles next to it. The infusion is less unstable.<BR>The charge of the crystal does not matter.
 unboundtech.research_page.NANO_THAUM_ARMOR.mets=§lLiving nanometal§r closes the gaps between the nano suit and the thaumium plates by itself. Use two pieces instead of the two tempered thaumium ingots, and infusing any part of the armour becomes calmer.<BR>You have not yet checked what it feeds on.
+
+# radiation storm
+item.unboundtech.glowing_flesh.name=Glowing Flesh
+unboundtech.tooltip.glowing_flesh=Burns in a generator, splits in a thermal centrifuge. Not a good meal
+unboundtech.mutant=Mutated %s
+unboundtech.radstorm.begins=The sky turns yellow and the counter clicks faster. Better get under a roof
+unboundtech.radstorm.focus=Something settles into the ground to the %s of you
+unboundtech.radstorm.cleared=The mutants are dead. The storm is weakening
+unboundtech.radstorm.over=The radiation storm has passed
+unboundtech.heading.0=north
+unboundtech.heading.1=north-east
+unboundtech.heading.2=east
+unboundtech.heading.3=south-east
+unboundtech.heading.4=south
+unboundtech.heading.5=south-west
+unboundtech.heading.6=west
+unboundtech.heading.7=north-west
+unboundtech.gui.radstorm=Storm: %s
+unboundtech.gui.radstorm.focus=Storm: %s · focus %s m away · mutants: %s
+unboundtech.command.radstorm.usage=/radstorm start [tier 1-5] | stop | info
+unboundtech.command.radstorm.impossible=There are no storms in this dimension, or the radiation module is off
+unboundtech.command.radstorm.none=There is no storm right now
+unboundtech.command.radstorm.info=Storm in progress: %s s left, focus %s, mutants in it %s

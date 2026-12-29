@@ -46,6 +46,7 @@ public class UnboundTech {
         unboundtech.common.entities.SparkArc.register();
         unboundtech.common.entities.DisintegratorBeam.register();
         unboundtech.common.pda.PdaNet.register();
+        unboundtech.common.radiation.RadNet.register();
         unboundtech.common.entities.UTVillagers.register();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(
                 new unboundtech.common.world.WorldGenExileHut(), 100);
@@ -69,6 +70,7 @@ public class UnboundTech {
     @Mod.EventHandler
     public void serverStarting(net.minecraftforge.fml.common.event.FMLServerStartingEvent event) {
         event.registerServerCommand(new unboundtech.common.rift.CommandRift());
+        event.registerServerCommand(new unboundtech.common.radiation.CommandRadStorm());
     }
 
     @Mod.EventHandler

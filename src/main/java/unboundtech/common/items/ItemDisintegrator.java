@@ -20,7 +20,6 @@ import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntityDamageSource;
@@ -171,7 +170,7 @@ public class ItemDisintegrator extends Item implements IElectricItem {
             body.setFire(BURN_SECONDS);
             if (Info.POTION_RADIATION != null && !IHazmatLike.hasCompleteHazmat((EntityLivingBase) body)) {
                 ((EntityLivingBase) body).addPotionEffect(
-                        new PotionEffect(Info.POTION_RADIATION, RADIATION_TICKS));
+                        unboundtech.common.radiation.Radiation.sickness(RADIATION_TICKS));
             }
         }
         return false;

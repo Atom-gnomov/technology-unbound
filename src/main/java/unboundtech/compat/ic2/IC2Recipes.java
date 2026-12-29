@@ -76,6 +76,19 @@ public final class IC2Recipes {
         added += extract(TCItems.shimmerleaf(), IC2Handles.withCount(
                 IC2Handles.item("misc_resource", "resin"), 2));
 
+        // --- Термоцентрифуга: уран без шахты (`docs/design/radiation.md`) ---
+        if (unboundtech.module.UTModule.RADIATION.isEnabled()) {
+            ItemStack crumbs = IC2Handles.withCount(IC2Handles.item("nuclear", "small_uranium_235"), 2);
+            ItemStack dust = IC2Handles.item("dust", "stone");
+            if (!crumbs.isEmpty() && !dust.isEmpty()) {
+                net.minecraft.nbt.NBTTagCompound heat = new net.minecraft.nbt.NBTTagCompound();
+                heat.setInteger("minHeat", 3000);
+                Recipes.centrifuge.addRecipe(Recipes.inputFactory.forStack(
+                        new ItemStack(unboundtech.common.UTItems.glowingFlesh)), heat, false, crumbs, dust);
+                added++;
+            }
+        }
+
         UTLog.info("IC2 machine recipes registered: {}", added);
     }
 

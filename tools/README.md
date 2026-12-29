@@ -14,6 +14,7 @@ python tools/gen_gui.py               # фоны экранов
 python tools/gen_nano_armour.py       # Нано-Таум: сетка, атласы (не в git)
 python tools/gen_armour_icons.py     # плоские значки всей 3D-брони (в git)
 python tools/gen_quantum_armour.py    # Квант-броня: сетки, атласы (не в git)
+python tools/gen_radiation.py          # мутанты, рад-дождь, плоть, счётчик (в git)
 ```
 
 `recolour_from_vanilla.py` перезаписывает почти всё, что нарисовал

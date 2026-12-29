@@ -57,6 +57,12 @@ public final class UTAspects {
                 new AspectList().add(thaumcraft.api.aspects.Aspect.MAGIC, 2)
                         .add(thaumcraft.api.aspects.Aspect.MECHANISM, 2));
         registered++;
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTItems.glowingFlesh),   // `radiation.md`: рецепта нет
+                new AspectList().add(thaumcraft.api.aspects.Aspect.FLESH, 4)
+                        .add(thaumcraft.api.aspects.Aspect.POISON, 3)
+                        .add(thaumcraft.api.aspects.Aspect.ENERGY, 3)
+                        .add(thaumcraft.api.aspects.Aspect.LIGHT, 2));
+        registered++;
         UTLog.info("Object aspects derived by formula: {}", registered);
     }
 

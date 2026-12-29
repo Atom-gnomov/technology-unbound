@@ -25,6 +25,7 @@ public final class UTConfig {
     private static final String CAT_OVERCLOCK = "overclock";
     private static final String CAT_ASPECTS = "aspects";
     private static final String CAT_RIFT = "rift";
+    private static final String CAT_RADIATION = "radiation";
 
     /** Разлом Механистов: появляется ли, сторона участка в чанках, высота ворот, отдых пьедестала. */
     public static boolean riftEnabled;
@@ -34,6 +35,11 @@ public final class UTConfig {
     public static int riftSmallSection;
     public static int riftEntrance;
     public static int riftCooldownDays;
+
+    /** Рад-гроза: доля дождей на тир игрока, доля гроз с очагом, отдых между грозами в днях. */
+    public static float stormChance;
+    public static float stormFocusChance;
+    public static int stormRestDays;
 
     private static Configuration config;
     private static final Map<UTModule, Boolean> MODULE_FLAGS = new EnumMap<>(UTModule.class);
@@ -146,6 +152,17 @@ public final class UTConfig {
         riftCooldownDays = Math.max(0, config.get(CAT_RIFT, "cooldown_days", 7,
                 "Game days before the pedestal accepts Sparks again after the Colossus is killed.",
                 0, 1000).getInt(7));
+
+        config.setCategoryComment(CAT_RADIATION, "Radiation storms. They kill crops, livestock and "
+                + "unprotected players under open sky within 48 blocks of a player. Buildings are never harmed.");
+        stormChance = (float) config.get(CAT_RADIATION, "storm_chance_per_tier", 0.05D,
+                "Chance that a rain turns out to be a radiation storm, multiplied by the research tier "
+                        + "(1..5) of the most advanced player. 0 disables natural storms.",
+                0.0D, 1.0D).getDouble();
+        stormFocusChance = (float) config.get(CAT_RADIATION, "focus_chance", 0.75D,
+                "Share of storms with a focus: a pack of mutated mobs to clear.", 0.0D, 1.0D).getDouble();
+        stormRestDays = Math.max(0, config.get(CAT_RADIATION, "rest_days", 1,
+                "Game days of rest after a storm.", 0, 1000).getInt(1));
 
         if (outdated || config.hasChanged()) {
             config.save();

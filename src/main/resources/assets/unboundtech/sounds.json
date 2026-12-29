@@ -153,5 +153,22 @@
         "stream": false
       }
     ]
+  },
+  "geiger_click": {
+    "category": "weather",
+    "sounds": [
+      {
+        "name": "unboundtech:geiger_click_1",
+        "stream": false
+      },
+      {
+        "name": "unboundtech:geiger_click_2",
+        "stream": false
+      },
+      {
+        "name": "unboundtech:geiger_click_3",
+        "stream": false
+      }
+    ]
   }
 }

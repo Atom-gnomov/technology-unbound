@@ -802,3 +802,26 @@ unboundtech.research_page.FLUX_MACHINEGUN.mets=Механисты делают �
 unboundtech.research_page.MECHANIST_MORTAR.mets=§lТитановые пластины§r можно взять вместо слитков закалённого таумия. Стволу мортиры хватает и титана, а наполнение с ним проходит спокойнее.
 unboundtech.research_page.DISINTEGRATOR.mets=§lСуперлазуротроновый кристалл§r вмещает гораздо больше энергии, чем обычный, и Сердце Колосса рядом с ним почти не дрожит. Нестабильность наполнения с ним ниже.<BR>Заряд кристалла значения не имеет.
 unboundtech.research_page.NANO_THAUM_ARMOR.mets=§lНано-живой металл§r сам затягивает щели между нано-костюмом и таумиевыми пластинами. Возьмите два куска вместо двух слитков закалённого таумия, и наполнение любой части брони станет спокойнее.<BR>Проверять, чем он питается, вы пока не стали.
+
+# рад-гроза
+item.unboundtech.glowing_flesh.name=Светящаяся плоть
+unboundtech.tooltip.glowing_flesh=Горит в генераторе, делится в термоцентрифуге. Есть не стоит
+unboundtech.mutant=%s-мутант
+unboundtech.radstorm.begins=Небо желтеет, счётчик щёлкает чаще. Лучше уйти под крышу
+unboundtech.radstorm.focus=Что-то садится в землю %s от вас
+unboundtech.radstorm.cleared=Мутанты перебиты. Гроза слабеет
+unboundtech.radstorm.over=Радиационная гроза прошла
+unboundtech.heading.0=к северу
+unboundtech.heading.1=к северо-востоку
+unboundtech.heading.2=к востоку
+unboundtech.heading.3=к юго-востоку
+unboundtech.heading.4=к югу
+unboundtech.heading.5=к юго-западу
+unboundtech.heading.6=к западу
+unboundtech.heading.7=к северо-западу
+unboundtech.gui.radstorm=Гроза: %s
+unboundtech.gui.radstorm.focus=Гроза: %s · до очага %s м · мутантов: %s
+unboundtech.command.radstorm.usage=/radstorm start [тир 1-5] | stop | info
+unboundtech.command.radstorm.impossible=В этом измерении гроз не бывает, или модуль радиации выключен
+unboundtech.command.radstorm.none=Грозы сейчас нет
+unboundtech.command.radstorm.info=Гроза идёт: осталось %s с, очаг %s, мутантов в нём %s
