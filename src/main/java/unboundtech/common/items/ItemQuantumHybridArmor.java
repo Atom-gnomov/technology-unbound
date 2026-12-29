@@ -146,8 +146,13 @@ public abstract class ItemQuantumHybridArmor extends ItemThaumElectricArmor {
     @SideOnly(Side.CLIENT)
     @Override
     public void addInformation(ItemStack stack, @Nullable World world, List<String> lines, ITooltipFlag flag) {
+        this.addEmptyWarning(stack, lines);
         lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.quant.absorb"));
         lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.quant." + this.armorType.getName()));
+        if (this.armorType == EntityEquipmentSlot.FEET) {
+            lines.add(TextFormatting.DARK_GRAY + I18n.translateToLocalFormatted("unboundtech.tooltip.quant.jump",
+                    unboundtech.client.IC2Keys.boost()));
+        }
         this.addPathInformation(stack, lines);
         lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.nano_thaum.set"));
         lines.add(TextFormatting.DARK_PURPLE + I18n.translateToLocal("tc.visdiscount") + ": " + this.visDiscount() + "%");

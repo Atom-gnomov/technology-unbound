@@ -47,6 +47,18 @@ SHOPS = {
         (3, 5), [(UT + "casing", None, 8, (16, 32)), (MC + "gunpowder", None, 8, (6, 16)),
                  (IC + "plate", 7, 6, (2, 5)), (IC + "crafting", 13, 5, (2, 6)),
                  (IC + "ingot", 3, 6, (4, 10))]),
+    # Нижний ярус (rift_halls.md): мастерская и ячейка архива.
+    "workshop": ((3, 4), [
+        (IC + "crafting", 2, 8, (2, 4)), (IC + "crafting", 6, 6, (1, 3)),
+        (IC + "crafting", 3, 6, (3, 6)), (UT + "tempered_thaumium_ingot", None, 6, (2, 5)),
+        (UT + "charged_spark", None, 4, (1, 2)), (UT + "mechanist_shunt", None, 4, 1),
+        (IC + "energy_crystal", None, 3, 1)],
+        (3, 5), [(IC + "crafting", 5, 7, (1, 3)), (IC + "plate", 11, 4, (1, 2)),
+                 (IC + "crafting", 1, 8, (2, 6)), (IC + "plate", 7, 7, (2, 6)),
+                 (UT + "casing", None, 6, (8, 20)), (MC + "redstone", None, 7, (6, 14))]),
+    "archive": (1, [(UT + "mechanist_arquebus", None, 1, 1)],
+                2, [(UT + "cartridge_ball", None, 6, (16, 32)), (UT + "cartridge_vis", None, 5, (12, 24)),
+                    (UT + "cartridge_spark", None, 4, (8, 16))]),
 }
 
 
@@ -65,9 +77,17 @@ def entry(name, meta, weight, count):
 
 
 for key, (much, goods, more, spare) in SHOPS.items():
-    pools = [{"name": n, "rolls": dict(zip(("min", "max"), r)), "entries": [entry(*e) for e in g]}
+    pools = [{"name": n, "rolls": r if isinstance(r, int) else dict(zip(("min", "max"), r)), "entries": [entry(*e) for e in g]}
              for n, r, g in (("goods", much, goods), ("spare", more, spare))]
     with open(os.path.join(OUT, "rift_%s.json" % key), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"pools": pools}, f, indent=2)
         f.write("\n")
     print(key, len(goods), len(spare))
+
+# Сундуки верхнего яруса: как в преддверии, но без Шунтов.
+with open(os.path.join(OUT, "rift_hall.json"), encoding="utf-8") as f:
+    hall = json.load(f)
+hall["pools"] = [p for p in hall["pools"] if p["name"] != "shunts"]
+with open(os.path.join(OUT, "rift_tier.json"), "w", encoding="utf-8", newline="\n") as f:
+    json.dump(hall, f, indent=2)
+    f.write("\n")

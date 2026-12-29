@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "down=false,live=false,sign=0": {
+      "model": "unboundtech:rift_breaker_000"
+    },
+    "down=false,live=false,sign=1": {
+      "model": "unboundtech:rift_breaker_001"
+    },
+    "down=false,live=false,sign=2": {
+      "model": "unboundtech:rift_breaker_002"
+    },
+    "down=false,live=false,sign=3": {
+      "model": "unboundtech:rift_breaker_003"
+    },
+    "down=false,live=true,sign=0": {
+      "model": "unboundtech:rift_breaker_010"
+    },
+    "down=false,live=true,sign=1": {
+      "model": "unboundtech:rift_breaker_011"
+    },
+    "down=false,live=true,sign=2": {
+      "model": "unboundtech:rift_breaker_012"
+    },
+    "down=false,live=true,sign=3": {
+      "model": "unboundtech:rift_breaker_013"
+    },
+    "down=true,live=false,sign=0": {
+      "model": "unboundtech:rift_breaker_100"
+    },
+    "down=true,live=false,sign=1": {
+      "model": "unboundtech:rift_breaker_101"
+    },
+    "down=true,live=false,sign=2": {
+      "model": "unboundtech:rift_breaker_102"
+    },
+    "down=true,live=false,sign=3": {
+      "model": "unboundtech:rift_breaker_103"
+    },
+    "down=true,live=true,sign=0": {
+      "model": "unboundtech:rift_breaker_110"
+    },
+    "down=true,live=true,sign=1": {
+      "model": "unboundtech:rift_breaker_111"
+    },
+    "down=true,live=true,sign=2": {
+      "model": "unboundtech:rift_breaker_112"
+    },
+    "down=true,live=true,sign=3": {
+      "model": "unboundtech:rift_breaker_113"
+    }
+  }
+}

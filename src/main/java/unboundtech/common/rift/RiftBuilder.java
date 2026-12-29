@@ -2,17 +2,28 @@ package unboundtech.common.rift;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockChest;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.init.Blocks;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import unboundtech.common.UTBlocks;
+import unboundtech.common.blocks.BlockRiftBreaker;
+import unboundtech.common.blocks.BlockRiftDevice;
 import unboundtech.common.blocks.BlockRiftEmblem;
+import unboundtech.common.blocks.BlockRiftFacing;
+import unboundtech.common.blocks.BlockRiftScheme;
 import unboundtech.common.entities.EntityMechanistOverseer;
+import unboundtech.common.entities.EntityMechanistServitor;
+import unboundtech.common.entities.EntityRiftTurret;
+import unboundtech.common.entities.EntityThaumonaut;
+import unboundtech.compat.ic2.IC2Machines;
 
 /** Ставит Разлом в мир: целиком или только ту часть, что попала в окно. */
 public final class RiftBuilder {
@@ -29,6 +40,29 @@ public final class RiftBuilder {
 
     static IBlockState state(RiftPlan.Cell cell) {
         return state(cell, RiftKind.CIRCUITS);
+    }
+
+    /** Вещь ярусов: кроме клетки у неё есть сторона и номер. */
+    private static IBlockState state(HallPlan.Piece piece) {
+        switch (piece.cell) {
+            case CHEST: return Blocks.CHEST.getDefaultState()
+                    .withProperty(BlockChest.FACING, piece.side);
+            case TABLE: return facing(UTBlocks.riftTable, piece.side);
+            case VENT: return facing(UTBlocks.riftVent, piece.side);
+            case BELT: return facing(UTBlocks.riftBelt, piece.side);
+            case LOCKER: return facing(UTBlocks.riftLocker, piece.side);
+            case GENERATOR: return facing(UTBlocks.riftGenerator, piece.side)
+                    .withProperty(BlockRiftDevice.STAGE, piece.index);
+            case SCHEME: return UTBlocks.riftScheme.getDefaultState()
+                    .withProperty(BlockRiftScheme.SIGN, piece.index);
+            case BREAKER: return UTBlocks.riftBreaker.getDefaultState()
+                    .withProperty(BlockRiftBreaker.SIGN, piece.index);
+            default: return Blocks.AIR.getDefaultState();
+        }
+    }
+
+    private static IBlockState facing(Block block, EnumFacing side) {
+        return block.getDefaultState().withProperty(BlockRiftFacing.FACING, side);
     }
 
     private static IBlockState state(RiftPlan.Cell cell, RiftKind kind) {
@@ -50,6 +84,11 @@ public final class RiftBuilder {
                     .withProperty(BlockChest.FACING, EnumFacing.EAST);
             case STORE: return Blocks.CHEST.getDefaultState()
                     .withProperty(BlockChest.FACING, EnumFacing.WEST);
+            case RACK: return UTBlocks.riftRack.getDefaultState();
+            case DUCT: return UTBlocks.riftDuct.getDefaultState();
+            case STRIPES: return UTBlocks.riftStripes.getDefaultState();
+            case PRESS: return UTBlocks.riftPress.getDefaultState();
+            case SHUTTER: return UTBlocks.riftShutter.getDefaultState();
             case EMBLEM: return UTBlocks.riftEmblem.getDefaultState()
                     .withProperty(BlockRiftEmblem.KIND, kind);
             default: return Blocks.AIR.getDefaultState();
@@ -110,11 +149,21 @@ public final class RiftBuilder {
         int top = rift.exit + PORCH_TOP;
         boolean shaft = Math.max(Math.abs(x), Math.abs(dz)) <= 4;
         for (int y = shaft ? top : rift.top(); y >= RiftPlan.BOTTOM; y--) {
-            RiftPlan.Cell cell = shaft
+            RiftPlan.Cell cell = shaft && !(rift.power != null && rift.power.plan().at(x, y, z) != null)
                     ? RiftPlan.shaft(x, y, dz, rift.exit, rift.side.getXOffset(), rift.side.getZOffset())
                     : rift.at(x, y, z);
-            if (cell != null) {
+            HallPlan.Piece piece = rift.power == null ? null : rift.power.plan().piece(x, y, z);
+            if (piece != null) {
+                put(world, rift.origin.add(x, y, z), piece);
+            } else if (cell != null) {
                 put(world, rift, rift.origin.add(x, y, z), cell);
+            }
+        }
+        if (rift.power != null) {
+            for (HallPlan.Spawn spawn : rift.power.plan().spawns()) {
+                if (spawn.x == x && spawn.z == z) {
+                    settle(world, rift, spawn);
+                }
             }
         }
         if (!shaft) {
@@ -132,12 +181,54 @@ public final class RiftBuilder {
         }
         world.setBlockState(pos, state, 2 | 16);
         if (cell == RiftPlan.Cell.CHEST || cell == RiftPlan.Cell.STORE) {
-            TileEntity chest = world.getTileEntity(pos);
-            if (chest instanceof TileEntityChest) {
-                ((TileEntityChest) chest).setLootTable(cell == RiftPlan.Cell.CHEST ? RiftLoot.HALL
-                        : RiftLoot.store(rift.kind), world.rand.nextLong());
-            }
+            fill(world, pos, cell == RiftPlan.Cell.CHEST ? RiftLoot.HALL : RiftLoot.store(rift.kind));
         }
+    }
+
+    private static void put(World world, BlockPos pos, HallPlan.Piece piece) {
+        if (piece.cell == RiftPlan.Cell.MACHINE) {
+            world.setBlockToAir(pos);
+            IC2Machines.place(world, pos, piece.side, piece.name);
+            return;
+        }
+        world.setBlockState(pos, state(piece), 2 | 16);
+        if (piece.cell == RiftPlan.Cell.CHEST) {
+            fill(world, pos, RiftLoot.chest(piece.name));
+        }
+    }
+
+    private static void fill(World world, BlockPos pos, ResourceLocation loot) {
+        TileEntity chest = world.getTileEntity(pos);
+        if (chest instanceof TileEntityChest) {
+            ((TileEntityChest) chest).setLootTable(loot, world.rand.nextLong());
+        }
+    }
+
+    /** Обитатели ярусов: появляются один раз, вместе со своей комнатой. */
+    private static void settle(World world, Rift rift, HallPlan.Spawn spawn) {
+        BlockPos at = rift.origin.add(spawn.x, spawn.y, spawn.z);
+        EntityLiving body;
+        switch (spawn.who) {
+            case GUARD:
+                EntityThaumonaut guard = new EntityThaumonaut(world);
+                guard.guard(rift.origin.add(0, HallPlan.UPPER, HallPlan.GUARD_Z));
+                body = guard;
+                break;
+            case TURRET:
+                body = new EntityRiftTurret(world);
+                break;
+            default:
+                EntityMechanistServitor servitor = new EntityMechanistServitor(world);
+                servitor.post(at);
+                body = servitor;
+        }
+        body.setLocationAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5,
+                spawn.side.getHorizontalAngle(), 0.0F);
+        body.rotationYawHead = body.renderYawOffset = body.rotationYaw;
+        if (body instanceof EntityRiftTurret) {
+            ((EntityRiftTurret) body).turn(spawn.side);
+        }
+        world.spawnEntity(body);
     }
 
     /** Врата в склоне: портик на колоннах и балкон перед ним (§3.1). */

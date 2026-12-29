@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "sign=0": {
+      "model": "unboundtech:rift_scheme_0"
+    },
+    "sign=1": {
+      "model": "unboundtech:rift_scheme_1"
+    },
+    "sign=2": {
+      "model": "unboundtech:rift_scheme_2"
+    },
+    "sign=3": {
+      "model": "unboundtech:rift_scheme_3"
+    },
+    "sign=4": {
+      "model": "unboundtech:rift_scheme_4"
+    },
+    "sign=5": {
+      "model": "unboundtech:rift_scheme_5"
+    },
+    "sign=6": {
+      "model": "unboundtech:rift_scheme_6"
+    }
+  }
+}

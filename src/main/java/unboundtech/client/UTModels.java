@@ -34,7 +34,8 @@ public final class UTModels {
     @SubscribeEvent
     @SideOnly(Side.CLIENT)
     public static void onModelBake(net.minecraftforge.client.event.ModelBakeEvent event) {
-        for (Item gun : new Item[]{UTItems.fluxArquebus, UTItems.fluxMachinegun}) {
+        for (Item gun : new Item[]{UTItems.fluxArquebus, UTItems.mechanistArquebus,
+                UTItems.fluxMachinegun}) {
             ModelResourceLocation key = new ModelResourceLocation(
                     gun.getRegistryName(), "inventory");
             net.minecraft.client.renderer.block.model.IBakedModel base =
@@ -87,7 +88,20 @@ public final class UTModels {
                 .registerEntityRenderingHandler(
                         unboundtech.common.entities.EntityFluxPuddle.class,
                         RenderFluxPuddle::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityThaumonaut.class,
+                        RenderThaumonaut::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityHarpoon.class,
+                        RenderHarpoon::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityRiftTurret.class,
+                        RenderRiftTurret::new);
         TESRAwakeningPedestal.register();
+        TESRRiftPress.register();
         UTItems.colossusHeart.setTileEntityItemStackRenderer(new RenderColossusHeart());
         RenderMechanistMortar.register();
         TESRSingulator.register();
@@ -98,7 +112,9 @@ public final class UTModels {
         UTItems.fluxRevolver.setTileEntityItemStackRenderer(
                 new RenderFluxRevolver());
         UTItems.fluxArquebus.setTileEntityItemStackRenderer(
-                new RenderFluxArquebus());
+                new RenderFluxArquebus("flux_arquebus"));
+        UTItems.mechanistArquebus.setTileEntityItemStackRenderer(
+                new RenderFluxArquebus("mechanist_arquebus"));
         UTItems.fluxMachinegun.setTileEntityItemStackRenderer(
                 new RenderFluxMachinegun());
         for (Block block : UTBlocks.all()) {

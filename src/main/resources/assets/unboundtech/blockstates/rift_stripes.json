@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "normal": [
+      {
+        "model": "unboundtech:rift_stripes"
+      },
+      {
+        "model": "unboundtech:rift_stripes",
+        "y": 180
+      }
+    ]
+  }
+}

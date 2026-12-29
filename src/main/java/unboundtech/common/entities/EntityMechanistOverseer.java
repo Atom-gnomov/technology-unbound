@@ -550,9 +550,7 @@ public class EntityMechanistOverseer extends EntityCreature implements IMob {
 
     @Override
     public boolean isOnSameTeam(Entity other) {
-        return other instanceof EntityMechanistOverseer || other instanceof EntityMechanistServitor
-                || other instanceof EntityFluxColossus || other instanceof EntityTechnoSpirit
-                || super.isOnSameTeam(other);
+        return RiftFolk.is(other) || super.isOnSameTeam(other);
     }
 
     @Override

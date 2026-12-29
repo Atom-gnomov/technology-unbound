@@ -27,7 +27,7 @@ public class BayonetTest {
     @BeforeClass
     public static void bootstrap() {
         Bootstrap.register();
-        gun = new ItemStack(new ItemFluxArquebus());
+        gun = new ItemStack(new ItemFluxArquebus(false));
     }
 
     private static ItemStack sword() {

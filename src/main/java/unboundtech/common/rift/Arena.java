@@ -73,12 +73,27 @@ public final class Arena {
     }
 
     public boolean inHalls(Entity entity) {
-        return this.halls().contains(new Vec3d(entity.posX, entity.posY, entity.posZ));
+        return this.halls().contains(new Vec3d(entity.posX, entity.posY, entity.posZ))
+                && !this.onTiers(entity);
+    }
+
+    /** Комнаты ярусов стоят вплотную к преддверию, но к бою отношения не имеют. */
+    private boolean onTiers(Entity entity) {
+        Vec3d at = this.fromCentre(entity);
+        return at.z > RiftPlan.REACH && (Math.abs(at.x) > 6.5 || at.y > HallPlan.UPPER - 2);
     }
 
     public List<EntityPlayer> visitors() {
         return this.world.getEntitiesWithinAABB(EntityPlayer.class, this.halls(),
-                player -> player.isEntityAlive() && !player.isSpectator());
+                player -> player.isEntityAlive() && !player.isSpectator() && !this.onTiers(player));
+    }
+
+    /** Все, кто ходит по Разлому, вместе с ярусами. */
+    public List<EntityPlayer> explorers() {
+        Rift rift = this.rift();
+        return this.world.getPlayers(EntityPlayer.class, player -> player.isEntityAlive()
+                && !player.isSpectator() && (this.halls().contains(player.getPositionVector())
+                || rift != null && rift.power != null && rift.power.holds(player)));
     }
 
     /** На кого Колосс может напасть: кто стоит на самой арене и не в творчестве. */
@@ -100,7 +115,8 @@ public final class Arena {
     }
 
     public <T extends Entity> List<T> inhabitants(Class<T> type) {
-        return this.world.getEntitiesWithinAABB(type, this.halls(), entity -> !entity.isDead);
+        return this.world.getEntitiesWithinAABB(type, this.halls(),
+                entity -> !entity.isDead && !this.onTiers(entity));
     }
 
     /** Катушки пилонов по номерам; какой-то может не быть. */

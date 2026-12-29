@@ -1,0 +1,67 @@
+{
+  "pools": [
+    {
+      "name": "goods",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "unboundtech:mechanist_arquebus",
+          "weight": 1,
+          "entryName": "mechanist_arquebus_None"
+        }
+      ]
+    },
+    {
+      "name": "spare",
+      "rolls": 2,
+      "entries": [
+        {
+          "type": "item",
+          "name": "unboundtech:cartridge_ball",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 16,
+                "max": 32
+              }
+            }
+          ],
+          "entryName": "cartridge_ball_None"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:cartridge_vis",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 12,
+                "max": 24
+              }
+            }
+          ],
+          "entryName": "cartridge_vis_None"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:cartridge_spark",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 8,
+                "max": 16
+              }
+            }
+          ],
+          "entryName": "cartridge_spark_None"
+        }
+      ]
+    }
+  ]
+}

@@ -4,11 +4,13 @@ import com.google.common.collect.Multimap;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.util.ITooltipFlag;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Enchantments;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
@@ -41,7 +43,8 @@ import unboundtech.common.entities.EntityFluxBullet;
  *
  * Урок револьвера учтён: NBT ствола меняется на ОБЕИХ сторонах
  * (креативный клиент авторитетен), мир-эффекты — только сервер.
- * Аркебуза Механистов (§4.2) — дроп данжа, придёт вместе с данжем.
+ * Аркебуза Механистов (§4.2) лежит в архиве Разлома: бьёт сильнее и
+ * заряжается быстрее, но починить её нечем.
  */
 public class ItemFluxArquebus extends Item {
 
@@ -62,9 +65,21 @@ public class ItemFluxArquebus extends Item {
     private static final String TAG_TYPE = "UTAmmo";
     private static final String TAG_LOADED = "UTLoaded";
 
-    public ItemFluxArquebus() {
+    /** §4.2: оружие Механистов. */
+    private static final float RELIC_DAMAGE = 16.0F;
+    private static final int RELIC_RELOAD = 30;
+    private static final int RELIC_SHOTS = 4096;
+
+    public final boolean relic;
+    private final float damage;
+    public final int reload;
+
+    public ItemFluxArquebus(boolean relic) {
+        this.relic = relic;
+        this.damage = relic ? RELIC_DAMAGE : BASE_DAMAGE;
+        this.reload = relic ? RELIC_RELOAD : RELOAD_TICKS;
         this.setMaxStackSize(1);
-        this.setMaxDamage(DURABILITY_SHOTS);
+        this.setMaxDamage(relic ? RELIC_SHOTS : DURABILITY_SHOTS);
         // Две аркебузы в сетке слились бы в пустую: без патронов и штыков.
         this.setNoRepair();
     }
@@ -72,7 +87,7 @@ public class ItemFluxArquebus extends Item {
     @Override
     public String getItemStackDisplayName(ItemStack stack) {
         return Bayonet.isFixed(stack)
-                ? I18n.translateToLocal("item.unboundtech.flux_arquebus.bayonet.name")
+                ? I18n.translateToLocal(this.getTranslationKey() + ".bayonet.name")
                 : super.getItemStackDisplayName(stack);
     }
 
@@ -116,7 +131,13 @@ public class ItemFluxArquebus extends Item {
 
     @Override
     public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
-        return repair.getItem() == UTItems.temperedIngot;
+        return !this.relic && repair.getItem() == UTItems.temperedIngot;
+    }
+
+    /** Реликвию чинит только вторая такая же: опытом её не восстановить. */
+    @Override
+    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+        return !this.relic || !EnchantmentHelper.getEnchantments(book).containsKey(Enchantments.MENDING);
     }
 
     /** Смена NBT не должна дёргать ванильный re-equip поверх отдачи (ТЗ §4). */
@@ -168,7 +189,7 @@ public class ItemFluxArquebus extends Item {
             return;
         }
         EntityFluxBullet bullet = new EntityFluxBullet(world, player, type)
-                .withGunProfile(BASE_DAMAGE, PIERCE_TARGETS, BULLET_LIFE);
+                .withGunProfile(this.damage, PIERCE_TARGETS, BULLET_LIFE);
         bullet.shoot(player, player.rotationPitch, player.rotationYaw,
                 0.0f, VELOCITY, INACCURACY);
         world.spawnEntity(bullet);
@@ -191,7 +212,7 @@ public class ItemFluxArquebus extends Item {
                 int type = ((ItemCartridge) slot.getItem()).bulletType;
                 slot.shrink(1);
                 setLoaded(stack, type, true);
-                player.getCooldownTracker().setCooldown(this, RELOAD_TICKS);
+                player.getCooldownTracker().setCooldown(this, this.reload);
                 if (player.world.isRemote) {
                     unboundtech.client.RenderFluxArquebus.noteReload(player);
                 } else {
@@ -242,7 +263,10 @@ public class ItemFluxArquebus extends Item {
             lines.add("§7" + I18n.translateToLocal("unboundtech.tooltip.arquebus_empty"));
         }
         lines.add("§7" + I18n.translateToLocal("unboundtech.tooltip.revolver_damage")
-                + " " + (int) BASE_DAMAGE);
+                + " " + (int) this.damage);
+        if (this.relic) {
+            lines.add("§8" + I18n.translateToLocal("unboundtech.tooltip.arquebus_relic"));
+        }
         if (Bayonet.isFixed(stack)) {
             ItemStack blade = Bayonet.blade(stack);
             lines.add("§7" + I18n.translateToLocal("unboundtech.tooltip.bayonet") + ": "

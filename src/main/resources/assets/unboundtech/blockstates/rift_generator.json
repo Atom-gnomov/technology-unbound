@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,stage=0": {
+      "model": "unboundtech:rift_generator_0"
+    },
+    "facing=north,stage=1": {
+      "model": "unboundtech:rift_generator_1"
+    },
+    "facing=north,stage=2": {
+      "model": "unboundtech:rift_generator_2"
+    },
+    "facing=east,stage=0": {
+      "model": "unboundtech:rift_generator_0",
+      "y": 90
+    },
+    "facing=east,stage=1": {
+      "model": "unboundtech:rift_generator_1",
+      "y": 90
+    },
+    "facing=east,stage=2": {
+      "model": "unboundtech:rift_generator_2",
+      "y": 90
+    },
+    "facing=south,stage=0": {
+      "model": "unboundtech:rift_generator_0",
+      "y": 180
+    },
+    "facing=south,stage=1": {
+      "model": "unboundtech:rift_generator_1",
+      "y": 180
+    },
+    "facing=south,stage=2": {
+      "model": "unboundtech:rift_generator_2",
+      "y": 180
+    },
+    "facing=west,stage=0": {
+      "model": "unboundtech:rift_generator_0",
+      "y": 270
+    },
+    "facing=west,stage=1": {
+      "model": "unboundtech:rift_generator_1",
+      "y": 270
+    },
+    "facing=west,stage=2": {
+      "model": "unboundtech:rift_generator_2",
+      "y": 270
+    }
+  }
+}

@@ -36,14 +36,12 @@ import unboundtech.common.items.ItemFluxArquebus;
 @SideOnly(Side.CLIENT)
 public class RenderFluxArquebus extends TileEntityItemStackRenderer {
 
-    private static final ResourceLocation TEXTURE = new ResourceLocation(
-            UnboundTech.MODID, "textures/models/flux_arquebus.png");
+    private final ResourceLocation texture;
 
     /** ТЗ §3: старт окна перезарядки, только клиент. */
     private static final WeakHashMap<EntityPlayer, Long> RELOAD_START =
             new WeakHashMap<>();
 
-    private static final int RELOAD_WINDOW = ItemFluxArquebus.RELOAD_TICKS;
     private static final float SERPENTINE_COCKED = -0.9F;
 
     /** Середина меча в единицах модели и его размер. */
@@ -54,6 +52,10 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
     private static final float BAYONET_ICON_SHIFT = 10.0F;
 
     private final ModelFluxArquebus model = new ModelFluxArquebus();
+
+    RenderFluxArquebus(String name) {
+        this.texture = new ResourceLocation(UnboundTech.MODID, "textures/models/" + name + ".png");
+    }
 
     public static void noteReload(EntityPlayer player) {
         if (player.world != null) {
@@ -68,6 +70,7 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
         boolean inHand = PerspectiveCapture.inHand();
 
         boolean loaded = ItemFluxArquebus.isLoaded(stack);
+        int window = ((ItemFluxArquebus) stack.getItem()).reload;
         float time = mc.world != null
                 ? mc.world.getTotalWorldTime() + partialTicks : 0.0F;
 
@@ -78,16 +81,16 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
         if (inHand && player != null && mc.world != null) {
             Long start = RELOAD_START.get(player);
             long now = mc.world.getTotalWorldTime();
-            boolean reloading = start != null && now - start < RELOAD_WINDOW;
+            boolean reloading = start != null && now - start < window;
             if (reloading) {
-                float p = (now - start + partialTicks) / RELOAD_WINDOW;
+                float p = (now - start + partialTicks) / window;
                 // шомпол: ход 8 юнитов при p 0.2..0.8 (ТЗ, вариант А)
                 if (p > 0.2F && p < 0.8F) {
                     ramrodOffset = -8.0F / 32.0F
                             * (float) Math.sin(Math.PI * (p - 0.2F) / 0.6F);
                 }
                 // серпентин: последние 8 тиков — плавный взвод
-                float cockStart = 1.0F - 8.0F / RELOAD_WINDOW;
+                float cockStart = 1.0F - 8.0F / window;
                 serpentineAngle = p < cockStart ? 0.0F
                         : SERPENTINE_COCKED * (p - cockStart) / (1.0F - cockStart);
             } else {
@@ -119,7 +122,7 @@ public class RenderFluxArquebus extends TileEntityItemStackRenderer {
             GlStateManager.translate(0.12F * recoil, 0.0F, 0.0F);
             GlStateManager.rotate(-12.0F * recoil, 0.0F, 0.0F, 1.0F);
         }
-        mc.getTextureManager().bindTexture(TEXTURE);
+        mc.getTextureManager().bindTexture(this.texture);
         GlStateManager.enableCull();
         this.model.renderBody(1.0F / 32.0F);
 

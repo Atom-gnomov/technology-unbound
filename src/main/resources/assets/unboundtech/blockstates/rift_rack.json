@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "normal": [
+      {
+        "model": "unboundtech:rift_rack_0"
+      },
+      {
+        "model": "unboundtech:rift_rack_0",
+        "y": 90
+      },
+      {
+        "model": "unboundtech:rift_rack_0",
+        "y": 180
+      },
+      {
+        "model": "unboundtech:rift_rack_0",
+        "y": 270
+      },
+      {
+        "model": "unboundtech:rift_rack_1"
+      },
+      {
+        "model": "unboundtech:rift_rack_1",
+        "y": 90
+      },
+      {
+        "model": "unboundtech:rift_rack_1",
+        "y": 180
+      },
+      {
+        "model": "unboundtech:rift_rack_1",
+        "y": 270
+      },
+      {
+        "model": "unboundtech:rift_rack_2"
+      },
+      {
+        "model": "unboundtech:rift_rack_2",
+        "y": 90
+      },
+      {
+        "model": "unboundtech:rift_rack_2",
+        "y": 180
+      },
+      {
+        "model": "unboundtech:rift_rack_2",
+        "y": 270
+      }
+    ]
+  }
+}

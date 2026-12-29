@@ -53,6 +53,8 @@ public class EntityMechanistServitor extends EntityCreature implements IMob {
             EntityDataManager.createKey(EntityMechanistServitor.class, DataSerializers.BOOLEAN);
 
     private BlockPos pedestal = BlockPos.ORIGIN;
+    @Nullable
+    private BlockPos post;
     private int repair;
     /** Роняет ли что-нибудь: иначе Искры добывали бы, раз за разом бросая бой. */
     private boolean stocked = true;
@@ -69,6 +71,12 @@ public class EntityMechanistServitor extends EntityCreature implements IMob {
     public void settle(BlockPos pedestal) {
         this.pedestal = pedestal;
         this.setHomePosAndDistance(pedestal.add(0, 0, -4), 38);
+    }
+
+    /** Сторожит комнату на ярусах и далеко от неё не уходит. */
+    public void post(BlockPos post) {
+        this.post = post;
+        this.setHomePosAndDistance(post, 12);
     }
 
     public void stock(boolean stocked) {
@@ -257,9 +265,7 @@ public class EntityMechanistServitor extends EntityCreature implements IMob {
     /** Свои машины и духи под напряжением его не интересуют, и он их тоже. */
     @Override
     public boolean isOnSameTeam(Entity other) {
-        return other instanceof EntityFluxColossus || other instanceof EntityMechanistServitor
-                || other instanceof EntityMechanistOverseer
-                || other instanceof EntityTechnoSpirit || super.isOnSameTeam(other);
+        return RiftFolk.is(other) || super.isOnSameTeam(other);
     }
 
     @Override
@@ -307,6 +313,9 @@ public class EntityMechanistServitor extends EntityCreature implements IMob {
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
         tag.setLong("Pedestal", this.pedestal.toLong());
+        if (this.post != null) {
+            tag.setLong("Post", this.post.toLong());
+        }
         tag.setInteger("Repair", this.repair);
         tag.setBoolean("Bare", !this.stocked);
     }
@@ -316,6 +325,9 @@ public class EntityMechanistServitor extends EntityCreature implements IMob {
         super.readEntityFromNBT(tag);
         if (tag.hasKey("Pedestal") && tag.getLong("Pedestal") != BlockPos.ORIGIN.toLong()) {
             this.settle(BlockPos.fromLong(tag.getLong("Pedestal")));
+        }
+        if (tag.hasKey("Post")) {
+            this.post(BlockPos.fromLong(tag.getLong("Post")));
         }
         this.repair = tag.getInteger("Repair");
         this.stocked = !tag.getBoolean("Bare");

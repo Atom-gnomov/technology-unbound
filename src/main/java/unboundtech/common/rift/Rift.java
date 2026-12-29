@@ -1,5 +1,6 @@
 package unboundtech.common.rift;
 
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
@@ -28,6 +29,10 @@ public final class Rift {
     /** Земля вокруг ворот над полом зала, если гору пришлось насыпать. */
     private final int ground;
 
+    /** Залы и цеха; {@code null} у малых Разломов и у тех, что старше ярусов. */
+    @Nullable
+    public final HallPower power;
+
     /** Построен прежней версией мода: без знака цеха и его сундука. */
     public boolean plain;
     private int reach = -1;
@@ -36,13 +41,15 @@ public final class Rift {
     public boolean visited;
     public boolean cleared;
 
-    private Rift(BlockPos origin, int exit, EnumFacing side, RiftKind kind, boolean small, int ground) {
+    private Rift(BlockPos origin, int exit, EnumFacing side, RiftKind kind, boolean small, int ground,
+                 boolean halls) {
         this.origin = origin;
         this.exit = exit;
         this.side = side;
         this.kind = kind;
         this.small = small;
         this.ground = ground;
+        this.power = halls ? new HallPower(this) : null;
     }
 
     /**
@@ -51,20 +58,21 @@ public final class Rift {
      */
     public static Rift under(BlockPos exitFloor, EnumFacing side, RiftKind kind, boolean small) {
         int exit = fit(side, small ? DEN_DEPTH : DEPTH);
-        return new Rift(exitFloor.add(0, -exit, -shaftZ(small)), exit, side, kind, small, NO_HILL);
+        return new Rift(exitFloor.add(0, -exit, -shaftZ(small)), exit, side, kind, small, NO_HILL,
+                !small);
     }
 
     /** Разлом под собственной горой: {@code ground} — верхний блок земли на оси спуска. */
     static Rift hill(BlockPos ground, EnumFacing side, RiftKind kind, boolean small) {
         int exit = fit(side, small ? DEN_DEPTH : DEPTH);
         if (ground.getY() - exit >= LOWEST) {
-            return new Rift(ground.add(0, -exit, -shaftZ(small)), exit, side, kind, small, exit);
+            return new Rift(ground.add(0, -exit, -shaftZ(small)), exit, side, kind, small, exit, !small);
         }
         // Под землёй места нет: Разлом стоит на дне, а выход только на юг, от зала прочь.
         int deep = ground.getY() - LOWEST;
         exit = fit(EnumFacing.SOUTH, Math.max(small ? DEN_SHALLOW : SHALLOW, deep));
         return new Rift(new BlockPos(ground.getX(), LOWEST, ground.getZ() - shaftZ(small)),
-                exit, EnumFacing.SOUTH, kind, small, deep);
+                exit, EnumFacing.SOUTH, kind, small, deep, !small);
     }
 
     private static int fit(EnumFacing side, int exit) {
@@ -92,7 +100,17 @@ public final class Rift {
     }
 
     RiftPlan.Cell at(int x, int y, int z) {
-        return this.small ? DenPlan.at(x, y, z) : RiftPlan.at(x, y, z);
+        RiftPlan.Cell hall = this.power == null ? null : this.power.plan().at(x, y, z);
+        return hall != null ? hall : this.small ? DenPlan.at(x, y, z) : RiftPlan.at(x, y, z);
+    }
+
+    /** Насколько ярусы или арена расходятся от оси и как далеко уходят за спуск. */
+    private int wide() {
+        return this.small ? DenPlan.SHELL : this.power == null ? RiftPlan.REACH : HallPlan.REACH;
+    }
+
+    private int south() {
+        return this.power == null ? 0 : HallPlan.SOUTH - this.shaftZ();
     }
 
     int top() {
@@ -109,7 +127,8 @@ public final class Rift {
         double dx = x - this.origin.getX() - 0.5;
         double dz = z - this.origin.getZ() - 0.5;
         return y > this.origin.getY() && y < this.origin.getY() + this.exit
-                && Math.abs(dx) <= 23 && dz >= RiftPlan.NORTH && dz <= this.shaftZ() + 5;
+                && Math.abs(dx) <= this.wide() + 1 && dz >= RiftPlan.NORTH
+                && dz <= this.shaftZ() + Math.max(5, this.south());
     }
 
     private int reach() {
@@ -120,11 +139,11 @@ public final class Rift {
     }
 
     int minX() {
-        return this.origin.getX() - Math.max(this.reach(), this.small ? DenPlan.SHELL : RiftPlan.REACH);
+        return this.origin.getX() - Math.max(this.reach(), this.wide());
     }
 
     int maxX() {
-        return this.origin.getX() + Math.max(this.reach(), this.small ? DenPlan.SHELL : RiftPlan.REACH);
+        return this.origin.getX() + Math.max(this.reach(), this.wide());
     }
 
     int minZ() {
@@ -133,7 +152,8 @@ public final class Rift {
     }
 
     int maxZ() {
-        return this.origin.getZ() + this.shaftZ() + Math.max(this.reach(), RiftBuilder.PORCH_TO);
+        return this.origin.getZ() + this.shaftZ()
+                + Math.max(Math.max(this.reach(), RiftBuilder.PORCH_TO), this.south());
     }
 
     public boolean touches(int x0, int z0, int x1, int z1) {
@@ -151,6 +171,9 @@ public final class Rift {
         tag.setBoolean("Plain", this.plain);
         tag.setBoolean("Visited", this.visited);
         tag.setBoolean("Cleared", this.cleared);
+        if (this.power != null) {
+            tag.setTag("Halls", this.power.write());
+        }
         return tag;
     }
 
@@ -161,7 +184,10 @@ public final class Rift {
                 : (origin.getX() >> 4) * 31 + (origin.getZ() >> 4));
         Rift rift = new Rift(origin, tag.getInteger("Exit"),
                 EnumFacing.byHorizontalIndex(tag.getInteger("Side")), kind, tag.getBoolean("Small"),
-                tag.hasKey("Ground") ? tag.getInteger("Ground") : NO_HILL);
+                tag.hasKey("Ground") ? tag.getInteger("Ground") : NO_HILL, tag.hasKey("Halls"));
+        if (rift.power != null) {
+            rift.power.read(tag.getCompoundTag("Halls"));
+        }
         rift.plain = tag.getBoolean("Plain") || !tag.hasKey("Kind");
         rift.visited = tag.getBoolean("Visited");
         rift.cleared = tag.getBoolean("Cleared");

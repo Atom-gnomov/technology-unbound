@@ -58,6 +58,7 @@ public final class UTCrafting {
     public static IRecipe cartridgeFlux;
     public static IRecipe cartridgeBall;
     public static IRecipe cartridgeSpark;
+    public static IRecipe mechanistFuse;
 
     private UTCrafting() {
     }
@@ -140,6 +141,10 @@ public final class UTCrafting {
                 new ItemStack(UTItems.cartridgeSpark),
                 new ItemStack(UTItems.casing),
                 new ItemStack(UTItems.chargedSpark));
+
+        // Запасной предохранитель, если страж свой не отдал (`rift_halls.md` §4).
+        mechanistFuse = shapedStack(event, "mechanist_fuse", new ItemStack(UTItems.mechanistFuse),
+                "P", "S", "P", 'P', "plateCopper", 'S', new ItemStack(UTItems.chargedSpark));
 
         // --- Электрочернильница: чернильница ТК + слиток + RE-батарея (§6).
         // Сетка в карточке не задана — значит бесформенный рецепт. ---

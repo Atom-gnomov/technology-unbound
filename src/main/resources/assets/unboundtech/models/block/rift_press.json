@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "bottom": "unboundtech:blocks/rift_press",
+    "side": "unboundtech:blocks/rift_brick",
+    "top": "unboundtech:blocks/rift_brick"
+  }
+}

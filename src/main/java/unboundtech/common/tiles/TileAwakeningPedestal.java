@@ -211,7 +211,7 @@ public class TileAwakeningPedestal extends TileEntity implements ITickable {
         if (this.stage == ASLEEP && this.colossus() == null) {
             this.world.spawnEntity(new EntityFluxColossus(at, this.pos));
         }
-        for (EntityPlayer player : at.visitors()) {
+        for (EntityPlayer player : at.explorers()) {
             RiftMap.of(this.world).mark(at.rift(), false);
             ResearchManager.addResearch(player, UTResearch.DUNGEON_MECHANIST_RIFT);
         }

@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "front": "unboundtech:blocks/rift_locker_2",
+    "side": "unboundtech:blocks/rift_archive_side",
+    "top": "unboundtech:blocks/rift_archive_side"
+  }
+}

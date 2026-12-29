@@ -30,7 +30,14 @@ import unboundtech.common.blocks.BlockVaultController;
 import unboundtech.common.blocks.BlockVaultGolemPort;
 import unboundtech.common.blocks.BlockResonantSplitter;
 import unboundtech.common.blocks.BlockRift;
+import unboundtech.common.blocks.BlockRiftBelt;
+import unboundtech.common.blocks.BlockRiftBreaker;
+import unboundtech.common.blocks.BlockRiftDevice;
+import unboundtech.common.blocks.BlockRiftFacing;
 import unboundtech.common.blocks.BlockRiftLock;
+import unboundtech.common.blocks.BlockRiftScheme;
+import unboundtech.common.blocks.BlockRiftShutter;
+import unboundtech.common.blocks.BlockRiftTrap;
 import unboundtech.common.tiles.TileAethericEngine;
 import unboundtech.common.tiles.TileAwakeningPedestal;
 import unboundtech.common.tiles.TileFluxCondenser;
@@ -38,6 +45,8 @@ import unboundtech.common.tiles.TileBusNode;
 import unboundtech.common.tiles.TileEssentiaVaultController;
 import unboundtech.common.tiles.TileInductionCrucible;
 import unboundtech.common.tiles.TileMechanistMortar;
+import unboundtech.common.tiles.TileRiftPress;
+import unboundtech.common.tiles.TileRiftVent;
 import unboundtech.common.tiles.TileVaultGolemPort;
 import unboundtech.common.tiles.TileResonantSplitter;
 
@@ -101,6 +110,19 @@ public final class UTBlocks {
     public static Block riftArchive;
     public static Block riftPylonBase;
     public static Block riftPylonCap;
+    /** Залы и цеха (`docs/design/rift_halls.md`). */
+    public static Block riftRack;
+    public static Block riftTable;
+    public static Block riftDuct;
+    public static Block riftStripes;
+    public static Block riftBelt;
+    public static Block riftVent;
+    public static Block riftPress;
+    public static Block riftScheme;
+    public static Block riftBreaker;
+    public static Block riftGenerator;
+    public static Block riftShutter;
+    public static Block riftLocker;
     public static Block awakeningPedestal;
     public static Block mechanistCore;
     /** Таум-Генератор старых миров, превращается в Эфирный Двигатель. */
@@ -149,6 +171,18 @@ public final class UTBlocks {
         riftArchive = make(new BlockRiftLock(true), "rift_archive");
         riftPylonBase = make(new BlockRift(SoundType.METAL).fixed(), "rift_pylon_base");
         riftPylonCap = make(new BlockRift(SoundType.METAL).fixed(), "rift_pylon_cap");
+        riftRack = make(new BlockRift(SoundType.METAL).hollow(), "rift_rack");
+        riftTable = make(new BlockRiftFacing(SoundType.METAL).hollow(), "rift_table");
+        riftDuct = make(new BlockRift(SoundType.METAL).shaped(3, 16), "rift_duct");
+        riftStripes = make(new BlockRift(SoundType.STONE), "rift_stripes");
+        riftBelt = make(new BlockRiftBelt(), "rift_belt");
+        riftVent = make(new BlockRiftTrap(TileRiftVent::new), "rift_vent");
+        riftPress = make(new BlockRiftTrap(TileRiftPress::new), "rift_press");
+        riftScheme = make(new BlockRiftScheme(), "rift_scheme");
+        riftBreaker = make(new BlockRiftBreaker(), "rift_breaker");
+        riftGenerator = make(new BlockRiftDevice(true).hollow(), "rift_generator");
+        riftShutter = make(new BlockRiftShutter(), "rift_shutter");
+        riftLocker = make(new BlockRiftDevice(false), "rift_locker");
         awakeningPedestal = make(new BlockAwakeningPedestal(), AWAKENING_PEDESTAL);
         mechanistCore = make(new BlockRift(SoundType.METAL).shaped(3, 13).glowing(0.8F),
                 "mechanist_core");
@@ -189,6 +223,10 @@ public final class UTBlocks {
                 new ResourceLocation(UnboundTech.MODID, VAULT_GOLEM_PORT));
         GameRegistry.registerTileEntity(TileAwakeningPedestal.class,
                 new ResourceLocation(UnboundTech.MODID, AWAKENING_PEDESTAL));
+        GameRegistry.registerTileEntity(TileRiftVent.class,
+                new ResourceLocation(UnboundTech.MODID, "rift_vent"));
+        GameRegistry.registerTileEntity(TileRiftPress.class,
+                new ResourceLocation(UnboundTech.MODID, "rift_press"));
         GameRegistry.registerTileEntity(TileMechanistMortar.class,
                 new ResourceLocation(UnboundTech.MODID, MECHANIST_MORTAR));
     }

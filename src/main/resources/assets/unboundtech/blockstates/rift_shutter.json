@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sinking=false": {
+      "model": "unboundtech:rift_shutter"
+    },
+    "sinking=true": {
+      "model": "unboundtech:rift_shutter"
+    }
+  }
+}

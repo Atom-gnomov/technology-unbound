@@ -150,6 +150,10 @@ public final class UTItems {
     public static Item cartridgeIlluminating;
     public static Item fluxRevolver;
     public static Item fluxArquebus;
+    /** Из архива Разлома (`flux_arquebus.md` §4.2). */
+    public static Item mechanistArquebus;
+    /** Предохранитель второго генератора (`docs/design/rift_halls.md`). */
+    public static Item mechanistFuse;
     public static Item fluxMachinegun;
     public static Item cartridgeVis;
     public static Item cartridgeFlux;
@@ -257,7 +261,8 @@ public final class UTItems {
         cartridgeBelt = make(new unboundtech.common.items.ItemCartridgeBelt(),
                 CARTRIDGE_BELT);
         fluxRevolver = make(new ItemFluxRevolver(), FLUX_REVOLVER);
-        fluxArquebus = make(new ItemFluxArquebus(), FLUX_ARQUEBUS);
+        fluxArquebus = make(new ItemFluxArquebus(false), FLUX_ARQUEBUS);
+        mechanistArquebus = make(new ItemFluxArquebus(true), "mechanist_arquebus");
         fluxMachinegun = make(new unboundtech.common.items.ItemFluxMachinegun(), FLUX_MACHINEGUN);
         cartridgeVis = make(new ItemCartridge(
                 unboundtech.common.entities.EntityFluxBullet.TYPE_VIS,
@@ -274,6 +279,13 @@ public final class UTItems {
         mechanistPda = make(new unboundtech.common.items.ItemMechanistPda(), "mechanist_pda");
         mechanistShunt = make(new ItemUTResource("unboundtech.tooltip.mechanist_shunt")
                 .setMaxStackSize(4), MECHANIST_SHUNT);
+        mechanistFuse = make(new ItemUTResource("unboundtech.tooltip.mechanist_fuse") {
+            /** Без него дальше не пройти, поэтому с пола он не исчезает. */
+            @Override
+            public int getEntityLifespan(ItemStack stack, net.minecraft.world.World world) {
+                return Integer.MAX_VALUE;
+            }
+        }.setMaxStackSize(4), "mechanist_fuse");
         archiveKey = make(new ItemUTResource("unboundtech.tooltip.archive_key")
                 .setMaxStackSize(1), ARCHIVE_KEY);
         ringFrame = make(new ItemSchemaRing(ItemSchemaRing.Variant.FRAME), RING_FRAME);
@@ -336,6 +348,19 @@ public final class UTItems {
                         .add(thaumcraft.api.aspects.Aspect.METAL, 6)
                         .add(thaumcraft.api.aspects.Aspect.ENERGY, 5)
                         .add(thaumcraft.api.aspects.Aspect.WEAPON, 3));
+        thaumcraft.api.ThaumcraftApi.registerEntityTag(
+                UnboundTech.MODID + ":thaumonaut",
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.ARMOR, 8)
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 6)
+                        .add(thaumcraft.api.aspects.Aspect.WATER, 5)
+                        .add(thaumcraft.api.aspects.Aspect.TAINT, 4));
+        thaumcraft.api.ThaumcraftApi.registerEntityTag(
+                UnboundTech.MODID + ":rift_turret",
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 5)
+                        .add(thaumcraft.api.aspects.Aspect.ENERGY, 4)
+                        .add(thaumcraft.api.aspects.Aspect.WEAPON, 3));
         // Колосса таумометр читает только мёртвым (`flux_colossus.md` §9).
         thaumcraft.api.ThaumcraftApi.registerEntityTag(
                 UnboundTech.MODID + ":flux_colossus",
@@ -359,6 +384,12 @@ public final class UTItems {
                         .add(thaumcraft.api.aspects.Aspect.METAL, 10)
                         .add(thaumcraft.api.aspects.Aspect.MECHANISM, 6)
                         .add(thaumcraft.api.aspects.Aspect.MAGIC, 5));
+        thaumcraft.api.ThaumcraftApi.registerObjectTag(new ItemStack(mechanistArquebus),
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.WEAPON, 16)
+                        .add(thaumcraft.api.aspects.Aspect.METAL, 10)
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 10)
+                        .add(thaumcraft.api.aspects.Aspect.MAGIC, 6));
         // Пулемёт (`flux_machinegun.md` §7): профиль тоже ручной.
         thaumcraft.api.ThaumcraftApi.registerObjectTag(new ItemStack(fluxMachinegun),
                 new thaumcraft.api.aspects.AspectList()
@@ -404,10 +435,10 @@ public final class UTItems {
                 quantVoidHelmet, quantVoidChestplate, quantVoidLeggings, quantVoidBoots,
                 quantIchorHelmet, quantIchorChestplate, quantIchorLeggings, quantIchorBoots,
                 casing, cartridgeIncendiary, cartridgeIlluminating, fluxRevolver,
-                fluxArquebus, fluxMachinegun, cartridgeVis, cartridgeFlux, cartridgeBall, cartridgeSpark,
+                fluxArquebus, mechanistArquebus, fluxMachinegun, cartridgeVis, cartridgeFlux, cartridgeBall, cartridgeSpark,
                 voidIridium, iridiumWandCap, visEdge, cartridgeBelt,
                 resonanceAmulet, teslaGirdle,
-                focusCharge, chargedSpark, mechanistPda, colossusHeart, mechanistShunt, archiveKey, ringFrame, ringDrive, ringStride, ringBrace,
+                focusCharge, chargedSpark, mechanistPda, colossusHeart, mechanistShunt, mechanistFuse, archiveKey, ringFrame, ringDrive, ringStride, ringBrace,
         };
     }
 }

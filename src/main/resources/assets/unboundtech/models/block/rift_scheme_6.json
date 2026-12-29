@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "side": "unboundtech:blocks/rift_scheme_6",
+    "end": "unboundtech:blocks/rift_brass"
+  }
+}

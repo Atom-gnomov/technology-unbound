@@ -6,11 +6,14 @@ import unboundtech.UnboundTech;
 import unboundtech.common.entities.EntityFluxBullet;
 import unboundtech.common.entities.EntityFluxColossus;
 import unboundtech.common.entities.EntityFluxPuddle;
+import unboundtech.common.entities.EntityHarpoon;
 import unboundtech.common.entities.EntityMechanistOverseer;
 import unboundtech.common.entities.EntityMechanistServitor;
 import unboundtech.common.entities.EntityMortarShell;
 import unboundtech.common.entities.EntityPylonCore;
+import unboundtech.common.entities.EntityRiftTurret;
 import unboundtech.common.entities.EntityTechnoSpirit;
+import unboundtech.common.entities.EntityThaumonaut;
 
 /** Сущности мода. */
 public final class UTEntities {
@@ -51,5 +54,17 @@ public final class UTEntities {
                 new ResourceLocation(UnboundTech.MODID, "mechanist_overseer"),
                 EntityMechanistOverseer.class, "unboundtech.mechanist_overseer", 7, UnboundTech.instance,
                 64, 2, true, 0x8F6A24, 0xFF9034);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "thaumonaut"),
+                EntityThaumonaut.class, "unboundtech.thaumonaut", 8, UnboundTech.instance,
+                64, 2, true, 0x5E5348, 0xC896EA);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "rift_turret"),
+                EntityRiftTurret.class, "unboundtech.rift_turret", 9, UnboundTech.instance,
+                64, 2, true, 0x4C4C56, 0xE45A40);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "harpoon"),
+                EntityHarpoon.class, "unboundtech.harpoon", 10, UnboundTech.instance,
+                64, 1, false);
     }
 }

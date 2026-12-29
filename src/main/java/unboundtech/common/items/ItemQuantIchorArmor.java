@@ -102,6 +102,7 @@ public class ItemQuantIchorArmor extends ItemQuantumHybridArmor implements ISpec
     protected void addPathInformation(ItemStack stack, List<String> lines) {
         lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.quant_ichor.warp"));
         if (this.armorType == EntityEquipmentSlot.CHEST) {
+            lines.add(TextFormatting.DARK_GRAY + I18n.translateToLocal("unboundtech.tooltip.quant_ichor.takeoff"));
             lines.add(TextFormatting.DARK_GRAY + I18n.translateToLocal("unboundtech.tooltip.quant_ichor.flight"));
             if (!ArmorSwitch.isOn(stack, ArmorSwitch.FLIGHT_OFF)) {
                 lines.add(TextFormatting.RED + I18n.translateToLocal("unboundtech.message.flight_off"));

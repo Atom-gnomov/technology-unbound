@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "unboundtech:rift_belt"
+    },
+    "facing=east": {
+      "model": "unboundtech:rift_belt",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "unboundtech:rift_belt",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "unboundtech:rift_belt",
+      "y": 270
+    }
+  }
+}

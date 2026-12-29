@@ -105,7 +105,7 @@ public final class SparkArc {
     }
 
     /** Только молния, без удара; видят все, кто рядом. */
-    static void flash(World world, Vec3d from, Vec3d to) {
+    public static void flash(World world, Vec3d from, Vec3d to) {
         NET.sendToAllAround(new Flash(from, to), new NetworkRegistry.TargetPoint(
                 world.provider.getDimension(), from.x, from.y, from.z, VISIBLE_FROM));
     }
@@ -114,7 +114,7 @@ public final class SparkArc {
         flash(from.world, middle(from), to);
     }
 
-    static Vec3d middle(Entity entity) {
+    public static Vec3d middle(Entity entity) {
         return new Vec3d(entity.posX, entity.posY + entity.height * 0.6, entity.posZ);
     }
 

@@ -18,6 +18,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class BlockRift extends Block {
 
     private AxisAlignedBB box = FULL_BLOCK_AABB;
+    private boolean hollow;
 
     public BlockRift(SoundType sound) {
         super(Material.ROCK);
@@ -48,9 +49,15 @@ public class BlockRift extends Block {
         return this;
     }
 
+    /** Занимает клетку целиком, но сквозь него видно соседей. */
+    public BlockRift hollow() {
+        this.hollow = true;
+        return this.shaped(0, 16);
+    }
+
     /** Конструктор блока спрашивает об этом раньше, чем заполнены поля. */
     private boolean full() {
-        return this.box == null || this.box == FULL_BLOCK_AABB;
+        return this.box == null || !this.hollow && this.box == FULL_BLOCK_AABB;
     }
 
     @Override

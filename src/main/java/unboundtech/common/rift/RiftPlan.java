@@ -19,7 +19,10 @@ public final class RiftPlan {
         AIR, BRICK, TILE, PILLAR, LAMP, VEIN, SCRAP, PEDESTAL, PYLON_BASE, PYLON_CAP,
         GATE, ARCHIVE, CORE, CHEST, STEP,
         /** Сундук и знак цеха: зависят от типа Разлома. */
-        STORE, EMBLEM
+        STORE, EMBLEM,
+        /** Залы и цеха (`docs/design/rift_halls.md`). */
+        RACK, TABLE, DUCT, SCHEME, BREAKER, GENERATOR, SHUTTER, LOCKER, VENT, PRESS, STRIPES, BELT,
+        MACHINE
     }
 
     public static final int RADIUS = 20;

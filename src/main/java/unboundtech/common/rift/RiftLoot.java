@@ -28,9 +28,19 @@ public final class RiftLoot {
     public static final ResourceLocation VAULT =
             new ResourceLocation(UnboundTech.MODID, "chests/rift_vault");
 
+    /** Сундуки ярусов: как в преддверии, но без Шунтов, иначе их хватит на пять боёв. */
+    private static final ResourceLocation TIER = chest("rift_tier");
+    /** Мастерская и ячейка архива на нижнем ярусе. */
+    private static final ResourceLocation WORKSHOP = chest("rift_workshop");
+    public static final ResourceLocation ARCHIVE = chest("rift_archive");
+
+    static ResourceLocation chest(String name) {
+        return new ResourceLocation(UnboundTech.MODID, "chests/" + name);
+    }
+
     /** Сундук своего цеха. */
     public static ResourceLocation store(RiftKind kind) {
-        return new ResourceLocation(UnboundTech.MODID, "chests/rift_" + kind.key);
+        return chest("rift_" + kind.key);
     }
 
     private RiftLoot() {
@@ -39,6 +49,9 @@ public final class RiftLoot {
     public static void register() {
         LootTableList.register(HALL);
         LootTableList.register(VAULT);
+        LootTableList.register(TIER);
+        LootTableList.register(WORKSHOP);
+        LootTableList.register(ARCHIVE);
         for (RiftKind kind : RiftKind.values()) {
             LootTableList.register(store(kind));
         }
@@ -56,6 +69,9 @@ public final class RiftLoot {
                     entry(CompatIds.METS, "super_iridium_alloy", 0, 2, 1, 1),
                     entry(CompatIds.METS, "super_lapotron_crystal", 0, 1, 1, 1));
             add(event, "asp", 1, entry(CompatIds.ASP, "crafting", 0, 4, 1, 3));
+        } else if (WORKSHOP.equals(event.getName())) {
+            add(event, "mets", 1, entry(CompatIds.METS, "titanium_plate", 0, 5, 1, 4),
+                    entry(CompatIds.METS, "super_circuit", 0, 2, 1, 1));
         }
     }
 
