@@ -1,0 +1,205 @@
+{
+  "pools": [
+    {
+      "name": "goods",
+      "rolls": {
+        "min": 3,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "unboundtech:cartridge_ball",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 12,
+                "max": 24
+              }
+            }
+          ],
+          "entryName": "cartridge_ball_None"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:cartridge_vis",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 8,
+                "max": 16
+              }
+            }
+          ],
+          "entryName": "cartridge_vis_None"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:cartridge_flux",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 8,
+                "max": 16
+              }
+            }
+          ],
+          "entryName": "cartridge_flux_None"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:cartridge_incendiary",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 8,
+                "max": 16
+              }
+            }
+          ],
+          "entryName": "cartridge_incendiary_None"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:cartridge_spark",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 12
+              }
+            }
+          ],
+          "entryName": "cartridge_spark_None"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:charged_spark",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "entryName": "charged_spark_None"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:cartridge_belt",
+          "weight": 3,
+          "entryName": "cartridge_belt_None"
+        }
+      ]
+    },
+    {
+      "name": "spare",
+      "rolls": {
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "unboundtech:casing",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 16,
+                "max": 32
+              }
+            }
+          ],
+          "entryName": "casing_None"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:gunpowder",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 16
+              }
+            }
+          ],
+          "entryName": "gunpowder_None"
+        },
+        {
+          "type": "item",
+          "name": "ic2:plate",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 7
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 5
+              }
+            }
+          ],
+          "entryName": "plate_7"
+        },
+        {
+          "type": "item",
+          "name": "ic2:crafting",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 13
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 6
+              }
+            }
+          ],
+          "entryName": "crafting_13"
+        },
+        {
+          "type": "item",
+          "name": "ic2:ingot",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 3
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 4,
+                "max": 10
+              }
+            }
+          ],
+          "entryName": "ingot_3"
+        }
+      ]
+    }
+  ]
+}

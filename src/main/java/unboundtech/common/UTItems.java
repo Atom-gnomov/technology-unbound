@@ -165,6 +165,7 @@ public final class UTItems {
     public static Item chargedSpark;
     public static Item colossusHeart;
     public static Item mechanistShunt;
+    public static Item mechanistPda;
     public static Item archiveKey;
     public static Item ringFrame;
     public static Item ringDrive;
@@ -270,6 +271,7 @@ public final class UTItems {
         focusCharge = make(new ItemFocusCharge(), FOCUS_CHARGE);
         chargedSpark = make(new ItemChargedSpark(), CHARGED_SPARK);
         colossusHeart = make(new unboundtech.common.items.ItemColossusHeart(), COLOSSUS_HEART);
+        mechanistPda = make(new unboundtech.common.items.ItemMechanistPda(), "mechanist_pda");
         mechanistShunt = make(new ItemUTResource("unboundtech.tooltip.mechanist_shunt")
                 .setMaxStackSize(4), MECHANIST_SHUNT);
         archiveKey = make(new ItemUTResource("unboundtech.tooltip.archive_key")
@@ -327,6 +329,13 @@ public final class UTItems {
                         .add(thaumcraft.api.aspects.Aspect.BEAST, 3)
                         .add(thaumcraft.api.aspects.Aspect.METAL, 3)
                         .add(thaumcraft.api.aspects.Aspect.ENERGY, 2));
+        thaumcraft.api.ThaumcraftApi.registerEntityTag(
+                UnboundTech.MODID + ":mechanist_overseer",
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 8)
+                        .add(thaumcraft.api.aspects.Aspect.METAL, 6)
+                        .add(thaumcraft.api.aspects.Aspect.ENERGY, 5)
+                        .add(thaumcraft.api.aspects.Aspect.WEAPON, 3));
         // Колосса таумометр читает только мёртвым (`flux_colossus.md` §9).
         thaumcraft.api.ThaumcraftApi.registerEntityTag(
                 UnboundTech.MODID + ":flux_colossus",
@@ -398,7 +407,7 @@ public final class UTItems {
                 fluxArquebus, fluxMachinegun, cartridgeVis, cartridgeFlux, cartridgeBall, cartridgeSpark,
                 voidIridium, iridiumWandCap, visEdge, cartridgeBelt,
                 resonanceAmulet, teslaGirdle,
-                focusCharge, chargedSpark, colossusHeart, mechanistShunt, archiveKey, ringFrame, ringDrive, ringStride, ringBrace,
+                focusCharge, chargedSpark, mechanistPda, colossusHeart, mechanistShunt, archiveKey, ringFrame, ringDrive, ringStride, ringBrace,
         };
     }
 }

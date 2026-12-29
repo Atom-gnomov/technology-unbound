@@ -96,6 +96,7 @@ public final class UTBlocks {
     public static Block riftLamp;
     public static Block riftVein;
     public static Block riftScrap;
+    public static Block riftEmblem;
     public static Block riftGate;
     public static Block riftArchive;
     public static Block riftPylonBase;
@@ -143,6 +144,7 @@ public final class UTBlocks {
         riftLamp = make(new BlockRift(SoundType.METAL).glowing(0.93F), "rift_lamp");
         riftVein = make(new BlockRift(SoundType.METAL).glowing(0.5F), "rift_vein");
         riftScrap = make(new BlockRift(SoundType.METAL), "rift_scrap");
+        riftEmblem = make(new unboundtech.common.blocks.BlockRiftEmblem(), "rift_emblem");
         riftGate = make(new BlockRiftLock(false), "rift_gate");
         riftArchive = make(new BlockRiftLock(true), "rift_archive");
         riftPylonBase = make(new BlockRift(SoundType.METAL).fixed(), "rift_pylon_base");
@@ -207,7 +209,9 @@ public final class UTBlocks {
     }
 
     private static ItemBlock itemBlock(Block block) {
-        ItemBlock item = new ItemBlock(block);
+        ItemBlock item = block == riftEmblem ? new net.minecraft.item.ItemMultiTexture(block, block,
+                stack -> unboundtech.common.rift.RiftKind.byIndex(stack.getMetadata()).key)
+                : new ItemBlock(block);
         item.setRegistryName(block.getRegistryName());
         return item;
     }

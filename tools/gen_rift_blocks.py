@@ -198,6 +198,50 @@ def archive(front):
         for y in(8,14,20): t.rect(6,y,25,y+2,IRON[1]); t.rect(6,y+3,25,y+3,SLATE[5])
     return t
 
+def emblem(kind):
+    """Знак цеха: латунная рама и тёмный щит с выпуклым символом."""
+    t=Tex(IRON[0],90+kind); t.plate(0,0,31,31,BRASS,3,1.1); [t.rivet(x,y,COPPER) for x,y in((1,1),(29,1),(1,29),(29,29))]
+    t.rect(4,4,27,27,IRON[0]); t.plate(5,5,26,26,SLATE,2,.6)
+    for x,y in((15,1),(15,29),(1,15),(29,15)): t.rivet(x,y,COPPER)
+    GREEN=hexes("06210F 0C3D1C 14642E 239246 45BF68 86E39C C9F7D2 FFFFFF"); HOT=hexes("2E0C04 5E1A08 9A340C D8601A FF9438 FFC268 FFE8A8 FFFFFF"); RED=hexes("2A0606 540E0C 8A1C16 BE3224 E45A40 F58C6E FCC8B2 FFFFFF")
+    if kind==0:                                      # микросхема
+        for a in(9,13,17,21):
+            for b in(6,7,8,23,24,25): t.put(a,b,BRASS[6 if b in(6,23) else 4]); t.put(a+1,b,BRASS[2]); t.put(b,a,BRASS[6 if b in(6,23) else 4]); t.put(b,a+1,BRASS[2])
+        t.plate(9,9,22,22,IRON,3,.3); t.rect(12,12,19,19,GREEN[1]); t.rect(13,13,18,18,GREEN[4]); t.rect(14,14,16,15,GREEN[6]); t.put(14,14,GREEN[7])
+        for x,y in((10,10),(20,10),(10,20),(20,20)): t.put(x,y,GREEN[5]); t.put(x+1,y,GREEN[3])
+    elif kind==1:                                    # друза из трёх кристаллов
+        for cx,top,bot,w in((9,14,24,2),(22,12,24,2),(15,7,25,4)):
+            for y in range(top,bot+1):
+                half=min(w,(y-top)*w//4+0 if y<top+4 else w)
+                for x in range(cx-half,cx+half+2):
+                    d=x-cx; k=6 if d<-w//2 else 5 if d<0 else 3 if d<=w//2 else 2
+                    t.put(x,y,FLUX[k])
+                t.put(cx-half-1,y,FLUX[0]); t.put(cx+half+2,y,FLUX[0])
+            t.put(cx,top-1,FLUX[7]); t.put(cx+1,top-1,FLUX[5]); t.put(cx-1,top+5,FLUX[7]); t.put(cx-1,top+6,FLUX[7])
+        t.plate(6,24,25,26,STONE,4,.3)
+    elif kind==2:                                    # палочка с набалдашниками и искрой
+        for i in range(15):
+            x,y=8+i,23-i
+            for a,b,c in((0,0,COPPER[6]),(1,0,COPPER[4]),(1,1,COPPER[3]),(2,1,COPPER[1]),(0,-1,COPPER[0]),(2,2,IRON[0])): t.put(x+a,y+b,c)
+        t.plate(6,21,11,26,BRASS,4,.2); t.plate(20,7,25,12,BRASS,4,.2); t.rect(22,9,23,10,CYAN[6]); t.put(22,9,CYAN[7])
+        for x,y in((11,9),(24,19)): 
+            for a,b,k in((0,0,7),(1,0,5),(-1,0,5),(0,1,5),(0,-1,5),(2,0,3),(-2,0,3),(0,2,3),(0,-2,3)): t.put(x+a,y+b,CYAN[k])
+    elif kind==3:                                    # ковш льёт металл в форму
+        t.plate(7,7,20,14,IRON,4,.4); t.rect(9,8,18,10,HOT[4]); t.rect(10,8,16,8,HOT[6]); t.plate(5,9,7,11,BRASS,4,.1); t.put(21,9,IRON[4]); t.put(21,10,HOT[5]); t.put(22,10,HOT[5])
+        for y in range(11,22): t.put(21,y,HOT[6]); t.put(22,y,HOT[4]); t.put(23,y,HOT[2]) if y>17 else None
+        t.plate(9,20,26,25,STONE,4,.4); t.rect(11,20,24,22,HOT[3]); t.rect(12,20,23,21,HOT[5]); t.rect(18,20,22,20,HOT[7])
+    else:                                            # два скрещённых патрона
+        for flip in(0,1):
+            for i in range(16):
+                x,y=8+i,23-i
+                pal,part=(BRASS,0) if i<10 else (RED,1)
+                for a,b,k in((0,0,6),(1,0,5),(1,1,3),(2,1,3),(2,2,1),(0,-1,1)):
+                    k=k if i<15 or a<2 else 1
+                    X=x+a; t.put(31-X if flip else X,y+b,pal[k])
+            for a,b in((6,22),(7,23),(8,24),(9,25),(7,22),(8,23),(9,24)): t.put(31-a if flip else a,b,COPPER[5 if a+b<31 else 2])
+    return t
+KINDS="circuits crystals wands foundry armory".split()
+
 def pylon(top):
     """Бок пилона: силовой шкаф с обмоткой в окне и шкалой."""
     t=Tex(IRON[0],60+top); t.plate(0,0,31,31,IRON,4,1.0)
@@ -261,6 +305,8 @@ def main():
     vein().save("rift_vein"); cube("rift_vein",{"all":"rift_vein"}); state("rift_vein",[("rift_vein",0)])
     for i in range(3): scrap(i).save("rift_scrap_%d"%i); cube("rift_scrap_%d"%i,{"all":"rift_scrap_%d"%i})
     state("rift_scrap",[("rift_scrap_%d"%i,r) for i in range(3) for r in(0,90)])
+    for i,k in enumerate(KINDS): n="rift_emblem_"+k; emblem(i).save(n); cube(n,{"all":n}); dump("models/item/%s.json"%n,{"parent":"unboundtech:block/"+n})
+    dump("blockstates/rift_emblem.json",{"variants":{"kind="+k:{"model":"unboundtech:rift_emblem_"+k} for k in KINDS}})
     gate().save("rift_gate"); cube("rift_gate",{"all":"rift_gate"}); state("rift_gate",[("rift_gate",0)])
     archive(True).save("rift_archive_front"); archive(False).save("rift_archive_side")
     cube("rift_archive",{"front":"rift_archive_front","side":"rift_archive_side","top":"rift_archive_side"},"block/orientable"); dump("blockstates/rift_archive.json",{"variants":{"normal":{"model":"unboundtech:rift_archive","y":180}}}); dump("models/item/rift_archive.json",{"parent":"unboundtech:block/rift_archive"})

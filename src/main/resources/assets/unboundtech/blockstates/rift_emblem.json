@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "kind=circuits": {
+      "model": "unboundtech:rift_emblem_circuits"
+    },
+    "kind=crystals": {
+      "model": "unboundtech:rift_emblem_crystals"
+    },
+    "kind=wands": {
+      "model": "unboundtech:rift_emblem_wands"
+    },
+    "kind=foundry": {
+      "model": "unboundtech:rift_emblem_foundry"
+    },
+    "kind=armory": {
+      "model": "unboundtech:rift_emblem_armory"
+    }
+  }
+}

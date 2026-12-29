@@ -17,7 +17,9 @@ public final class RiftPlan {
     /** Что должно стоять в клетке; {@code null} — это не наша забота. */
     public enum Cell {
         AIR, BRICK, TILE, PILLAR, LAMP, VEIN, SCRAP, PEDESTAL, PYLON_BASE, PYLON_CAP,
-        GATE, ARCHIVE, CORE, CHEST, STEP
+        GATE, ARCHIVE, CORE, CHEST, STEP,
+        /** Сундук и знак цеха: зависят от типа Разлома. */
+        STORE, EMBLEM
     }
 
     public static final int RADIUS = 20;
@@ -163,13 +165,14 @@ public final class RiftPlan {
                 }
                 boolean door = y >= 1 && (z == 33 ? Math.abs(x) <= 1 && y <= 3
                         : Math.abs(x) <= 2 && y <= 4);
-                return door ? Cell.AIR : y == 0 ? Cell.TILE : Cell.BRICK;
+                return door ? Cell.AIR : y == 0 ? Cell.TILE
+                        : x == 0 && y == 5 && z == 24 ? Cell.EMBLEM : Cell.BRICK;
             }
             if (Math.abs(x) > 6 || y > 6) {
                 return null;
             }
-            if (x == CHEST_X && z == CHEST_Z && y == 1) {
-                return Cell.CHEST;
+            if (Math.abs(x) == -CHEST_X && z == CHEST_Z && y == 1) {
+                return x == CHEST_X ? Cell.CHEST : Cell.STORE;
             }
             if (Math.abs(x) == 5 && (z == 25 || z == 32) && y >= 1 && y <= 5) {
                 return y == 3 ? Cell.LAMP : Cell.PILLAR;

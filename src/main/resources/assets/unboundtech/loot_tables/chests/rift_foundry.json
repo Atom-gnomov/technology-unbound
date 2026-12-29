@@ -1,0 +1,231 @@
+{
+  "pools": [
+    {
+      "name": "goods",
+      "rolls": {
+        "min": 3,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "ic2:ingot",
+          "weight": 9,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 5
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 3,
+                "max": 8
+              }
+            }
+          ],
+          "entryName": "ingot_5"
+        },
+        {
+          "type": "item",
+          "name": "thaumcraft:itemresource",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 2
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 3,
+                "max": 7
+              }
+            }
+          ],
+          "entryName": "itemresource_2"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:tempered_thaumium_ingot",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 4
+              }
+            }
+          ],
+          "entryName": "tempered_thaumium_ingot_None"
+        },
+        {
+          "type": "item",
+          "name": "ic2:plate",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 16
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "plate_16"
+        },
+        {
+          "type": "item",
+          "name": "ic2:crafting",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 3
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 3,
+                "max": 6
+              }
+            }
+          ],
+          "entryName": "crafting_3"
+        },
+        {
+          "type": "item",
+          "name": "ic2:plate",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 11
+            }
+          ],
+          "entryName": "plate_11"
+        }
+      ]
+    },
+    {
+      "name": "spare",
+      "rolls": {
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "ic2:ingot",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 1
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 4,
+                "max": 10
+              }
+            }
+          ],
+          "entryName": "ingot_1"
+        },
+        {
+          "type": "item",
+          "name": "ic2:ingot",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 2
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 14
+              }
+            }
+          ],
+          "entryName": "ingot_2"
+        },
+        {
+          "type": "item",
+          "name": "ic2:ingot",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 6
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 14
+              }
+            }
+          ],
+          "entryName": "ingot_6"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:iron_ingot",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 14
+              }
+            }
+          ],
+          "entryName": "iron_ingot_None"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:coal",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 8,
+                "max": 20
+              }
+            }
+          ],
+          "entryName": "coal_None"
+        },
+        {
+          "type": "item",
+          "name": "thaumcraft:itemresource",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 0
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 6
+              }
+            }
+          ],
+          "entryName": "itemresource_0"
+        }
+      ]
+    }
+  ]
+}

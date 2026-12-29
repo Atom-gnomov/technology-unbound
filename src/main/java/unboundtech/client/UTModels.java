@@ -21,6 +21,9 @@ import unboundtech.common.UTItems;
 @Mod.EventBusSubscriber(modid = UnboundTech.MODID, value = Side.CLIENT)
 public final class UTModels {
 
+    private static final ModelResourceLocation PDA_HELD = new ModelResourceLocation(
+            UnboundTech.MODID + ":mechanist_pda_held", "inventory");
+
     private UTModels() {
     }
 
@@ -40,6 +43,10 @@ public final class UTModels {
                 event.getModelRegistry().putObject(key, new PerspectiveCapture(base));
             }
         }
+        ModelResourceLocation flat = new ModelResourceLocation(
+                UTItems.mechanistPda.getRegistryName(), "inventory");
+        event.getModelRegistry().putObject(flat, new unboundtech.client.pda.PdaModel(
+                event.getModelRegistry().getObject(flat), event.getModelRegistry().getObject(PDA_HELD)));
     }
 
     @SubscribeEvent
@@ -70,6 +77,10 @@ public final class UTModels {
                         RenderMechanistServitor::new);
         net.minecraftforge.fml.client.registry.RenderingRegistry
                 .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityMechanistOverseer.class,
+                        RenderMechanistOverseer::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
                         unboundtech.common.entities.EntityPylonCore.class,
                         RenderPylonCore::new);
         net.minecraftforge.fml.client.registry.RenderingRegistry
@@ -82,6 +93,8 @@ public final class UTModels {
         TESRSingulator.register();
         // Револьвер: Java-модель через TEISR (школа Flan's Mod) — json
         // builtin/entity даёт только display-повороты.
+        UTItems.mechanistPda.setTileEntityItemStackRenderer(new unboundtech.client.pda.PdaHand());
+        ModelLoader.registerItemVariants(UTItems.mechanistPda, PDA_HELD);
         UTItems.fluxRevolver.setTileEntityItemStackRenderer(
                 new RenderFluxRevolver());
         UTItems.fluxArquebus.setTileEntityItemStackRenderer(
@@ -90,6 +103,13 @@ public final class UTModels {
                 new RenderFluxMachinegun());
         for (Block block : UTBlocks.all()) {
             Item item = Item.getItemFromBlock(block);
+            if (block == UTBlocks.riftEmblem) {
+                for (unboundtech.common.rift.RiftKind kind : unboundtech.common.rift.RiftKind.values()) {
+                    ModelLoader.setCustomModelResourceLocation(item, kind.ordinal(),
+                            new ModelResourceLocation(block.getRegistryName() + "_" + kind.key, "inventory"));
+                }
+                continue;
+            }
             ModelLoader.setCustomModelResourceLocation(item, 0,
                     new ModelResourceLocation(block.getRegistryName(), "inventory"));
         }

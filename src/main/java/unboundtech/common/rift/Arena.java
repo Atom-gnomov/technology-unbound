@@ -43,6 +43,12 @@ public final class Arena {
         return new Vec3d(entity.posX, entity.posY, entity.posZ).subtract(this.floor(0, 0));
     }
 
+    /** Разлом на карте мира, которому принадлежит эта арена. */
+    @Nullable
+    public Rift rift() {
+        return this.world.isRemote ? null : RiftMap.of(this.world).at(this.centre);
+    }
+
     public boolean loaded() {
         return this.world.isAreaLoaded(this.at(-RiftPlan.REACH, 0, -RiftPlan.REACH),
                 this.at(RiftPlan.REACH, 0, RiftPlan.REACH));

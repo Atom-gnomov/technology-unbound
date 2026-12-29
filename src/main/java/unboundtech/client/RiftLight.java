@@ -21,7 +21,7 @@ import unboundtech.UnboundTech;
 
 /** Свет Разлома: ореолы, лучи, молнии и круги на полу. Рисовать между begin и end. */
 @SideOnly(Side.CLIENT)
-final class RiftLight {
+public final class RiftLight {
 
     static final ResourceLocation SPOT = texture("light");
     static final ResourceLocation WAVE = texture("wave");
@@ -39,7 +39,7 @@ final class RiftLight {
     }
 
     /** Полная яркость без теней; дальше можно рисовать и светящиеся грани сетки. */
-    static void begin() {
+    public static void begin() {
         lastX = OpenGlHelper.lastBrightnessX;
         lastY = OpenGlHelper.lastBrightnessY;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
@@ -64,7 +64,7 @@ final class RiftLight {
         bind(SPOT);
     }
 
-    static void end() {
+    public static void end() {
         GlStateManager.depthMask(true);
         GlStateManager.enableCull();
         paint();
@@ -75,7 +75,7 @@ final class RiftLight {
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastX, lastY);
     }
 
-    static void bind(ResourceLocation texture) {
+    public static void bind(ResourceLocation texture) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
     }
 

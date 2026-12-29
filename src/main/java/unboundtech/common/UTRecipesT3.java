@@ -33,6 +33,7 @@ public final class UTRecipesT3 {
     public static ShapedArcaneRecipe vaultController;
     public static ShapedArcaneRecipe vaultGolemPort;
     public static ShapedArcaneRecipe fluxRevolver;
+    public static ShapedArcaneRecipe mechanistPda;
     public static thaumcraft.api.crafting.InfusionRecipe focusCharge;
     public static thaumcraft.api.crafting.InfusionRecipe fluxArquebus;
     public static thaumcraft.api.crafting.InfusionRecipe fluxMachinegun;
@@ -66,6 +67,7 @@ public final class UTRecipesT3 {
         inductionCrucible = registerInductionCrucible();
         registerBus();
         fluxRevolver = registerFluxRevolver();
+        mechanistPda = registerMechanistPda();
         registerRings();
         focusCharge = UTRecipesInfusion.registerFocusCharge();
         fluxArquebus = UTRecipesInfusion.registerFluxArquebus();
@@ -152,6 +154,30 @@ public final class UTRecipesT3 {
                 'T', new ItemStack(UTItems.temperedIngot),
                 'C', fibre,
                 'V', new ItemStack(ConfigItems.itemShard, 1, shardMeta));
+    }
+
+    /** КПК Механистов (`mechanist_pda.md` §6): Искра слушает, таумометр показывает. */
+    private static ShapedArcaneRecipe registerMechanistPda() {
+        ItemStack plate = IC2Handles.item("plate", "iron");
+        ItemStack circuit = IC2Handles.item("crafting", "advanced_circuit");
+        ItemStack battery = UTRecipesInfusion.anyCharge(IC2Handles.item("re_battery"));
+        if (plate.isEmpty() || circuit.isEmpty() || battery.isEmpty()) {
+            UTLog.warn("Mechanist PDA recipe skipped: IC2 parts not found");
+            return null;
+        }
+        return ThaumcraftApi.addArcaneCraftingRecipe(
+                UTResearch.MECHANIST_PDA,
+                new ItemStack(UTItems.mechanistPda),
+                new AspectList().add(Aspect.ORDER, 10).add(Aspect.AIR, 10)
+                        .add(Aspect.FIRE, 5),
+                "PTP",
+                "CSC",
+                "PBP",
+                'P', plate,
+                'T', new ItemStack(ConfigItems.itemThaumometer),
+                'C', circuit,
+                'S', new ItemStack(UTItems.chargedSpark),
+                'B', battery);
     }
 
     /**

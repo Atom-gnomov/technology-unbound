@@ -44,12 +44,14 @@ public class UnboundTech {
         ModuleManager.preInit();
         unboundtech.common.UTEntities.register();
         unboundtech.common.entities.SparkArc.register();
+        unboundtech.common.pda.PdaNet.register();
         unboundtech.common.entities.UTVillagers.register();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(
                 new unboundtech.common.world.WorldGenExileHut(), 100);
         unboundtech.common.world.WorldGenRift rifts = new unboundtech.common.world.WorldGenRift();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(rifts, 200);
         MinecraftForge.TERRAIN_GEN_BUS.register(rifts);
+        MinecraftForge.EVENT_BUS.register(rifts);   // осмотр для КПК идёт по тикам мира
         unboundtech.common.rift.RiftLoot.register();
         unboundtech.common.UTMigrations.register();
         MinecraftForge.EVENT_BUS.register(this);

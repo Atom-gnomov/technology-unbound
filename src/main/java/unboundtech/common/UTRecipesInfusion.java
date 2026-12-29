@@ -463,7 +463,7 @@ public final class UTRecipesInfusion {
      * InfusionRecipe сверяет мету точно — иначе матрица приняла бы
      * только разряженный кристалл (вердикт решателя).
      */
-    private static ItemStack anyCharge(ItemStack stack) {
+    static ItemStack anyCharge(ItemStack stack) {
         return stack.isEmpty() ? stack : new ItemStack(stack.getItem(), 1,
                 net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE);
     }

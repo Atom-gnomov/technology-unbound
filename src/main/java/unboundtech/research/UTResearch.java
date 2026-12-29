@@ -85,6 +85,8 @@ public final class UTResearch {
 
     /** Техно-духи: лорная запись о реакции мира (T3, вилка T2 — §2.2). */
     public static final String TECHNO_SPIRITS = "TECHNO_SPIRITS";
+    /** КПК Механистов: карта с Разломами. */
+    public static final String MECHANIST_PDA = "MECHANIST_PDA";
 
     /** Разлом Механистов: записывается сам, когда в него войдёшь. */
     public static final String DUNGEON_MECHANIST_RIFT = "DUNGEON_MECHANIST_RIFT";
@@ -763,6 +765,23 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.TECHNO_SPIRITS.3")))
                 .registerResearchItem();
 
+        // КПК (`mechanist_pda.md` §6): Machina 10, Potentia 8, Iter 8,
+        // Cognitio 8 = 34.
+        new ResearchItem(
+                MECHANIST_PDA, CATEGORY,
+                new AspectList().add(Aspect.MECHANISM, 10).add(Aspect.ENERGY, 8)
+                        .add(Aspect.TRAVEL, 8).add(Aspect.MIND, 8),
+                2, -9, 2,
+                new ItemStack(unboundtech.common.UTItems.mechanistPda))
+                .setParents(TECHNO_SPIRITS)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.MECHANIST_PDA.1"),
+                        new ResearchPage("unboundtech.research_page.MECHANIST_PDA.2"),
+                        unboundtech.common.UTRecipesT3.mechanistPda == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.mechanistPda),
+                        new ResearchPage("unboundtech.research_page.MECHANIST_PDA.3")))
+                .registerResearchItem();
+
         // Разлом (`flux_colossus.md` §6): запись о нём и запись из архива
         // скрыты и отмечаются сами, исследовать там нечего.
         new ResearchItem(
@@ -775,7 +794,9 @@ public final class UTResearch {
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.1"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.2"),
-                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.3")))
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.3"),
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.4"),
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.5")))
                 .registerResearchItem();
         new ResearchItem(
                 VOICE_IN_STATIC, CATEGORY,

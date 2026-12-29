@@ -28,12 +28,20 @@ public final class RiftLoot {
     public static final ResourceLocation VAULT =
             new ResourceLocation(UnboundTech.MODID, "chests/rift_vault");
 
+    /** Сундук своего цеха. */
+    public static ResourceLocation store(RiftKind kind) {
+        return new ResourceLocation(UnboundTech.MODID, "chests/rift_" + kind.key);
+    }
+
     private RiftLoot() {
     }
 
     public static void register() {
         LootTableList.register(HALL);
         LootTableList.register(VAULT);
+        for (RiftKind kind : RiftKind.values()) {
+            LootTableList.register(store(kind));
+        }
         MinecraftForge.EVENT_BUS.register(new RiftLoot());
     }
 

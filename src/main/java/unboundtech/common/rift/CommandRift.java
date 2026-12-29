@@ -1,6 +1,5 @@
 package unboundtech.common.rift;
 
-import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.command.CommandBase;
@@ -15,9 +14,11 @@ import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.WorldServer;
 
 /**
- * Для хозяина сервера: {@code /rift find} называет ближайший Разлом,
- * {@code /rift build} врезает его прямо под вами, вратами по взгляду. Второе
- * нужно мирам, где горы уже исхожены и новый Разлом появиться не может.
+ * Для хозяина сервера: {@code /rift find} называет ближайший Разлом, с
+ * {@code small} малый, с названием цеха именно такой;
+ * {@code /rift build} врезает его прямо под вами, вратами по взгляду: можно
+ * добавить {@code small}, {@code hill} и название цеха. Второе нужно мирам,
+ * где всё уже исхожено и новый Разлом появиться не может.
  */
 public final class CommandRift extends CommandBase {
 
@@ -39,25 +40,42 @@ public final class CommandRift extends CommandBase {
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args)
             throws CommandException {
-        String what = args.length == 1 ? args[0] : "";
+        String what = args.length > 0 ? args[0] : "";
         WorldServer world = server.getWorld(sender.getEntityWorld().provider.getDimension());
         RiftMap map = RiftMap.of(world);
+        boolean small = false;
+        boolean hill = false;
+        RiftKind kind = null;
+        for (int i = 1; i < args.length; i++) {
+            RiftKind named = RiftKind.byName(args[i]);
+            kind = named == null ? kind : named;
+            small |= "small".equals(args[i]);
+            hill |= "hill".equals(args[i]);
+            if (named == null && !"small".equals(args[i]) && !"hill".equals(args[i])) {
+                throw new WrongUsageException(this.getUsage(sender));
+            }
+        }
         if ("build".equals(what)) {
             Entity at = sender.getCommandSenderEntity();
             EntityPlayerMP player = at instanceof EntityPlayerMP ? (EntityPlayerMP) at
                     : getCommandSenderAsPlayer(sender);
             BlockPos floor = new BlockPos(player).down();
-            Rift rift = Rift.under(floor.offset(player.getHorizontalFacing(), -6),
-                    player.getHorizontalFacing());
-            if (rift.origin.getY() + RiftPlan.BOTTOM < 2) {
-                throw new CommandException("unboundtech.command.rift.low", Rift.DEPTH + 12);
+            if (kind == null) {
+                kind = RiftKind.byIndex(world.rand.nextInt(RiftKind.values().length));
+            }
+            BlockPos axis = floor.offset(player.getHorizontalFacing(), -6);
+            Rift rift = hill ? Rift.hill(axis, player.getHorizontalFacing(), kind, small)
+                    : Rift.under(axis, player.getHorizontalFacing(), kind, small);
+            if (rift.origin.getY() < Rift.LOWEST) {
+                throw new CommandException("unboundtech.command.rift.low",
+                        (small ? Rift.DEN_DEPTH : Rift.DEPTH) + 12);
             }
             RiftBuilder.buildAll(world, rift);
             map.add(rift);
             this.tell(sender, "unboundtech.command.rift.built", rift);
         } else if ("find".equals(what)) {
             Rift rift = world.provider.getDimension() != 0 ? null : map.nearest(world,
-                    world.getChunkProvider().chunkGenerator, sender.getPosition());
+                    world.getChunkProvider().chunkGenerator, sender.getPosition(), small, kind);
             if (rift == null) {
                 throw new CommandException("unboundtech.command.rift.none");
             }
@@ -69,13 +87,19 @@ public final class CommandRift extends CommandBase {
 
     private void tell(ICommandSender sender, String key, Rift rift) {
         BlockPos at = rift.entrance();
-        sender.sendMessage(new TextComponentTranslation(key, at.getX(), at.getY() + 1, at.getZ()));
+        sender.sendMessage(new TextComponentTranslation(key, at.getX(), at.getY() + 1, at.getZ(),
+                new TextComponentTranslation(rift.kind.titleKey(rift.small))));
     }
 
     @Override
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender,
                                           String[] args, @Nullable BlockPos target) {
-        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "find", "build")
-                : Collections.emptyList();
+        if (args.length == 1) {
+            return getListOfStringsMatchingLastWord(args, "find", "build");
+        }
+        return "build".equals(args[0]) ? getListOfStringsMatchingLastWord(args, "small", "hill",
+                "circuits", "crystals", "wands", "foundry", "armory")
+                : getListOfStringsMatchingLastWord(args, "small", "circuits", "crystals", "wands",
+                "foundry", "armory");
     }
 }

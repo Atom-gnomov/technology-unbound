@@ -208,6 +208,31 @@ def servitor():
     p=bone("welder",0,6,-6); p.b((0,5.6,-8),(1.4,1.4,6),"steel"); p.b((0,5.6,-11.4),(2.2,2.2,1.4),"copper")
     return P
 
+def overseer():
+    """Сервитор-Надзиратель: тот же паук вдвое крупнее, в броне, с гребнем и прессом. Тексели прежнего размера."""
+    P={}; bk=PAL["black"]; ye=hexes("4A3208 6E4C0E 966A16 BC8A20 D8A92E EBC54A F6DE7C FFF2B8")
+    def bone(name,*pivot): P[name]=Part(pivot); return P[name]
+    def hazard(w,h,y0,y1): return [(x,y,ye[4] if (x+y)//3%2 else bk[1],0) for y in range(y0,y1) for x in range(1,w-1)]
+    p=bone("body",0,16,0)
+    p.b((0,12,0),(18,4,20),"steel",seed=1); p.b((0,9.4,0),(10,2.6,12),"black"); p.b((0,16,0),(26,6,28),"brass",marks={f:[(x,2,bk[1],0) for x in range(3,24,3)]+[(x,3,bk[1],0) for x in range(3,24,3)] for f in"fblr"})
+    p.b((0,20.6,.6),(23,4,25),"steel",seed=2,marks={"l":hazard(25,4,1,3),"r":hazard(25,4,1,3)}); p.b((0,23.6,1),(17,3,19),"copper",seed=2); p.b((0,26,1.4),(12,3,14),"steel",seed=3); p.b((0,18.8,-13.6),(12,12,3),"steel",rot=(0,0,45))
+    for k in(-1,1):
+        p.b((k*10.6,24,-4),(3,3,14),"brass",seed=k); p.b((k*11.6,18.4,8.6),(5,7,9),"steel",seed=k,marks={"l":vents(2,1,2,5),"r":vents(2,1,2,5)})
+        p.b((k*8,27.6,8),(3,8,3),"steel",seed=k); p.b((k*8,32,8),(4.4,2.4,4.4),"copper",seed=k); p.b((k*8,33.8,8),(3,1.4,3),"black",seed=k)
+        for z in(-8,0,8): p.b((k*13.4,15.6,z),(3,5,5),"steel",seed=z*k); p.b((k*14.6,15.6,z),(1.4,3,3),"brass",rot=(45,0,0),seed=z*k)
+    for i,(z,h) in enumerate(((-6,7),(-1,10),(4,8),(9,5))): p.b((0,27+h/2,z),(2.4,h,4.4),"brass",rot=(-16,0,0),seed=i); p.b((0,27+h*.45,z+.6),(3.6,h*.5,2),"steel",rot=(-16,0,0),seed=i)
+    p.b((0,20,15),(12,9,3),"steel",marks={"b":vents(2,1,3,8)},seed=8); p.b((0,26,13.6),(8,3,3),"brass",seed=8)
+    p=bone("lens",0,18.8,-14); p.b((0,18.8,-15.8),(8.4,8.4,3),"steel",glow=AMBER); p.b((0,18.8,-15.2),(10.6,2,3),"brass",rot=(0,0,45)); p.b((0,18.8,-15.1),(10.6,2,3),"brass",rot=(0,0,-45))
+    p=bone("lens_red",0,18.8,-14); p.b((0,18.8,-15.8),(8.4,8.4,3),"steel",glow=hexes("300404 5E0A08 9C1810 D83020 FF5A40 FF9A80 FFD8CC FFFFFF")); p.b((0,18.8,-15.2),(10.6,2,3),"brass",rot=(0,0,45)); p.b((0,18.8,-15.1),(10.6,2,3),"brass",rot=(0,0,-45))
+    p=bone("lens_off",0,18.8,-14); p.b((0,18.8,-15.8),(8.4,8.4,3),"black"); p.b((0,18.8,-15.2),(10.6,2,3),"brass",rot=(0,0,45)); p.b((0,18.8,-15.1),(10.6,2,3),"brass",rot=(0,0,-45))
+    p=bone("press",0,12,-12)                          # таран на двух поршнях
+    for k in(-1,1): p.b((k*6,11.4,-14),(3,3,10),"steel",seed=k); p.b((k*6,11.4,-17),(4.4,4.4,3),"copper",seed=k)
+    p.b((0,10.6,-21),(20,8,5),"steel",seed=4,marks={"f":hazard(20,8,2,6)}); p.b((0,10.6,-18),(16,5,2),"brass",seed=4)
+    for k in(-1,1): p.b((k*8.6,10.6,-24),(2.6,6,2.4),"brass",seed=k)
+    p=bone("femur",0,0,0); p.b((8,4.6,0),(18,4,4),"steel",rot=(0,0,30),pivot=(0,0,0)); p.b((8.6,6.8,0),(12,1.8,5.2),"brass",rot=(0,0,30),pivot=(0,0,0)); p.b((0,0,0),(6,6,6),"steel",seed=1); p.b((15.2,8.8,0),(5.2,5.2,5.4),"copper",rot=(0,0,45))
+    p=bone("tibia",0,0,0); p.b((2,-12,0),(3.4,24,3.4),"steel",rot=(0,0,9),pivot=(0,0,0)); p.b((1.4,-7,0),(5,9,5),"brass",rot=(0,0,9),pivot=(0,0,0)); p.b((4.4,-23.4,0),(2.4,5,2.4),"black",rot=(0,0,9),pivot=(4.4,-23.4,0)); p.b((2.9,-16.6,0),(4.2,2,4.2),"copper",rot=(0,0,9),pivot=(0,0,0))
+    return P
+
 def pylon():
     P={}
     def bone(name): P[name]=Part((0,0,0)); return P[name]
@@ -286,15 +311,18 @@ def whole(P,skip=(),shift={}):
         if n in skip: continue
         for o,u,v,nn,t,g,a in p.f: s.f.append((o+p.pivot+np.array(shift.get(n,(0,0,0)),float),u,v,nn,t,g,a))
     return s
-def spider(P):
-    s=whole(P,("femur","tibia","lens_red","welder"))
+def spider(P,k0=1):
+    s=whole(P,("femur","tibia","lens_red","lens_off","welder"))
     for k in(1,-1):
         for i,yaw in enumerate((32,0,-32)):
-            a=math.radians(yaw if k>0 else 180-yaw); M=np.array([[math.cos(a),0,math.sin(a)],[0,1,0],[-math.sin(a),0,math.cos(a)]]); at=np.array([k*5.5,8,(i-1)*4.6])
-            for n,off in(("femur",(0,0,0)),("tibia",(7.6,4.4,0))):
+            a=math.radians(yaw if k>0 else 180-yaw); M=np.array([[math.cos(a),0,math.sin(a)],[0,1,0],[-math.sin(a),0,math.cos(a)]]); at=np.array([k*5.5,8,(i-1)*4.6])*k0
+            for n,off in(("femur",(0,0,0)),("tibia",(7.6*k0,4.4*k0,0))):
                 for o,u,v,nn,t,g,al in P[n].f: s.f.append((M@(o+np.array(off))+at,M@u,M@v,M@nn,t,g,al))
     return s
 if __name__=="__main__":
+    O=overseer(); bake(O,"mechanist_overseer",512,"rift")
+    if "overseer" in sys.argv:
+        page=Image.new("RGB",(1500,620)); [page.paste(spider(O,2).render(yaw,500,620,9,16,cy=14),(i*500,0)) for i,yaw in enumerate((32,90,205))]; page.save(sys.argv[-1]); sys.exit()
     C,V,Y,H=colossus(),servitor(),pylon(),heart()
     bake(C,"flux_colossus",1024,"rift"); bake(V,"mechanist_servitor",256,"rift"); bake(Y,"pylon_core",256,"rift"); bake(H,"colossus_heart",256,"rift")
     lights(); sh=R.Scene(); sh.f=Y["shunt"].f; icons=[icon(sh,"mechanist_shunt",28,16,0,1.55),icon(whole(key()),"archive_key",18,8,-45,1.45)]

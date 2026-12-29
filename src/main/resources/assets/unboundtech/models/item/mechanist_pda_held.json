@@ -1,0 +1,18 @@
+{
+  "parent": "builtin/entity",
+  "textures": {
+    "particle": "unboundtech:items/mechanist_pda"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [55, 180, 0],
+      "translation": [0, 4, 1.5],
+      "scale": [0.55, 0.55, 0.55]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [55, 180, 0],
+      "translation": [0, 4, 1.5],
+      "scale": [0.55, 0.55, 0.55]
+    }
+  }
+}

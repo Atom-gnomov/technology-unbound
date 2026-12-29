@@ -200,7 +200,8 @@ public class EntityMechanistServitor extends EntityCreature implements IMob {
         return hit;
     }
 
-    private static float shock(EntityLivingBase target, float damage) {
+    /** Ток проходит мимо половины брони; полный защитный костюм IC2 режет его вдвое. */
+    static float shock(EntityLivingBase target, float damage) {
         int armour = target instanceof EntityPlayer
                 ? net.minecraftforge.common.ForgeHooks.getTotalArmorValue((EntityPlayer) target)
                 : target.getTotalArmorValue();
@@ -257,6 +258,7 @@ public class EntityMechanistServitor extends EntityCreature implements IMob {
     @Override
     public boolean isOnSameTeam(Entity other) {
         return other instanceof EntityFluxColossus || other instanceof EntityMechanistServitor
+                || other instanceof EntityMechanistOverseer
                 || other instanceof EntityTechnoSpirit || super.isOnSameTeam(other);
     }
 

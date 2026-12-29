@@ -37,6 +37,9 @@ import unboundtech.common.entities.EntityMechanistServitor;
 import unboundtech.common.entities.EntityPylonCore;
 import unboundtech.common.rift.Arena;
 import unboundtech.common.rift.ColossusRules;
+import unboundtech.common.rift.Rift;
+import unboundtech.common.rift.RiftBuilder;
+import unboundtech.common.rift.RiftMap;
 import unboundtech.common.rift.RiftPlan;
 import unboundtech.config.UTConfig;
 import unboundtech.research.UTResearch;
@@ -174,6 +177,14 @@ public class TileAwakeningPedestal extends TileEntity implements ITickable {
     /** Пока боя нет: всё ли на месте и не остыл ли пьедестал. */
     private void keep() {
         Arena at = this.arena();
+        Rift rift = at.rift();
+        if (this.stage == SPENT) {   // победа, одержанная ещё до появления карты Разломов
+            RiftMap.of(this.world).mark(rift, true);
+        }
+        if (rift != null && rift.plain) {
+            RiftBuilder.furnish(this.world, rift);
+            RiftMap.of(this.world).markDirty();
+        }
         if (this.stage == SPENT && this.world.getTotalWorldTime() >= this.readyAt) {
             this.stage = ASLEEP;
             this.settled = false;
@@ -201,6 +212,7 @@ public class TileAwakeningPedestal extends TileEntity implements ITickable {
             this.world.spawnEntity(new EntityFluxColossus(at, this.pos));
         }
         for (EntityPlayer player : at.visitors()) {
+            RiftMap.of(this.world).mark(at.rift(), false);
             ResearchManager.addResearch(player, UTResearch.DUNGEON_MECHANIST_RIFT);
         }
     }
@@ -393,6 +405,7 @@ public class TileAwakeningPedestal extends TileEntity implements ITickable {
         this.sparks = 0;
         this.stage = SPENT;
         this.readyAt = this.world.getTotalWorldTime() + (long) UTConfig.riftCooldownDays * DAY;
+        RiftMap.of(this.world).mark(this.arena().rift(), true);
         for (EntityPlayer player : this.arena().visitors()) {
             ResearchManager.addResearch(player, UTResearch.DUNGEON_MECHANIST_RIFT);
             ResearchManager.addResearch(player, "@" + UTResearch.BOSS_FLUX_COLOSSUS);

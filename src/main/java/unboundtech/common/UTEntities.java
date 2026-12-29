@@ -6,6 +6,7 @@ import unboundtech.UnboundTech;
 import unboundtech.common.entities.EntityFluxBullet;
 import unboundtech.common.entities.EntityFluxColossus;
 import unboundtech.common.entities.EntityFluxPuddle;
+import unboundtech.common.entities.EntityMechanistOverseer;
 import unboundtech.common.entities.EntityMechanistServitor;
 import unboundtech.common.entities.EntityMortarShell;
 import unboundtech.common.entities.EntityPylonCore;
@@ -46,5 +47,9 @@ public final class UTEntities {
                 new ResourceLocation(UnboundTech.MODID, "flux_puddle"),
                 EntityFluxPuddle.class, "unboundtech.flux_puddle", 6, UnboundTech.instance,
                 64, 20, false);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "mechanist_overseer"),
+                EntityMechanistOverseer.class, "unboundtech.mechanist_overseer", 7, UnboundTech.instance,
+                64, 2, true, 0x8F6A24, 0xFF9034);
     }
 }
