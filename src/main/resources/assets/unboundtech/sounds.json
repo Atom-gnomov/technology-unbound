@@ -170,5 +170,54 @@
         "stream": false
       }
     ]
+  },
+  "tentacle_grow": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:tentacle_grow",
+        "stream": false
+      }
+    ]
+  },
+  "tentacle_spit": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:tentacle_spit",
+        "stream": false
+      }
+    ]
+  },
+  "tentacle_whip": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:tentacle_whip",
+        "stream": false
+      }
+    ]
+  },
+  "tentacle_hurt": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:tentacle_hurt_1",
+        "stream": false
+      },
+      {
+        "name": "unboundtech:tentacle_hurt_2",
+        "stream": false
+      }
+    ]
+  },
+  "tentacle_death": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:tentacle_death",
+        "stream": false
+      }
+    ]
   }
 }

@@ -36,7 +36,7 @@ public final class RadTier {
     }
 
     /** То же, но только среди тех, кому с этим очагом и драться. */
-    static int near(World world, BlockPos at) {
+    public static int near(World world, BlockPos at) {
         int best = 1;
         for (EntityPlayer player : world.playerEntities) {
             if (RadStorm.heard(player, at)) {

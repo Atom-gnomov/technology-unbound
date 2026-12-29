@@ -35,6 +35,11 @@ public final class UTSounds {
     public static SoundEvent disintegratorShot;
     public static SoundEvent synthesizerPop;
     public static SoundEvent geigerClick;
+    public static SoundEvent tentacleGrow;
+    public static SoundEvent tentacleSpit;
+    public static SoundEvent tentacleWhip;
+    public static SoundEvent tentacleHurt;
+    public static SoundEvent tentacleDeath;
 
     private UTSounds() {
     }
@@ -66,5 +71,10 @@ public final class UTSounds {
         disintegratorShot = make("disintegrator_shot", event);
         synthesizerPop = make("synthesizer_pop", event);
         geigerClick = make("geiger_click", event);
+        tentacleGrow = make("tentacle_grow", event);
+        tentacleSpit = make("tentacle_spit", event);
+        tentacleWhip = make("tentacle_whip", event);
+        tentacleHurt = make("tentacle_hurt", event);
+        tentacleDeath = make("tentacle_death", event);
     }
 }

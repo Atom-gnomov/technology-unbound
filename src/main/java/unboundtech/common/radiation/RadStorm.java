@@ -53,6 +53,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import unboundtech.UnboundTech;
+import unboundtech.common.entities.EntityRadTentacle;
 import unboundtech.config.UTConfig;
 import unboundtech.module.UTModule;
 
@@ -80,6 +81,9 @@ public final class RadStorm extends WorldSavedData {
     @Nullable
     private BlockPos focus;
     private final Set<UUID> wave = new HashSet<>();
+    /** Щупальце на месте перебитой волны; пока оно живо, гроза сама не слабеет. */
+    @Nullable
+    private UUID root;
 
     /** Не сохраняются: дождь, заставший запуск сервера, началом не считается. */
     @Nullable
@@ -114,6 +118,10 @@ public final class RadStorm extends WorldSavedData {
 
     public int waveLeft() {
         return this.wave.size();
+    }
+
+    public boolean rooted() {
+        return this.root != null;
     }
 
     public static boolean possible(World world) {
@@ -214,11 +222,62 @@ public final class RadStorm extends WorldSavedData {
         }
         if (this.raised && this.wave.isEmpty()) {
             this.raised = false;
-            this.focus = null;
-            this.end = Math.min(this.end, now + RadRules.CALM);
             this.markDirty();
-            tell(world, new TextComponentTranslation("unboundtech.radstorm.cleared"));
-            RadNet.storm(world, this);
+            if (this.grow(world)) {
+                RadNet.storm(world, this);
+            } else {
+                this.calm(world, "unboundtech.radstorm.cleared");
+            }
+        }
+    }
+
+    private void calm(WorldServer world, String line) {
+        this.root = null;
+        this.focus = null;
+        this.end = Math.min(this.end, world.getTotalWorldTime() + RadRules.CALM);
+        this.markDirty();
+        tell(world, new TextComponentTranslation(line));
+        RadNet.storm(world, this);
+    }
+
+    /** Волна перебита: на её месте вырастает щупальце, если рядом нет другого. */
+    private boolean grow(WorldServer world) {
+        BlockPos at = this.focus;
+        if (at == null || world.getDifficulty() == EnumDifficulty.PEACEFUL) {
+            return false;
+        }
+        for (Entity entity : world.loadedEntityList) {
+            if (entity instanceof EntityRadTentacle && entity.isEntityAlive()
+                    && entity.getDistanceSq(at) <= TentacleRules.APART * TentacleRules.APART) {
+                return false;
+            }
+        }
+        EntityRadTentacle tentacle = new EntityRadTentacle(world);
+        tentacle.setLocationAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+        tentacle.plant(this.ordered ? this.tier : RadTier.near(world, at));
+        if (!world.spawnEntity(tentacle)) {
+            return false;
+        }
+        this.root = tentacle.getUniqueID();
+        for (EntityPlayer player : world.playerEntities) {
+            if (heard(player, at)) {
+                player.sendMessage(paint(new TextComponentTranslation("unboundtech.radstorm.tentacle")));
+            }
+        }
+        return true;
+    }
+
+    /** Щупальца больше нет; чужое, не из этого очага, грозу не касается. */
+    public void uprooted(WorldServer world, UUID id) {
+        if (id.equals(this.root)) {
+            this.calm(world, "unboundtech.radstorm.uprooted");
+        }
+    }
+
+    /** Щупальце зовёт своих: мутанты встают рядом, в волну не входят. */
+    public static void sprout(WorldServer world, BlockPos at, int count) {
+        for (int i = 0; i < count; i++) {
+            spawn(world, at, pick(world, false));
         }
     }
 
@@ -233,6 +292,7 @@ public final class RadStorm extends WorldSavedData {
         this.tier = MathHelper.clamp(tier, 1, 5);
         this.ordered = false;
         this.focus = null;
+        this.root = null;
         this.raised = false;
         this.wave.clear();
         this.slept = false;
@@ -262,6 +322,7 @@ public final class RadStorm extends WorldSavedData {
         this.end = 0;
         this.focusAt = 0;
         this.focus = null;
+        this.root = null;
         this.raised = false;
         this.wave.clear();
         this.restUntil = world.getTotalWorldTime() + UTConfig.stormRestDays * (long) DAY;
@@ -414,18 +475,7 @@ public final class RadStorm extends WorldSavedData {
         int power = this.ordered ? this.tier : RadTier.near(world, at);
         for (int i = 0; i < RadRules.wave(power); i++) {
             EntityCreature mob = pick(world, village);
-            BlockPos spot = null;
-            for (int attempt = 0; attempt < 8 && spot == null; attempt++) {
-                spot = ground(world, at.getX() + world.rand.nextInt(11) - 5, at.getZ() + world.rand.nextInt(11) - 5);
-                if (spot != null && Math.abs(spot.getY() - at.getY()) > 5) {
-                    spot = null;
-                }
-            }
-            spot = spot == null ? at : spot;
-            mob.setLocationAndAngles(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5,
-                    world.rand.nextFloat() * 360.0F, 0.0F);
-            Mutation.mark(mob);
-            if (world.spawnEntity(mob)) {
+            if (spawn(world, at, mob)) {
                 this.wave.add(mob.getUniqueID());
             }
         }
@@ -444,6 +494,22 @@ public final class RadStorm extends WorldSavedData {
             player.sendMessage(paint(new TextComponentTranslation("unboundtech.radstorm.focus",
                     new TextComponentTranslation("unboundtech.heading." + heading))));
         }
+    }
+
+    /** Поставить мутанта на открытом месте не дальше пяти блоков. */
+    private static boolean spawn(WorldServer world, BlockPos at, EntityCreature mob) {
+        BlockPos spot = null;
+        for (int attempt = 0; attempt < 8 && spot == null; attempt++) {
+            spot = ground(world, at.getX() + world.rand.nextInt(11) - 5, at.getZ() + world.rand.nextInt(11) - 5);
+            if (spot != null && Math.abs(spot.getY() - at.getY()) > 5) {
+                spot = null;
+            }
+        }
+        spot = spot == null ? at : spot;
+        mob.setLocationAndAngles(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5,
+                world.rand.nextFloat() * 360.0F, 0.0F);
+        Mutation.mark(mob);
+        return world.spawnEntity(mob);
     }
 
     static boolean heard(EntityPlayer player, BlockPos at) {
@@ -504,6 +570,7 @@ public final class RadStorm extends WorldSavedData {
         this.ordered = tag.getBoolean("Ordered");
         this.raised = tag.getBoolean("Raised");
         this.focus = tag.hasKey("Focus") ? BlockPos.fromLong(tag.getLong("Focus")) : null;
+        this.root = tag.hasUniqueId("Root") ? tag.getUniqueId("Root") : null;
         this.wave.clear();
         NBTTagList list = tag.getTagList("Wave", Constants.NBT.TAG_COMPOUND);
         for (int i = 0; i < list.tagCount(); i++) {
@@ -522,6 +589,9 @@ public final class RadStorm extends WorldSavedData {
         tag.setBoolean("Raised", this.raised);
         if (this.focus != null) {
             tag.setLong("Focus", this.focus.toLong());
+        }
+        if (this.root != null) {
+            tag.setUniqueId("Root", this.root);
         }
         NBTTagList list = new NBTTagList();
         for (UUID id : this.wave) {

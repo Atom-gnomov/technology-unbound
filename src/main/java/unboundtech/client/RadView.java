@@ -26,6 +26,7 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -48,6 +49,8 @@ public final class RadView {
     private static int left;
     private static BlockPos focus;
     private static int wave;
+    private static boolean rooted;
+    private static int bars;
     private static float shown;
     private static float before;
     private static int clock;
@@ -56,10 +59,11 @@ public final class RadView {
     private RadView() {
     }
 
-    public static void storm(int ticks, BlockPos at, int mutants) {
+    public static void storm(int ticks, BlockPos at, int mutants, boolean tentacle) {
         left = ticks;
         focus = at;
         wave = mutants;
+        rooted = tentacle;
     }
 
     public static void mark(int id) {
@@ -173,7 +177,8 @@ public final class RadView {
     public static void onWorldDrawn(RenderWorldLastEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         Entity eye = mc.getRenderViewEntity();
-        if (focus == null || left <= 0 || eye == null) {
+        if (focus == null || left <= 0 || eye == null
+                || rooted && eye.getDistanceSqToCenter(focus) < 24.0 * 24.0) {   // вблизи столб закрыл бы щупальце
             return;
         }
         float pt = event.getPartialTicks();
@@ -199,12 +204,19 @@ public final class RadView {
         }
         String time = String.format("%d:%02d", left / 1200, left / 20 % 60);
         String line = focus == null ? I18n.format("unboundtech.gui.radstorm", time)
-                : I18n.format("unboundtech.gui.radstorm.focus", time,
-                        (int) Math.sqrt(mc.player.getDistanceSqToCenter(focus)), wave);
+                : I18n.format(rooted ? "unboundtech.gui.radstorm.tentacle" : "unboundtech.gui.radstorm.focus",
+                        time, (int) Math.sqrt(mc.player.getDistanceSqToCenter(focus)), wave);
         ScaledResolution screen = event.getResolution();
         mc.fontRenderer.drawStringWithShadow(line,
-                (screen.getScaledWidth() - mc.fontRenderer.getStringWidth(line)) / 2.0F, 24.0F, 0xC8F060);
+                (screen.getScaledWidth() - mc.fontRenderer.getStringWidth(line)) / 2.0F, Math.max(24.0F, bars - 9.0F), 0xC8F060);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        bars = 0;
+    }
+
+    /** Докуда спускаются полоски боссов: строка грозы встаёт под ними. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBossBar(RenderGameOverlayEvent.BossInfo event) {
+        bars = Math.max(bars, event.getY() + event.getIncrement());
     }
 
     /** Свод неба: ровная жёлтая муть вместо солнца и луны, их в дождь и так не видно. */

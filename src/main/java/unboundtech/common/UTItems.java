@@ -387,6 +387,14 @@ public final class UTItems {
                         .add(thaumcraft.api.aspects.Aspect.MECHANISM, 5)
                         .add(thaumcraft.api.aspects.Aspect.ENERGY, 4)
                         .add(thaumcraft.api.aspects.Aspect.WEAPON, 3));
+        thaumcraft.api.ThaumcraftApi.registerEntityTag(
+                UnboundTech.MODID + ":rad_tentacle",
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.PLANT, 8)
+                        .add(thaumcraft.api.aspects.Aspect.POISON, 6)
+                        .add(thaumcraft.api.aspects.Aspect.FLESH, 5)
+                        .add(thaumcraft.api.aspects.Aspect.ENERGY, 4)
+                        .add(thaumcraft.api.aspects.Aspect.ENTROPY, 4));
         // Колосса таумометр читает только мёртвым (`flux_colossus.md` §9).
         thaumcraft.api.ThaumcraftApi.registerEntityTag(
                 UnboundTech.MODID + ":flux_colossus",

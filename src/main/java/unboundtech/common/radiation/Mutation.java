@@ -46,6 +46,7 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import unboundtech.UnboundTech;
 import unboundtech.common.UTItems;
+import unboundtech.common.entities.EntityRadTentacle;
 import unboundtech.module.UTModule;
 
 /**
@@ -268,7 +269,8 @@ public final class Mutation {
 
         private Prey(EntityCreature body) {
             super(body, EntityLivingBase.class, 10, true, false,
-                    prey -> !is(prey) && !(prey instanceof net.minecraft.entity.item.EntityArmorStand));
+                    prey -> !is(prey) && !(prey instanceof EntityRadTentacle)
+                            && !(prey instanceof net.minecraft.entity.item.EntityArmorStand));
         }
 
         @Override

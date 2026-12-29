@@ -9,14 +9,16 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IWorldEventListener;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import unboundtech.UnboundTech;
+import unboundtech.common.entities.EntityRadTentacle;
 
 /**
  * Вычёркивает из волны мутантов, которые пропали без смерти: ушли в портал, в свинью
- * ударила молния, сложность стала мирной. Выгруженный вместе с чанком остаётся в счёте.
+ * ударила молния, сложность стала мирной. То же для щупальца. Выгруженный вместе с чанком остаётся в счёте.
  */
 @Mod.EventBusSubscriber(modid = UnboundTech.MODID)
 public final class WaveWatch implements IWorldEventListener {
@@ -38,6 +40,8 @@ public final class WaveWatch implements IWorldEventListener {
     public void onEntityRemoved(Entity entity) {
         if (entity.isDead && Mutation.is(entity)) {
             RadStorm.of(this.world).fallen(entity.getUniqueID());
+        } else if (entity.isDead && entity instanceof EntityRadTentacle) {
+            RadStorm.of(this.world).uprooted((WorldServer) this.world, entity.getUniqueID());
         }
     }
 

@@ -118,6 +118,14 @@ public final class UTModels {
                 .registerEntityRenderingHandler(
                         unboundtech.common.entities.EntityVisClot.class,
                         RenderVisClot::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityRadTentacle.class,
+                        RenderRadTentacle::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityRadSpit.class,
+                        RenderRadSpit::new);
         TESRAwakeningPedestal.register();
         TESRRiftPress.register();
         UTItems.colossusHeart.setTileEntityItemStackRenderer(new RenderColossusHeart());

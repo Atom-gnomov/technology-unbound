@@ -41,7 +41,7 @@ public final class RadNet {
         BlockPos at = storm.focus();
         for (EntityPlayer player : world.playerEntities) {
             NET.sendTo(new Storm((int) storm.left(world), at != null && RadStorm.heard(player, at) ? at : null,
-                    storm.waveLeft()), (EntityPlayerMP) player);
+                    storm.waveLeft(), storm.rooted()), (EntityPlayerMP) player);
         }
     }
 
@@ -70,20 +70,23 @@ public final class RadNet {
         private int left;
         private BlockPos focus;
         private int wave;
+        private boolean rooted;
 
         public Storm() {
         }
 
-        private Storm(int left, BlockPos focus, int wave) {
+        private Storm(int left, BlockPos focus, int wave, boolean rooted) {
             this.left = left;
             this.focus = focus;
             this.wave = wave;
+            this.rooted = rooted;
         }
 
         @Override
         public void fromBytes(ByteBuf buf) {
             this.left = buf.readInt();
             this.wave = buf.readUnsignedByte();
+            this.rooted = buf.readBoolean();
             this.focus = buf.readBoolean() ? BlockPos.fromLong(buf.readLong()) : null;
         }
 
@@ -91,6 +94,7 @@ public final class RadNet {
         public void toBytes(ByteBuf buf) {
             buf.writeInt(this.left);
             buf.writeByte(this.wave);
+            buf.writeBoolean(this.rooted);
             buf.writeBoolean(this.focus != null);
             if (this.focus != null) {
                 buf.writeLong(this.focus.toLong());
@@ -121,7 +125,8 @@ public final class RadNet {
         @SideOnly(Side.CLIENT)
         private static void show(Storm message) {
             Minecraft.getMinecraft().addScheduledTask(() ->
-                    unboundtech.client.RadView.storm(message.left, message.focus, message.wave));
+                    unboundtech.client.RadView.storm(message.left, message.focus, message.wave,
+                            message.rooted));
         }
     }
 }

@@ -12,6 +12,8 @@ import unboundtech.common.entities.EntityMechanistOverseer;
 import unboundtech.common.entities.EntityMechanistServitor;
 import unboundtech.common.entities.EntityMortarShell;
 import unboundtech.common.entities.EntityPylonCore;
+import unboundtech.common.entities.EntityRadSpit;
+import unboundtech.common.entities.EntityRadTentacle;
 import unboundtech.common.entities.EntityRiftTurret;
 import unboundtech.common.entities.EntityTechnoSpirit;
 import unboundtech.common.entities.EntityThaumonaut;
@@ -75,6 +77,14 @@ public final class UTEntities {
         EntityRegistry.registerModEntity(
                 new ResourceLocation(UnboundTech.MODID, "vis_clot"),
                 EntityVisClot.class, "unboundtech.vis_clot", 12, UnboundTech.instance,
+                64, 10, true);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "rad_tentacle"),
+                EntityRadTentacle.class, "unboundtech.rad_tentacle", 13, UnboundTech.instance,
+                64, 2, false, 0x272B26, 0x86F03A);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "rad_spit"),
+                EntityRadSpit.class, "unboundtech.rad_spit", 14, UnboundTech.instance,
                 64, 10, true);
     }
 }
