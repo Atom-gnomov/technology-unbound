@@ -130,7 +130,7 @@ public final class UTConfig {
                 "Where a section has no mountain, raise a hill for its Rift. "
                         + "Needed for superflat worlds.").getBoolean(true);
         riftSmall = config.get(CAT_RIFT, "small_rifts", true,
-                "Generate small Rifts: one hall with one Overseer that never returns.").getBoolean(true);
+                "Generate small Rifts: one hall with an Overseer or a crew of Artisans that never return.").getBoolean(true);
         riftSmallSection = Math.max(320, config.get(CAT_RIFT, "small_section_blocks", 800,
                 "Same as section_blocks, for small Rifts.", 320, 100000).getInt(800)) / 16;
         riftEntrance = Math.max(70, Math.min(140, config.get(CAT_RIFT, "min_entrance_height", 90,

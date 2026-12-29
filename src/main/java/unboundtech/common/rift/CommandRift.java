@@ -17,7 +17,7 @@ import net.minecraft.world.WorldServer;
  * Для хозяина сервера: {@code /rift find} называет ближайший Разлом, с
  * {@code small} малый, с названием цеха именно такой;
  * {@code /rift build} врезает его прямо под вами, вратами по взгляду: можно
- * добавить {@code small}, {@code hill} и название цеха. Второе нужно мирам,
+ * добавить {@code small}, {@code hill}, {@code crew} (малый с бригадой) и название цеха. Второе нужно мирам,
  * где всё уже исхожено и новый Разлом появиться не может.
  */
 public final class CommandRift extends CommandBase {
@@ -45,13 +45,17 @@ public final class CommandRift extends CommandBase {
         RiftMap map = RiftMap.of(world);
         boolean small = false;
         boolean hill = false;
+        boolean crew = false;
         RiftKind kind = null;
         for (int i = 1; i < args.length; i++) {
             RiftKind named = RiftKind.byName(args[i]);
             kind = named == null ? kind : named;
             small |= "small".equals(args[i]);
             hill |= "hill".equals(args[i]);
-            if (named == null && !"small".equals(args[i]) && !"hill".equals(args[i])) {
+            crew |= "crew".equals(args[i]);
+            small |= crew;   // бригады бывают только в малых
+            if (named == null && !"small".equals(args[i]) && !"hill".equals(args[i])
+                    && !"crew".equals(args[i])) {
                 throw new WrongUsageException(this.getUsage(sender));
             }
         }
@@ -70,6 +74,10 @@ public final class CommandRift extends CommandBase {
                 throw new CommandException("unboundtech.command.rift.low",
                         (small ? Rift.DEN_DEPTH : Rift.DEPTH) + 12);
             }
+            if (crew) {
+                rift.man(true);
+            }
+            RiftBuilder.vacate(world, rift);
             RiftBuilder.buildAll(world, rift);
             map.add(rift);
             this.tell(sender, "unboundtech.command.rift.built", rift);
@@ -97,7 +105,7 @@ public final class CommandRift extends CommandBase {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args, "find", "build");
         }
-        return "build".equals(args[0]) ? getListOfStringsMatchingLastWord(args, "small", "hill",
+        return "build".equals(args[0]) ? getListOfStringsMatchingLastWord(args, "small", "hill", "crew",
                 "circuits", "crystals", "wands", "foundry", "armory")
                 : getListOfStringsMatchingLastWord(args, "small", "circuits", "crystals", "wands",
                 "foundry", "armory");

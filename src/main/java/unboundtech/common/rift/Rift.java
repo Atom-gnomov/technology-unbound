@@ -24,7 +24,7 @@ public final class Rift {
     public final int exit;
     public final EnumFacing side;
     public final RiftKind kind;
-    /** Малый Разлом: один зал и его Надзиратель. */
+    /** Малый Разлом: один зал и его хозяин. */
     public final boolean small;
     /** Земля вокруг ворот над полом зала, если гору пришлось насыпать. */
     private final int ground;
@@ -32,6 +32,11 @@ public final class Rift {
     /** Залы и цеха; {@code null} у малых Разломов и у тех, что старше ярусов. */
     @Nullable
     public final HallPower power;
+
+    /** В малом Разломе вместо Надзирателя работает бригада Мастеровых. */
+    public boolean crew;
+    /** Сколько из неё ещё целы. */
+    int left;
 
     /** Построен прежней версией мода: без знака цеха и его сундука. */
     public boolean plain;
@@ -50,6 +55,12 @@ public final class Rift {
         this.small = small;
         this.ground = ground;
         this.power = halls ? new HallPower(this) : null;
+        this.man(small && (origin.toLong() * 6364136223846793005L >>> 41 & 1L) == 0L);
+    }
+
+    void man(boolean crew) {
+        this.crew = crew;
+        this.left = crew ? DenPlan.BENCHES.size() : 0;
     }
 
     /**
@@ -101,7 +112,8 @@ public final class Rift {
 
     RiftPlan.Cell at(int x, int y, int z) {
         RiftPlan.Cell hall = this.power == null ? null : this.power.plan().at(x, y, z);
-        return hall != null ? hall : this.small ? DenPlan.at(x, y, z) : RiftPlan.at(x, y, z);
+        return hall != null ? hall : !this.small ? RiftPlan.at(x, y, z)
+                : this.crew ? DenPlan.manned(x, y, z) : DenPlan.at(x, y, z);
     }
 
     /** Насколько ярусы или арена расходятся от оси и как далеко уходят за спуск. */
@@ -167,6 +179,8 @@ public final class Rift {
         tag.setInteger("Side", this.side.getHorizontalIndex());
         tag.setInteger("Kind", this.kind.ordinal());
         tag.setBoolean("Small", this.small);
+        tag.setBoolean("Crew", this.crew);
+        tag.setInteger("Left", this.left);
         tag.setInteger("Ground", this.ground);
         tag.setBoolean("Plain", this.plain);
         tag.setBoolean("Visited", this.visited);
@@ -188,6 +202,8 @@ public final class Rift {
         if (rift.power != null) {
             rift.power.read(tag.getCompoundTag("Halls"));
         }
+        rift.crew = tag.getBoolean("Crew");   // раньше бригад не было, там ждёт Надзиратель
+        rift.left = tag.getInteger("Left");
         rift.plain = tag.getBoolean("Plain") || !tag.hasKey("Kind");
         rift.visited = tag.getBoolean("Visited");
         rift.cleared = tag.getBoolean("Cleared");

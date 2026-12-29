@@ -5,12 +5,14 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockChest;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.init.Blocks;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import unboundtech.common.UTBlocks;
@@ -19,10 +21,12 @@ import unboundtech.common.blocks.BlockRiftDevice;
 import unboundtech.common.blocks.BlockRiftEmblem;
 import unboundtech.common.blocks.BlockRiftFacing;
 import unboundtech.common.blocks.BlockRiftScheme;
+import unboundtech.common.entities.EntityMechanistArtisan;
 import unboundtech.common.entities.EntityMechanistOverseer;
 import unboundtech.common.entities.EntityMechanistServitor;
 import unboundtech.common.entities.EntityRiftTurret;
 import unboundtech.common.entities.EntityThaumonaut;
+import unboundtech.common.entities.RiftFolk;
 import unboundtech.compat.ic2.IC2Machines;
 
 /** Ставит Разлом в мир: целиком или только ту часть, что попала в окно. */
@@ -99,6 +103,16 @@ public final class RiftBuilder {
         build(world, rift, rift.minX(), rift.minZ(), rift.maxX(), rift.maxZ());
     }
 
+    /** Убирает прежних обитателей, если Разлом строят командой на старом месте. */
+    static void vacate(World world, Rift rift) {
+        for (Entity old : world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(
+                rift.minX(), rift.origin.getY(), rift.minZ(), rift.maxX() + 1,
+                rift.entrance().getY(), rift.maxZ() + 1), next -> RiftFolk.dweller(next)
+                        && rift.inside(next.posX, next.posY, next.posZ))) {
+            old.setDead();
+        }
+    }
+
     /** Строит столбцы с {@code x0..x1} и {@code z0..z1} включительно. */
     public static void build(World world, Rift rift, int x0, int z0, int x1, int z1) {
         if (!rift.touches(x0, z0, x1, z1)) {
@@ -169,8 +183,25 @@ public final class RiftBuilder {
         if (!shaft) {
             porch(world, rift, x, dz);
         }
-        if (rift.small && x == 0 && z == DenPlan.LAIR_Z && !rift.cleared) {
+        if (rift.small && rift.crew) {
+            crew(world, rift, x, z);
+        } else if (rift.small && x == 0 && z == DenPlan.LAIR_Z && !rift.cleared) {
             EntityMechanistOverseer.place(world, rift);
+        }
+    }
+
+    /** Бригада малого Разлома: у каждого своя машина цеха. */
+    private static void crew(World world, Rift rift, int x, int z) {
+        String[] machines = HallPlan.machines(rift.kind);
+        for (int i = 0; i < DenPlan.BENCHES.size(); i++) {
+            DenPlan.Bench bench = DenPlan.BENCHES.get(i);
+            if (x == bench.x + bench.side.getXOffset() && z == bench.z + bench.side.getZOffset()) {
+                IC2Machines.place(world, rift.origin.add(x, 1, z), bench.side.getOpposite(), machines[i]);
+            }
+            if (x == bench.x && z == bench.z && !rift.cleared) {
+                world.spawnEntity(EntityMechanistArtisan.at(world, rift.kind, rift.origin.add(x, 1, z),
+                        bench.side, rift.origin));
+            }
         }
     }
 
@@ -216,6 +247,9 @@ public final class RiftBuilder {
                 break;
             case TURRET:
                 body = new EntityRiftTurret(world);
+                break;
+            case ARTISAN:
+                body = EntityMechanistArtisan.at(world, rift.kind, at, spawn.side, null);
                 break;
             default:
                 EntityMechanistServitor servitor = new EntityMechanistServitor(world);

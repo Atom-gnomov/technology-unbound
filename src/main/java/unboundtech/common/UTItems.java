@@ -356,6 +356,13 @@ public final class UTItems {
                         .add(thaumcraft.api.aspects.Aspect.WATER, 5)
                         .add(thaumcraft.api.aspects.Aspect.TAINT, 4));
         thaumcraft.api.ThaumcraftApi.registerEntityTag(
+                UnboundTech.MODID + ":mechanist_artisan",
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 5)
+                        .add(thaumcraft.api.aspects.Aspect.MAN, 3)
+                        .add(thaumcraft.api.aspects.Aspect.METAL, 3)
+                        .add(thaumcraft.api.aspects.Aspect.TOOL, 3));
+        thaumcraft.api.ThaumcraftApi.registerEntityTag(
                 UnboundTech.MODID + ":rift_turret",
                 new thaumcraft.api.aspects.AspectList()
                         .add(thaumcraft.api.aspects.Aspect.MECHANISM, 5)

@@ -1,5 +1,9 @@
 package unboundtech.common.rift;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import net.minecraft.util.EnumFacing;
 import unboundtech.common.rift.RiftPlan.Cell;
 
 /**
@@ -18,6 +22,24 @@ public final class DenPlan {
     /** Выше этого в зале только кладка. */
     public static final int CEILING = 7;
     static final int CHEST_Z = -12;
+
+    /** Рабочее место бригады: где стоят и с какой стороны машина. */
+    static final class Bench {
+        final int x;
+        final int z;
+        final EnumFacing side;
+
+        private Bench(int x, int z, EnumFacing side) {
+            this.x = x;
+            this.z = z;
+            this.side = side;
+        }
+    }
+
+    /** Две машины у стен и одна перед нишей; место у неё то же, где спал бы Надзиратель. */
+    static final List<Bench> BENCHES = Collections.unmodifiableList(Arrays.asList(
+            new Bench(-7, -2, EnumFacing.WEST), new Bench(0, LAIR_Z, EnumFacing.NORTH),
+            new Bench(7, -2, EnumFacing.EAST)));
 
     private static final double WALL = 9.6;
     private static final double RIM = 11.3;
@@ -52,6 +74,14 @@ public final class DenPlan {
             return y > top ? y <= top + 2 ? Cell.BRICK : null : wall(x, y, z, r);
         }
         return r <= RIM && y <= EAVES + 2 ? Cell.BRICK : null;
+    }
+
+    /** Тот же зал, но с бригадой: по бокам от машин стеллажи. */
+    static Cell manned(int x, int y, int z) {
+        int side = Math.abs(x);
+        boolean rack = side == 8 && Math.abs(z + 2) == 1 && (y == 1 || y == 2)
+                || side == 1 && z == LAIR_Z - 1 && y == 1;
+        return rack ? Cell.RACK : at(x, y, z);
     }
 
     private static Cell niche(int x, int y, int z) {

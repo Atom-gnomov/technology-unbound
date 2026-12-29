@@ -1,7 +1,12 @@
 package unboundtech.common.rift;
 
+import java.util.List;
+import java.util.Random;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.WorldServer;
+import net.minecraft.world.storage.loot.LootContext;
 import net.minecraft.world.storage.loot.LootEntry;
 import net.minecraft.world.storage.loot.LootEntryItem;
 import net.minecraft.world.storage.loot.LootPool;
@@ -41,6 +46,13 @@ public final class RiftLoot {
     /** Сундук своего цеха. */
     public static ResourceLocation store(RiftKind kind) {
         return chest("rift_" + kind.key);
+    }
+
+    /** Одна строка из сундука этого цеха: её уносит с собой Мастеровой. */
+    public static ItemStack sample(WorldServer world, RiftKind kind, Random random) {
+        List<ItemStack> all = world.getLootTableManager().getLootTableFromLocation(store(kind))
+                .generateLootForPools(random, new LootContext.Builder(world).build());
+        return all.isEmpty() ? ItemStack.EMPTY : all.get(random.nextInt(all.size()));
     }
 
     private RiftLoot() {

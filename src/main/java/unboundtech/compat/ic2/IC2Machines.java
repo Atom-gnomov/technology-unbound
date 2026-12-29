@@ -15,6 +15,11 @@ public final class IC2Machines {
     private IC2Machines() {
     }
 
+    /** Стоит ли здесь машина IC2. */
+    public static boolean stands(World world, BlockPos pos) {
+        return world.isBlockLoaded(pos) && world.getTileEntity(pos) instanceof TileEntityBlock;
+    }
+
     /** Пустая машина лицом в эту сторону; если такой в IC2 нет, место останется пустым. */
     public static void place(World world, BlockPos pos, EnumFacing side, String name) {
         ItemStack stack = IC2Handles.item("te", name);

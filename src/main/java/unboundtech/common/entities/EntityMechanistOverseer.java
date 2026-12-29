@@ -106,6 +106,7 @@ public class EntityMechanistOverseer extends EntityCreature implements IMob {
         this.experienceValue = 25;
         this.stepHeight = 1.0F;
         this.enablePersistence();
+        this.ignoreFrustumCheck = true;   // полоса на полу видна, даже если сам он за спиной
     }
 
     /** Ставит Надзирателя в логово малого Разлома. */

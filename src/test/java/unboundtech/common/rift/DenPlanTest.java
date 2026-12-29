@@ -93,6 +93,40 @@ public class DenPlanTest {
         }
     }
 
+    /** Машины и стеллажи бригады стоят на свободных местах и не закрывают дорогу к сундуку. */
+    @Test
+    public void crewFitsInAndLeavesTheWayOpen() {
+        Set<String> taken = new HashSet<>();
+        for (int x = -DenPlan.SHELL; x <= DenPlan.SHELL; x++) {
+            for (int z = DenPlan.NORTH; z <= 8; z++) {
+                if (DenPlan.manned(x, 1, z) != DenPlan.at(x, 1, z)) {
+                    assertSame(Cell.AIR, DenPlan.at(x, 1, z));
+                    taken.add(x + "," + z);
+                }
+            }
+        }
+        for (DenPlan.Bench bench : DenPlan.BENCHES) {
+            int mx = bench.x + bench.side.getXOffset();
+            int mz = bench.z + bench.side.getZOffset();
+            assertSame(Cell.AIR, DenPlan.manned(bench.x, 1, bench.z));
+            assertSame(Cell.AIR, DenPlan.manned(bench.x, 2, bench.z));
+            assertSame(Cell.AIR, DenPlan.manned(mx, 1, mz));
+            assertTrue(taken.add(mx + "," + mz) && taken.add(bench.x + "," + bench.z));
+        }
+        ArrayDeque<int[]> queue = new ArrayDeque<>();
+        queue.add(new int[]{0, 8});
+        while (!queue.isEmpty()) {
+            int[] at = queue.poll();
+            if (DenPlan.manned(at[0], 1, at[1]) == Cell.AIR && Math.abs(at[1]) < 13
+                    && taken.add(at[0] + "," + at[1])) {
+                for (int[] go : SIDES) {
+                    queue.add(new int[]{at[0] + go[0], at[1] + go[1]});
+                }
+            }
+        }
+        assertTrue(taken.contains("0," + (DenPlan.CHEST_Z + 1)));
+    }
+
     /** Надзирателю нужно место встать и место разбежаться, а сундуку и знаку — стоять в нише. */
     @Test
     public void lairAndStoreAreInPlace() {

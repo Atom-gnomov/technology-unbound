@@ -152,6 +152,17 @@ public final class RiftMap extends WorldSavedData {
         }
     }
 
+    /** Погиб один из бригады; с последним малый Разлом пройден. */
+    public void fell(@Nullable Rift rift) {
+        if (rift != null && rift.left > 0) {
+            rift.left--;
+            this.markDirty();
+            if (rift.left == 0) {
+                this.mark(rift, true);
+            }
+        }
+    }
+
     private static int size(boolean small) {
         return small ? UTConfig.riftSmallSection : UTConfig.riftSection;
     }

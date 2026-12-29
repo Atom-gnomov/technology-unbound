@@ -797,6 +797,8 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.3"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.4"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.6"),
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.10"),
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.11"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.7"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.8"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.9"),

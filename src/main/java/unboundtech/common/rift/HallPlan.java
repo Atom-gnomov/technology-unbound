@@ -65,7 +65,7 @@ public final class HallPlan {
         }
     }
 
-    public enum Dweller { SERVITOR, GUARD, TURRET }
+    public enum Dweller { SERVITOR, GUARD, TURRET, ARTISAN }
 
     public static final class Spawn {
         final Dweller who;
@@ -534,6 +534,7 @@ public final class HallPlan {
             case FOUNDRY:
                 at.facing(-1, 3, 1, Cell.MACHINE, "blast_furnace");
                 at.facing(1, 3, 1, Cell.MACHINE, "induction_furnace");
+                at.dweller(Dweller.ARTISAN, -1, 2, at.back);
                 at.column(-2, 3, Cell.DUCT);
                 at.column(2, 3, Cell.DUCT);
                 at.facing(0, 3, 1, Cell.CHEST, "rift_tier");
@@ -567,6 +568,7 @@ public final class HallPlan {
                 at.column(3, 2, Cell.DUCT);
                 at.put(0, 4, 1, Cell.VENT, at.back.getOpposite(), 0, null);
                 at.dweller(Dweller.SERVITOR, 0, -1, at.back.getOpposite());
+                at.dweller(Dweller.ARTISAN, -1, 2, at.back);
                 break;
             case COLLAPSE:
                 this.collapse(at);
@@ -584,6 +586,8 @@ public final class HallPlan {
                 break;
             case WORKSHOP:
                 this.machines(at, 3);
+                at.dweller(Dweller.ARTISAN, -2, 2, at.back);
+                at.dweller(Dweller.ARTISAN, 1, 2, at.back);
                 at.facing(0, 3, 1, Cell.CHEST, "rift_" + this.kind.key);
                 for (int b = -2; b <= 2; b++) {
                     at.put(2, b, 0, Cell.BELT, at.back.getOpposite(), 0, null);
@@ -659,7 +663,7 @@ public final class HallPlan {
         at.column(3, -3, Cell.PILLAR);
     }
 
-    private static String[] machines(RiftKind kind) {
+    static String[] machines(RiftKind kind) {
         switch (kind) {
             case CRYSTALS: return new String[]{"macerator", "centrifuge", "ore_washing_plant"};
             case WANDS: return new String[]{"metal_former", "block_cutter", "canner"};

@@ -102,6 +102,7 @@ public class EntityThaumonaut extends EntityCreature implements IMob {
         this.stepHeight = 1.0F;
         this.moveHelper = new Heavy();
         this.enablePersistence();
+        this.ignoreFrustumCheck = true;   // полоса на полу видна, даже если сам он за спиной
     }
 
     /** Идёт, только когда уже повернулся к цели. */

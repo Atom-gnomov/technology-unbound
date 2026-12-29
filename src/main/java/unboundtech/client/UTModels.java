@@ -27,6 +27,15 @@ public final class UTModels {
     private UTModels() {
     }
 
+    @SubscribeEvent
+    @SideOnly(Side.CLIENT)
+    public static void onWorldDrawn(net.minecraftforge.client.event.RenderWorldLastEvent event) {
+        net.minecraft.entity.Entity eye = net.minecraft.client.Minecraft.getMinecraft().getRenderViewEntity();
+        if (eye != null) {
+            RenderMechanistArtisan.warnings(eye, event.getPartialTicks());
+        }
+    }
+
     /**
      * Аркебуза и пулемёт: обёртка модели пишет TransformType до
      * TEISR-рендера, потому что движение положено только в руках.
@@ -100,6 +109,14 @@ public final class UTModels {
                 .registerEntityRenderingHandler(
                         unboundtech.common.entities.EntityRiftTurret.class,
                         RenderRiftTurret::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityMechanistArtisan.class,
+                        RenderMechanistArtisan::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityVisClot.class,
+                        RenderVisClot::new);
         TESRAwakeningPedestal.register();
         TESRRiftPress.register();
         UTItems.colossusHeart.setTileEntityItemStackRenderer(new RenderColossusHeart());

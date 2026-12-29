@@ -190,20 +190,27 @@ public class EntityMechanistServitor extends EntityCreature implements IMob {
     /** §4.1: ток обходит половину брони, а полный защитный костюм IC2 режет его вдвое. */
     @Override
     public boolean attackEntityAsMob(Entity target) {
-        float damage = (float) this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE)
-                .getAttributeValue();
+        boolean hit = zap(this, target, (float) this.getEntityAttribute(
+                SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue(), THEFT);
+        if (hit) {
+            this.playSound(UTSounds.teslaDischarge, 0.5F, 1.7F);
+        }
+        return hit;
+    }
+
+    /** Удар током с кражей заряда: так бьют и сервитор, и Мастеровой с паяльником. */
+    static boolean zap(EntityLivingBase by, Entity target, float damage, double theft) {
         if (target instanceof EntityPlayer
-                && WornPower.drain((EntityPlayer) target, THEFT) > 0.0) {
+                && WornPower.drain((EntityPlayer) target, theft) > 0.0) {
             damage *= 0.5F;   // остальное он забрал зарядом
         }
         if (target instanceof EntityLivingBase) {
             damage = shock((EntityLivingBase) target, damage);
         }
-        boolean hit = target.attackEntityFrom(ColossusFight.discharge(this)
+        boolean hit = target.attackEntityFrom(ColossusFight.discharge(by)
                 .setDamageBypassesArmor(), damage);
         if (hit) {
-            SparkArc.flash(this, SparkArc.middle(target));
-            this.playSound(UTSounds.teslaDischarge, 0.5F, 1.7F);
+            SparkArc.flash(by, SparkArc.middle(target));
         }
         return hit;
     }

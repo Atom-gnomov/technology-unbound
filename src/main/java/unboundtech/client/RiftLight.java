@@ -124,6 +124,22 @@ public final class RiftLight {
         GlStateManager.glEnd();
     }
 
+    /** Сектор круга перед тем, кто смотрит по {@code yaw}: рисунок круга или ровный цвет. */
+    static void fan(double y, float radius, float yaw, float half, int rgb, float alpha, boolean flat) {
+        if (alpha <= 0.01F || radius <= 0.0F) {
+            return;
+        }
+        tint(rgb, alpha);
+        GlStateManager.glBegin(GL11.GL_TRIANGLE_FAN);
+        corner(0.5F, 0.5F, 0.0, y, 0.0);
+        for (int i = 0; i <= 12; i++) {
+            Vec3d way = Vec3d.fromPitchYaw(0.0F, yaw - half + half * i / 6.0F);
+            corner(0.5F + (flat ? 0.0F : (float) way.x / 2.0F),
+                    0.5F + (flat ? 0.0F : (float) way.z / 2.0F), way.x * radius, y, way.z * radius);
+        }
+        GlStateManager.glEnd();
+    }
+
     /** Клетка пола целиком, цвет ровный. */
     static void cell(double x, double y, double z, int rgb, float alpha) {
         tint(rgb, alpha);

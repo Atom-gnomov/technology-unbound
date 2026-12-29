@@ -167,6 +167,27 @@ public class HallPlanTest {
         }
     }
 
+    /** У каждого Мастерового впереди машина, а сам он стоит в полный рост на полу. */
+    @Test
+    public void artisansStandAtTheirMachines() {
+        for (int seed = 0; seed < SEEDS; seed++) {
+            HallPlan plan = plan(seed);
+            int count = 0;
+            for (HallPlan.Spawn spawn : plan.spawns()) {
+                if (spawn.who != HallPlan.Dweller.ARTISAN) {
+                    continue;
+                }
+                count++;
+                assertEquals(Cell.AIR, at(plan, spawn.x, spawn.y, spawn.z));
+                assertEquals(Cell.AIR, at(plan, spawn.x, spawn.y + 1, spawn.z));
+                assertTrue(at(plan, spawn.x, spawn.y - 1, spawn.z) != Cell.AIR);
+                assertEquals("машина в " + seed, Cell.MACHINE, at(plan, spawn.x + spawn.side.getXOffset(),
+                        spawn.y, spawn.z + spawn.side.getZOffset()));
+            }
+            assertEquals(4, count);
+        }
+    }
+
     private static HallPlan.Place room(HallPlan plan, Room room) {
         for (HallPlan.Place place : plan.places) {
             if (place.room == room) {

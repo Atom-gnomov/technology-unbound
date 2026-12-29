@@ -52,6 +52,7 @@ public class UnboundTech {
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(rifts, 200);
         MinecraftForge.TERRAIN_GEN_BUS.register(rifts);
         MinecraftForge.EVENT_BUS.register(rifts);   // осмотр для КПК идёт по тикам мира
+        MinecraftForge.EVENT_BUS.register(new unboundtech.common.entities.ArtisanAlarm());
         unboundtech.common.rift.RiftLoot.register();
         unboundtech.common.UTMigrations.register();
         MinecraftForge.EVENT_BUS.register(this);

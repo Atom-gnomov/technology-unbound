@@ -7,6 +7,7 @@ import unboundtech.common.entities.EntityFluxBullet;
 import unboundtech.common.entities.EntityFluxColossus;
 import unboundtech.common.entities.EntityFluxPuddle;
 import unboundtech.common.entities.EntityHarpoon;
+import unboundtech.common.entities.EntityMechanistArtisan;
 import unboundtech.common.entities.EntityMechanistOverseer;
 import unboundtech.common.entities.EntityMechanistServitor;
 import unboundtech.common.entities.EntityMortarShell;
@@ -14,6 +15,7 @@ import unboundtech.common.entities.EntityPylonCore;
 import unboundtech.common.entities.EntityRiftTurret;
 import unboundtech.common.entities.EntityTechnoSpirit;
 import unboundtech.common.entities.EntityThaumonaut;
+import unboundtech.common.entities.EntityVisClot;
 
 /** Сущности мода. */
 public final class UTEntities {
@@ -66,5 +68,13 @@ public final class UTEntities {
                 new ResourceLocation(UnboundTech.MODID, "harpoon"),
                 EntityHarpoon.class, "unboundtech.harpoon", 10, UnboundTech.instance,
                 64, 1, false);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "mechanist_artisan"),
+                EntityMechanistArtisan.class, "unboundtech.mechanist_artisan", 11, UnboundTech.instance,
+                64, 2, true, 0x5A3823, 0xCBA64C);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "vis_clot"),
+                EntityVisClot.class, "unboundtech.vis_clot", 12, UnboundTech.instance,
+                64, 10, true);
     }
 }
