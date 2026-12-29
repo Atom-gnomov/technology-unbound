@@ -60,6 +60,24 @@ public final class UTModels {
                                 manager, net.minecraft.init.Items.FIRE_CHARGE,
                                 net.minecraft.client.Minecraft.getMinecraft()
                                         .getRenderItem()));
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityFluxColossus.class,
+                        RenderFluxColossus::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityMechanistServitor.class,
+                        RenderMechanistServitor::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityPylonCore.class,
+                        RenderPylonCore::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityFluxPuddle.class,
+                        RenderFluxPuddle::new);
+        TESRAwakeningPedestal.register();
+        UTItems.colossusHeart.setTileEntityItemStackRenderer(new RenderColossusHeart());
         RenderMechanistMortar.register();
         TESRSingulator.register();
         // Револьвер: Java-модель через TEISR (школа Flan's Mod) — json

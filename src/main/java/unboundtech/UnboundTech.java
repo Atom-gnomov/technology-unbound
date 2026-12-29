@@ -47,6 +47,10 @@ public class UnboundTech {
         unboundtech.common.entities.UTVillagers.register();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(
                 new unboundtech.common.world.WorldGenExileHut(), 100);
+        unboundtech.common.world.WorldGenRift rifts = new unboundtech.common.world.WorldGenRift();
+        net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(rifts, 200);
+        MinecraftForge.TERRAIN_GEN_BUS.register(rifts);
+        unboundtech.common.rift.RiftLoot.register();
         unboundtech.common.UTMigrations.register();
         MinecraftForge.EVENT_BUS.register(this);
     }
@@ -56,6 +60,11 @@ public class UnboundTech {
         net.minecraftforge.fml.common.network.NetworkRegistry.INSTANCE
                 .registerGuiHandler(this, new unboundtech.common.gui.UTGuiHandler());
         ModuleManager.init();
+    }
+
+    @Mod.EventHandler
+    public void serverStarting(net.minecraftforge.fml.common.event.FMLServerStartingEvent event) {
+        event.registerServerCommand(new unboundtech.common.rift.CommandRift());
     }
 
     @Mod.EventHandler

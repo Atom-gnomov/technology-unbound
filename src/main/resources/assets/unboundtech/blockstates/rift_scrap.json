@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "normal": [
+      {
+        "model": "unboundtech:rift_scrap_0"
+      },
+      {
+        "model": "unboundtech:rift_scrap_0",
+        "y": 90
+      },
+      {
+        "model": "unboundtech:rift_scrap_1"
+      },
+      {
+        "model": "unboundtech:rift_scrap_1",
+        "y": 90
+      },
+      {
+        "model": "unboundtech:rift_scrap_2"
+      },
+      {
+        "model": "unboundtech:rift_scrap_2",
+        "y": 90
+      }
+    ]
+  }
+}

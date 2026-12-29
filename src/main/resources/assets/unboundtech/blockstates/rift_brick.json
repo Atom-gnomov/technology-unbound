@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "normal": [
+      {
+        "model": "unboundtech:rift_brick"
+      },
+      {
+        "model": "unboundtech:rift_brick"
+      },
+      {
+        "model": "unboundtech:rift_brick"
+      },
+      {
+        "model": "unboundtech:rift_brick_1"
+      },
+      {
+        "model": "unboundtech:rift_brick_2"
+      }
+    ]
+  }
+}

@@ -4,10 +4,14 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.EntityRegistry;
 import unboundtech.UnboundTech;
 import unboundtech.common.entities.EntityFluxBullet;
+import unboundtech.common.entities.EntityFluxColossus;
+import unboundtech.common.entities.EntityFluxPuddle;
+import unboundtech.common.entities.EntityMechanistServitor;
 import unboundtech.common.entities.EntityMortarShell;
+import unboundtech.common.entities.EntityPylonCore;
 import unboundtech.common.entities.EntityTechnoSpirit;
 
-/** Сущности мода: снаряд Флюкс-Револьвера и техно-дух. */
+/** Сущности мода. */
 public final class UTEntities {
 
     private UTEntities() {
@@ -20,11 +24,27 @@ public final class UTEntities {
                 64, 1, true);
         EntityRegistry.registerModEntity(
                 new ResourceLocation(UnboundTech.MODID, "techno_spirit"),
-                EntityTechnoSpirit.class, "techno_spirit", 1, UnboundTech.instance,
+                EntityTechnoSpirit.class, "unboundtech.techno_spirit", 1, UnboundTech.instance,
                 64, 3, true, 0x6E419A, 0xF7B03C);
         EntityRegistry.registerModEntity(
                 new ResourceLocation(UnboundTech.MODID, "mortar_shell"),
                 EntityMortarShell.class, "mortar_shell", 2, UnboundTech.instance,
                 96, 1, true);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "flux_colossus"),
+                EntityFluxColossus.class, "unboundtech.flux_colossus", 3, UnboundTech.instance,
+                96, 2, true);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "mechanist_servitor"),
+                EntityMechanistServitor.class, "unboundtech.mechanist_servitor", 4, UnboundTech.instance,
+                64, 2, true, 0xB48E3C, 0x6FD8F0);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "pylon_core"),
+                EntityPylonCore.class, "unboundtech.pylon_core", 5, UnboundTech.instance,
+                96, 10, false);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "flux_puddle"),
+                EntityFluxPuddle.class, "unboundtech.flux_puddle", 6, UnboundTech.instance,
+                64, 20, false);
     }
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "side": "unboundtech:blocks/rift_pylon_cap",
+    "top": "unboundtech:blocks/rift_pylon_end",
+    "bottom": "unboundtech:blocks/rift_pylon_end"
+  }
+}

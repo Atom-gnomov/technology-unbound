@@ -75,6 +75,9 @@ public final class UTItems {
     public static final String TESLA_GIRDLE = "tesla_girdle";
     public static final String FOCUS_CHARGE = "focus_charge";
     public static final String CHARGED_SPARK = "charged_spark";
+    public static final String COLOSSUS_HEART = "colossus_heart";
+    public static final String MECHANIST_SHUNT = "mechanist_shunt";
+    public static final String ARCHIVE_KEY = "archive_key";
     public static final String RING_FRAME = "ring_frame";
     public static final String RING_DRIVE = "ring_drive";
     public static final String RING_STRIDE = "ring_stride";
@@ -160,6 +163,9 @@ public final class UTItems {
     public static Item teslaGirdle;
     public static Item focusCharge;
     public static Item chargedSpark;
+    public static Item colossusHeart;
+    public static Item mechanistShunt;
+    public static Item archiveKey;
     public static Item ringFrame;
     public static Item ringDrive;
     public static Item ringStride;
@@ -263,6 +269,11 @@ public final class UTItems {
                 "unboundtech.tooltip.cartridge_spark"), CARTRIDGE_SPARK);
         focusCharge = make(new ItemFocusCharge(), FOCUS_CHARGE);
         chargedSpark = make(new ItemChargedSpark(), CHARGED_SPARK);
+        colossusHeart = make(new unboundtech.common.items.ItemColossusHeart(), COLOSSUS_HEART);
+        mechanistShunt = make(new ItemUTResource("unboundtech.tooltip.mechanist_shunt")
+                .setMaxStackSize(4), MECHANIST_SHUNT);
+        archiveKey = make(new ItemUTResource("unboundtech.tooltip.archive_key")
+                .setMaxStackSize(1), ARCHIVE_KEY);
         ringFrame = make(new ItemSchemaRing(ItemSchemaRing.Variant.FRAME), RING_FRAME);
         ringDrive = make(new ItemSchemaRing(ItemSchemaRing.Variant.DRIVE), RING_DRIVE);
         ringStride = make(new ItemSchemaRing(ItemSchemaRing.Variant.STRIDE), RING_STRIDE);
@@ -301,13 +312,38 @@ public final class UTItems {
         // ItemSword/ItemBow, а компоненты рецепта его не содержат.
         // Техно-дух сканируется таумометром (`techno_spirit.md` §7):
         // у сущности нет рецепта, аспекты назначаются вручную.
+        // Имя сущности порт сверяет с её ключом в реестре, через двоеточие.
         thaumcraft.api.ThaumcraftApi.registerEntityTag(
-                "unboundtech.techno_spirit",
+                UnboundTech.MODID + ":techno_spirit",
                 new thaumcraft.api.aspects.AspectList()
                         .add(thaumcraft.api.aspects.Aspect.BEAST, 5)
                         .add(thaumcraft.api.aspects.Aspect.ENERGY, 4)
                         .add(thaumcraft.api.aspects.Aspect.MECHANISM, 3)
                         .add(thaumcraft.api.aspects.Aspect.MAGIC, 2));
+        thaumcraft.api.ThaumcraftApi.registerEntityTag(
+                UnboundTech.MODID + ":mechanist_servitor",
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 5)
+                        .add(thaumcraft.api.aspects.Aspect.BEAST, 3)
+                        .add(thaumcraft.api.aspects.Aspect.METAL, 3)
+                        .add(thaumcraft.api.aspects.Aspect.ENERGY, 2));
+        // Колосса таумометр читает только мёртвым (`flux_colossus.md` §9).
+        thaumcraft.api.ThaumcraftApi.registerEntityTag(
+                UnboundTech.MODID + ":flux_colossus",
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 10)
+                        .add(thaumcraft.api.aspects.Aspect.MAGIC, 8)
+                        .add(thaumcraft.api.aspects.Aspect.ENERGY, 6)
+                        .add(thaumcraft.api.aspects.Aspect.DEATH, 5)
+                        .add(thaumcraft.api.aspects.Aspect.DARKNESS, 3),
+                new thaumcraft.api.ThaumcraftApi.EntityTagsNBT("Corpse", (byte) 1));
+        thaumcraft.api.ThaumcraftApi.registerObjectTag(new ItemStack(colossusHeart),
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.ENERGY, 20)
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 16)
+                        .add(thaumcraft.api.aspects.Aspect.MAGIC, 12)
+                        .add(thaumcraft.api.aspects.Aspect.TAINT, 8)
+                        .add(thaumcraft.api.aspects.Aspect.FLESH, 6));
         thaumcraft.api.ThaumcraftApi.registerObjectTag(new ItemStack(fluxArquebus),
                 new thaumcraft.api.aspects.AspectList()
                         .add(thaumcraft.api.aspects.Aspect.WEAPON, 12)
@@ -362,7 +398,7 @@ public final class UTItems {
                 fluxArquebus, fluxMachinegun, cartridgeVis, cartridgeFlux, cartridgeBall, cartridgeSpark,
                 voidIridium, iridiumWandCap, visEdge, cartridgeBelt,
                 resonanceAmulet, teslaGirdle,
-                focusCharge, chargedSpark, ringFrame, ringDrive, ringStride, ringBrace,
+                focusCharge, chargedSpark, colossusHeart, mechanistShunt, archiveKey, ringFrame, ringDrive, ringStride, ringBrace,
         };
     }
 }

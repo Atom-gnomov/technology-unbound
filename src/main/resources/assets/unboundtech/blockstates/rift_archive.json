@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "normal": {
+      "model": "unboundtech:rift_archive",
+      "y": 180
+    }
+  }
+}

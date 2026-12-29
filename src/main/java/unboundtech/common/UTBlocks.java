@@ -3,6 +3,7 @@ package unboundtech.common;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
@@ -14,6 +15,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import unboundtech.UnboundTech;
 import unboundtech.common.blocks.BlockAethericEngine;
+import unboundtech.common.blocks.BlockAwakeningPedestal;
 import unboundtech.common.blocks.BlockFluxCondenser;
 import unboundtech.common.blocks.BlockBusNode;
 import unboundtech.common.blocks.BlockSingulator;
@@ -27,7 +29,10 @@ import unboundtech.common.blocks.BlockVaultCasing;
 import unboundtech.common.blocks.BlockVaultController;
 import unboundtech.common.blocks.BlockVaultGolemPort;
 import unboundtech.common.blocks.BlockResonantSplitter;
+import unboundtech.common.blocks.BlockRift;
+import unboundtech.common.blocks.BlockRiftLock;
 import unboundtech.common.tiles.TileAethericEngine;
+import unboundtech.common.tiles.TileAwakeningPedestal;
 import unboundtech.common.tiles.TileFluxCondenser;
 import unboundtech.common.tiles.TileBusNode;
 import unboundtech.common.tiles.TileEssentiaVaultController;
@@ -61,6 +66,7 @@ public final class UTBlocks {
     public static final String MECHANIST_MORTAR = "mechanist_mortar";
     public static final String SINGULATOR = "singulator";
     public static final String CARTRIDGE_LINE = "cartridge_line";
+    public static final String AWAKENING_PEDESTAL = "awakening_pedestal";
 
     /**
      * Пополняет сам {@link #make}: в отдельный список Сингулятор и Патронную
@@ -82,6 +88,20 @@ public final class UTBlocks {
     public static Block vaultController;
     public static Block vaultGolemPort;
     public static Block mechanistMortar;
+    /** Кладка и механизмы Разлома Механистов. */
+    public static Block riftBrick;
+    public static Block riftTile;
+    public static Block riftStep;
+    public static Block riftPillar;
+    public static Block riftLamp;
+    public static Block riftVein;
+    public static Block riftScrap;
+    public static Block riftGate;
+    public static Block riftArchive;
+    public static Block riftPylonBase;
+    public static Block riftPylonCap;
+    public static Block awakeningPedestal;
+    public static Block mechanistCore;
     /** Таум-Генератор старых миров, превращается в Эфирный Двигатель. */
     public static Block oldGenerator;
     /** Свет осветительного патрона: без предмета, ставится только снарядом. */
@@ -116,6 +136,25 @@ public final class UTBlocks {
         vaultController = make(new BlockVaultController(), VAULT_CONTROLLER);
         vaultGolemPort = make(new BlockVaultGolemPort(), VAULT_GOLEM_PORT);
         mechanistMortar = make(new BlockMechanistMortar(), MECHANIST_MORTAR);
+        riftBrick = make(new BlockRift(SoundType.STONE), "rift_brick");
+        riftTile = make(new BlockRift(SoundType.STONE), "rift_tile");
+        riftStep = make(new BlockRift(SoundType.STONE).shaped(0, 8), "rift_step");
+        riftPillar = make(new BlockRift(SoundType.STONE), "rift_pillar");
+        riftLamp = make(new BlockRift(SoundType.METAL).glowing(0.93F), "rift_lamp");
+        riftVein = make(new BlockRift(SoundType.METAL).glowing(0.5F), "rift_vein");
+        riftScrap = make(new BlockRift(SoundType.METAL), "rift_scrap");
+        riftGate = make(new BlockRiftLock(false), "rift_gate");
+        riftArchive = make(new BlockRiftLock(true), "rift_archive");
+        riftPylonBase = make(new BlockRift(SoundType.METAL).fixed(), "rift_pylon_base");
+        riftPylonCap = make(new BlockRift(SoundType.METAL).fixed(), "rift_pylon_cap");
+        awakeningPedestal = make(new BlockAwakeningPedestal(), AWAKENING_PEDESTAL);
+        mechanistCore = make(new BlockRift(SoundType.METAL).shaped(3, 13).glowing(0.8F),
+                "mechanist_core");
+        // Без своей арены эти части ничего не делают, а убрать их нечем.
+        for (Block part : new Block[]{riftGate, riftArchive, riftPylonBase, riftPylonCap,
+                awakeningPedestal}) {
+            part.setCreativeTab(null);
+        }
         photonLight = new BlockPhotonLight()
                 .setRegistryName(UnboundTech.MODID, "photon_light")
                 .setTranslationKey(UnboundTech.MODID + ".photon_light");
@@ -146,6 +185,8 @@ public final class UTBlocks {
                 new ResourceLocation(UnboundTech.MODID, VAULT_CONTROLLER));
         GameRegistry.registerTileEntity(TileVaultGolemPort.class,
                 new ResourceLocation(UnboundTech.MODID, VAULT_GOLEM_PORT));
+        GameRegistry.registerTileEntity(TileAwakeningPedestal.class,
+                new ResourceLocation(UnboundTech.MODID, AWAKENING_PEDESTAL));
         GameRegistry.registerTileEntity(TileMechanistMortar.class,
                 new ResourceLocation(UnboundTech.MODID, MECHANIST_MORTAR));
     }

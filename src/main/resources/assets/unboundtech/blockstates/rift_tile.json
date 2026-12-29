@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "normal": [
+      {
+        "model": "unboundtech:rift_tile"
+      },
+      {
+        "model": "unboundtech:rift_tile",
+        "y": 90
+      },
+      {
+        "model": "unboundtech:rift_tile",
+        "y": 180
+      },
+      {
+        "model": "unboundtech:rift_tile",
+        "y": 270
+      },
+      {
+        "model": "unboundtech:rift_tile_1"
+      },
+      {
+        "model": "unboundtech:rift_tile_1",
+        "y": 90
+      }
+    ]
+  }
+}

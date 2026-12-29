@@ -24,6 +24,13 @@ public final class UTConfig {
     private static final String CAT_ENERGY = "energy";
     private static final String CAT_OVERCLOCK = "overclock";
     private static final String CAT_ASPECTS = "aspects";
+    private static final String CAT_RIFT = "rift";
+
+    /** Разлом Механистов: появляется ли, сторона участка в чанках, высота ворот, отдых пьедестала. */
+    public static boolean riftEnabled;
+    public static int riftSection;
+    public static int riftEntrance;
+    public static int riftCooldownDays;
 
     private static Configuration config;
     private static final Map<UTModule, Boolean> MODULE_FLAGS = new EnumMap<>(UTModule.class);
@@ -108,6 +115,19 @@ public final class UTConfig {
                 "How long the upgrade stays inert after overheating.").getInt(600);
         OverclockRules.FLUX_PER_OVERHEAT = config.get(CAT_OVERCLOCK, "flux_per_overheat", 1,
                 "Flux gas blocks released above the machine per overheat event.").getInt(1);
+
+        config.setCategoryComment(CAT_RIFT, "Mechanist Rift: the mountain dungeon with the Flux Colossus. "
+                + "It appears only in newly generated terrain; '/rift build' places one by hand.");
+        riftEnabled = config.get(CAT_RIFT, "generate", true,
+                "Generate Rifts in mountain biomes of the overworld.").getBoolean(true);
+        riftSection = Math.max(640, config.get(CAT_RIFT, "section_blocks", 2500,
+                "The world is cut into squares of this size; each holds at most one Rift.",
+                640, 100000).getInt(2500)) / 16;
+        riftEntrance = Math.max(70, Math.min(140, config.get(CAT_RIFT, "min_entrance_height", 90,
+                "The gate is never lower than this.", 70, 140).getInt(90)));
+        riftCooldownDays = Math.max(0, config.get(CAT_RIFT, "cooldown_days", 7,
+                "Game days before the pedestal accepts Sparks again after the Colossus is killed.",
+                0, 1000).getInt(7));
 
         if (outdated || config.hasChanged()) {
             config.save();

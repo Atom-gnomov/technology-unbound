@@ -90,5 +90,50 @@
         "stream": false
       }
     ]
+  },
+  "colossus_wake": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:colossus_wake",
+        "stream": false
+      }
+    ]
+  },
+  "colossus_roar": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:colossus_roar",
+        "stream": false
+      }
+    ]
+  },
+  "colossus_breath": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:colossus_breath",
+        "stream": false
+      }
+    ]
+  },
+  "colossus_charge": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:colossus_charge",
+        "stream": false
+      }
+    ]
+  },
+  "colossus_slam": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "unboundtech:colossus_slam",
+        "stream": false
+      }
+    ]
   }
 }

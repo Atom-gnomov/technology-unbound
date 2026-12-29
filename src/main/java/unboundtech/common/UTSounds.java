@@ -27,6 +27,11 @@ public final class UTSounds {
     public static SoundEvent mortarImpact;
     public static SoundEvent teslaDischarge;
     public static SoundEvent singulatorCharge;
+    public static SoundEvent colossusWake;
+    public static SoundEvent colossusRoar;
+    public static SoundEvent colossusBreath;
+    public static SoundEvent colossusCharge;
+    public static SoundEvent colossusSlam;
 
     private UTSounds() {
     }
@@ -50,5 +55,10 @@ public final class UTSounds {
         mortarImpact = make("mortar_impact", event);
         teslaDischarge = make("tesla_discharge", event);
         singulatorCharge = make("singulator_charge", event);
+        colossusWake = make("colossus_wake", event);
+        colossusRoar = make("colossus_roar", event);
+        colossusBreath = make("colossus_breath", event);
+        colossusCharge = make("colossus_charge", event);
+        colossusSlam = make("colossus_slam", event);
     }
 }

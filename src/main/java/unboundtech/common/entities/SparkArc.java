@@ -96,13 +96,22 @@ public final class SparkArc {
             next.hurtResistantTime = next.attackEntityFrom(
                     DamageSource.causeIndirectDamage(shot, shooter), damage)
                     ? EntityFluxBullet.SHORT_GUARD : guard;
-            NET.sendToAllAround(new Flash(from, to), new NetworkRegistry.TargetPoint(
-                    world.provider.getDimension(), from.x, from.y, from.z, VISIBLE_FROM));
+            flash(world, from, to);
         }
         if (!near.isEmpty()) {
             world.playSound(null, from.x, from.y, from.z, UTSounds.teslaDischarge,
                     SoundCategory.PLAYERS, 0.25F, 1.8F);
         }
+    }
+
+    /** Только молния, без удара; видят все, кто рядом. */
+    static void flash(World world, Vec3d from, Vec3d to) {
+        NET.sendToAllAround(new Flash(from, to), new NetworkRegistry.TargetPoint(
+                world.provider.getDimension(), from.x, from.y, from.z, VISIBLE_FROM));
+    }
+
+    static void flash(Entity from, Vec3d to) {
+        flash(from.world, middle(from), to);
     }
 
     static Vec3d middle(Entity entity) {

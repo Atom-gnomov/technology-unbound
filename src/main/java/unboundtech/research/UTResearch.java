@@ -86,6 +86,13 @@ public final class UTResearch {
     /** Техно-духи: лорная запись о реакции мира (T3, вилка T2 — §2.2). */
     public static final String TECHNO_SPIRITS = "TECHNO_SPIRITS";
 
+    /** Разлом Механистов: записывается сам, когда в него войдёшь. */
+    public static final String DUNGEON_MECHANIST_RIFT = "DUNGEON_MECHANIST_RIFT";
+    /** Запись из архивной ячейки за ареной. */
+    public static final String VOICE_IN_STATIC = "VOICE_IN_STATIC";
+    /** Флюкс-Колосс: открывается первым убийством. */
+    public static final String BOSS_FLUX_COLOSSUS = "BOSS_FLUX_COLOSSUS";
+
     /** Фокус Заряда: жезл как переносная розетка. */
     public static final String FOCUS_CHARGE = "FOCUS_CHARGE";
 
@@ -754,6 +761,46 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.TECHNO_SPIRITS.1"),
                         new ResearchPage("unboundtech.research_page.TECHNO_SPIRITS.2"),
                         new ResearchPage("unboundtech.research_page.TECHNO_SPIRITS.3")))
+                .registerResearchItem();
+
+        // Разлом (`flux_colossus.md` §6): запись о нём и запись из архива
+        // скрыты и отмечаются сами, исследовать там нечего.
+        new ResearchItem(
+                DUNGEON_MECHANIST_RIFT, CATEGORY,
+                new AspectList(),
+                4, -10, 1,
+                new ItemStack(unboundtech.common.UTBlocks.riftLamp))
+                .setRound().setSpecial().setHidden()
+                .setParentsHidden(TECHNO_SPIRITS)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.1"),
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.2"),
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.3")))
+                .registerResearchItem();
+        new ResearchItem(
+                VOICE_IN_STATIC, CATEGORY,
+                new AspectList(),
+                2, -11, 1,
+                new ItemStack(unboundtech.common.UTBlocks.mechanistCore))
+                .setRound().setSecondary().setHidden()
+                .setParents(DUNGEON_MECHANIST_RIFT)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.VOICE_IN_STATIC.1"),
+                        new ResearchPage("unboundtech.research_page.VOICE_IN_STATIC.2")))
+                .registerResearchItem();
+        // Machina 16, Praecantatio 14, Potentia 12, Mortuus 10 = 52 (T5).
+        new ResearchItem(
+                BOSS_FLUX_COLOSSUS, CATEGORY,
+                new AspectList().add(Aspect.MECHANISM, 16).add(Aspect.MAGIC, 14)
+                        .add(Aspect.ENERGY, 12).add(Aspect.DEATH, 10),
+                6, -11, 3,
+                new ItemStack(unboundtech.common.UTItems.colossusHeart))
+                .setSpecial().setHidden()
+                .setParents(DUNGEON_MECHANIST_RIFT)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.BOSS_FLUX_COLOSSUS.1"),
+                        new ResearchPage("unboundtech.research_page.BOSS_FLUX_COLOSSUS.2"),
+                        new ResearchPage("unboundtech.research_page.BOSS_FLUX_COLOSSUS.3")))
                 .registerResearchItem();
 
         // Фокус Заряда: Praecantatio 12, Potentia 12, Machina 8 = 32 (§6).
