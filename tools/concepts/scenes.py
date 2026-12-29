@@ -4,7 +4,7 @@
 """
 from render import *
 TC=M+"thaumcraft/textures/"; IC=M+"ic2/textures/blocks/"
-nano=tile(OUR+"models/armor/nano_thaum_armor_1.png",(104,20,136,40),add=10)
+nano=tile("ic2/textures/armor/nano_1.png",(16,20,32,32),add=20)
 temper=tile(TC+"blocks/thaumiumblock.png",mul=(.80,.74,.92),sat=.75,add=-8)
 temperD=tile(TC+"blocks/thaumiumblock.png",mul=(.5,.46,.56),sat=.6)
 brass=tile(IC+"bronze_tank_cap.png",mul=(.98,1.18,1.25),sat=.72,add=-6)

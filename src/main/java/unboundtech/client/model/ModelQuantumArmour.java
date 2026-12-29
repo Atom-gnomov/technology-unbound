@@ -19,9 +19,10 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
 
 /**
- * Общее у двух путей Квант-Гибридной брони: сетка из {@link BakedMesh},
+ * Общее у Нано-Таума и двух путей Квант-Гибридной брони: сетка из {@link BakedMesh},
  * проходы рисования и состояние носителя.
  *
  * Детали стоят в координатах эскиза (воксели, y вверх, ступни в нуле).
@@ -52,8 +53,16 @@ abstract class ModelQuantumArmour extends ModelBiped {
         /** Накопленный оборот в градусах: скорость меняется, угол не скачет. */
         float spin;
         float idleSpin;
-        private int airTicks;
+        int airTicks;
         private int seenTick;
+        /** Нано-Таум: тяга ранца, поднятый флаг, ветер в лицо. */
+        float jet;
+        float flag;
+        float wind;
+        float jetTicks;
+        float runTicks;
+        /** Счётчик тактов ранца в прошлый раз; -1000 — ещё не видели. */
+        int lastBurns = -1000;
     }
 
     private final Map<Entity, Motion> motions = new WeakHashMap<>();
@@ -139,11 +148,17 @@ abstract class ModelQuantumArmour extends ModelBiped {
             Minecraft.getMinecraft().getTextureManager().bindTexture(parts.texture);
         }
         this.drawPass(BakedMesh.SOLID, scale);
-        if (!glint && this.lit && this.openness() > 0.01F) {
+        if (!glint && !outlining() && this.lit && this.openness() > 0.01F) {
             this.drawLit(parts, scale);
         }
         GlStateManager.disableNormalize();
         GlStateManager.popMatrix();
+    }
+
+    /** Проход контура у эффекта свечения: смешивание портит в нём силуэт, огни там не нужны. */
+    static boolean outlining() {
+        return GL11.glGetTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE) == GL13.GL_COMBINE
+                && GL11.glGetTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE0_RGB) == GL13.GL_CONSTANT;
     }
 
     private void drawLit(BakedMesh parts, float scale) {
@@ -183,6 +198,10 @@ abstract class ModelQuantumArmour extends ModelBiped {
         return smooth(this.openness() * (1.0F + delay) - delay);
     }
 
+    /** Свои величины модели; {@code dt} — сколько тиков прошло с прошлого кадра. */
+    protected void moved(Entity entity, Motion m, float dt) {
+    }
+
     private Motion track(Entity entity, float limbSwingAmount, float now) {
         Motion m = this.motions.computeIfAbsent(entity, e -> new Motion());
         float dt = now - m.last;
@@ -213,6 +232,7 @@ abstract class ModelQuantumArmour extends ModelBiped {
             m.hurt = entity instanceof EntityLivingBase
                     ? Math.max(m.hurt - dt * 0.08F, ((EntityLivingBase) entity).hurtTime / 10.0F) : 0.0F;
         }
+        this.moved(entity, m, dt);
         m.last = now;
         return m;
     }

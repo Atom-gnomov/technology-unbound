@@ -1,13 +1,19 @@
 """Воксельный рендер эскизов: рисует облик до того, как писать модель.
 
-Материалы берёт из jar-ов ТК4 и IC2 (пути в gen_nano_thaum.py), в
+Материалы берёт из jar-ов ТК4 и IC2 (пути в классе G), в
 репозиторий чужие текстуры не кладёт.
 """
 import io,math,os,random,sys,zipfile
 import numpy as np
 from PIL import Image,ImageFilter,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(HERE))
-import gen_nano_thaum as G
+class G:
+    """Откуда берутся чужие текстуры и куда ложатся свои."""
+    REPO=os.path.dirname(os.path.dirname(HERE)); ROOT=os.path.join(REPO,"src","main","resources","assets","unboundtech")
+    MODS=os.path.expandvars(r"%APPDATA%\.minecraft\mods")
+    TC_JARS=[os.path.join(MODS,"Thaumcraft-1.2.8.2-universal.jar"),os.path.join(REPO,"libs","Thaumcraft-1.2.8.1-dev.jar")]
+    IC2_JARS=[os.path.join(MODS,"industrialcraft-2-2.8.222-ex112.jar")]
+    find=staticmethod(lambda paths: next((p for p in paths if os.path.isfile(p)),None))
 M=""; OUR=os.path.join(G.ROOT,"textures")+"/"
 JARS={"thaumcraft":G.find(G.TC_JARS),"ic2":G.find(G.IC2_JARS)}
 def source(path):

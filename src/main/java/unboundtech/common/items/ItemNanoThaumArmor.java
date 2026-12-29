@@ -9,6 +9,8 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagByte;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
@@ -32,8 +34,12 @@ public class ItemNanoThaumArmor extends ItemThaumElectricArmor {
     private static final double LOW_CHARGE = 0.2;
     private static final int BLINK_TICKS = 8;
 
-    private ModelBiped modelThick;
-    private ModelBiped modelThin;
+    /** Метка поножей: сабля лежит в инвентаре, но не в руке. Чужой клиент инвентаря не видит. */
+    private static final String SABRE = "UTSabre";
+    private static final int SABRE_PERIOD = 10;
+
+    /** {@code ModelBiped} в поле безопасен для сервера: {@code ItemArmor} держит такие же. */
+    private ModelBiped model;
 
     public ItemNanoThaumArmor(ArmorMaterial material, EntityEquipmentSlot slot) {
         super(material, slot);
@@ -75,13 +81,47 @@ public class ItemNanoThaumArmor extends ItemThaumElectricArmor {
         return 0;
     }
 
-    /** Штаны бипеда лежат в отдельном файле, как layer_2 у ванили и nano_2 у IC2. */
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, EntityEquipmentSlot slot, String type) {
-        return "unboundtech:textures/models/armor/nano_thaum_armor_"
-                + (slot == EntityEquipmentSlot.LEGS ? 2 : 1)
-                + (this.lit(stack, entity) ? ".png" : "_off.png");
+        return "unboundtech:textures/models/armor/nano_thaum_armor.png";
     }
+
+    // ---- ножны ----
+
+    /** Клинки, которым подходят ножны: нано-сабля IC2, в том числе с Вис-Кромкой. */
+    private static boolean fitsScabbard(ItemStack stack) {
+        return "ic2:nano_saber".equals(String.valueOf(stack.getItem().getRegistryName()));
+    }
+
+    private static boolean inHand(EntityLivingBase entity) {
+        return fitsScabbard(entity.getHeldItemMainhand()) || fitsScabbard(entity.getHeldItemOffhand());
+    }
+
+    private static boolean carriesSabre(EntityPlayer player) {
+        for (ItemStack stack : player.inventory.mainInventory) {
+            if (!stack.isEmpty() && fitsScabbard(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
+        super.onArmorTick(world, player, stack);
+        if (this.armorType == EntityEquipmentSlot.LEGS && !world.isRemote
+                && player.ticksExisted % SABRE_PERIOD == 0) {
+            boolean has = carriesSabre(player);
+            boolean marked = stack.hasTagCompound() && stack.getTagCompound().hasKey(SABRE);
+            if (has && !marked) {
+                stack.setTagInfo(SABRE, new NBTTagByte((byte) 1));
+            } else if (!has && marked) {
+                stack.getTagCompound().removeTag(SABRE);
+            }
+        }
+    }
+
+    // ---- облик ----
 
     /** Горят ли лампы: без заряда темно, на исходе заряда мигают. */
     private boolean lit(ItemStack stack, @Nullable Entity entity) {
@@ -93,28 +133,18 @@ public class ItemNanoThaumArmor extends ItemThaumElectricArmor {
     @Override
     public ModelBiped getArmorModel(EntityLivingBase entity, ItemStack stack,
                                     EntityEquipmentSlot slot, ModelBiped fallback) {
-        if (this.modelThick == null) {
-            this.modelThick = new unboundtech.client.model.ModelNanoThaumArmor(1.0F);
-            this.modelThin = new unboundtech.client.model.ModelNanoThaumArmor(0.5F);
+        if (this.model == null) {
+            this.model = new unboundtech.client.model.ModelNanoThaumArmor();
         }
-        // Тонкая модель только для поножей: тонкий шлем бьётся со слоем волос скина.
-        ModelBiped model = this.armorType == EntityEquipmentSlot.LEGS ? this.modelThin : this.modelThick;
-        boolean chest = slot == EntityEquipmentSlot.CHEST;
-        boolean legs = slot == EntityEquipmentSlot.LEGS;
-        boolean feet = slot == EntityEquipmentSlot.FEET;
-        model.bipedHead.showModel = slot == EntityEquipmentSlot.HEAD;
-        model.bipedHeadwear.showModel = slot == EntityEquipmentSlot.HEAD;
-        model.bipedBody.showModel = chest || legs;
-        model.bipedRightArm.showModel = chest;
-        model.bipedLeftArm.showModel = chest;
-        model.bipedRightLeg.showModel = legs || feet;
-        model.bipedLeftLeg.showModel = legs || feet;
-        model.isSneak = entity.isSneaking();
-        model.isRiding = entity.isRiding();
-        model.isChild = entity.isChild();
-        ((unboundtech.client.model.ModelNanoThaumArmor) model).prepareSlot(slot,
-                lit(stack, entity));
-        return model;
+        NBTTagCompound tag = stack.getTagCompound();
+        ((unboundtech.client.model.ModelNanoThaumArmor) this.model).prepare(slot, this.powered(stack),
+                this.lit(stack, entity),
+                ArmorSwitch.isOn(stack, ArmorSwitch.JETPACK_OFF),
+                entity instanceof EntityPlayer && tag != null && tag.hasKey(SABRE) && !inHand(entity),
+                tag == null ? 0 : tag.getByte(ItemNanoThaumChestplate.BURNS),
+                tag != null && tag.hasKey(ItemNanoThaumChestplate.BANNER)
+                        ? tag.getCompoundTag(ItemNanoThaumChestplate.BANNER) : null);
+        return this.model;
     }
 
     @SideOnly(Side.CLIENT)

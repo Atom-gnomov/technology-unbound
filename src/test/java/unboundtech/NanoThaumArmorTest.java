@@ -7,10 +7,17 @@ import java.lang.reflect.Proxy;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Enchantments;
 import net.minecraft.init.Items;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.Container;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.item.ItemArmor;
+import net.minecraft.item.EnumDyeColor;
+import net.minecraft.item.ItemBanner;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.DamageSource;
 import net.minecraftforge.common.ISpecialArmor;
 import org.junit.After;
@@ -18,8 +25,10 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import thaumcraft.api.aspects.AspectList;
+import unboundtech.common.crafting.RecipeArmorBanner;
 import unboundtech.common.crafting.RecipeUpgradeInfusion;
 import unboundtech.common.items.ItemNanoThaumArmor;
+import unboundtech.common.items.ItemNanoThaumChestplate;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -106,6 +115,58 @@ public class NanoThaumArmorTest {
         ElectricItem.manager.charge(stack, 100_000, 3, true, false);
         item.damageArmor(null, stack, DamageSource.CACTUS, 5, 2);
         assertEquals(80_000, ElectricItem.manager.getCharge(stack), 0);
+    }
+
+    private static InventoryCrafting grid(ItemStack... stacks) {
+        InventoryCrafting inv = new InventoryCrafting(new Container() {
+            @Override
+            public boolean canInteractWith(EntityPlayer player) {
+                return true;
+            }
+        }, 3, 3);
+        for (int i = 0; i < stacks.length; i++) {
+            inv.setInventorySlotContents(i, stacks[i]);
+        }
+        return inv;
+    }
+
+    /** Флаг ставится, меняется с возвратом старого и снимается; заряд и узор целы. */
+    @Test
+    public void bannerShouldAttachSwapAndComeBack() {
+        RecipeArmorBanner recipe = new RecipeArmorBanner();
+        ItemStack chest = new ItemStack(new ItemNanoThaumChestplate(ItemArmor.ArmorMaterial.DIAMOND));
+        ElectricItem.manager.charge(chest, 700_000, 3, true, false);
+        NBTTagList patterns = new NBTTagList();
+        NBTTagCompound cross = new NBTTagCompound();
+        cross.setString("Pattern", "cr");
+        cross.setInteger("Color", 14);
+        patterns.appendTag(cross);
+        ItemStack red = ItemBanner.makeBanner(EnumDyeColor.RED, patterns);
+        ItemStack blue = ItemBanner.makeBanner(EnumDyeColor.BLUE, null);
+        blue.setCount(5);
+
+        assertFalse(recipe.matches(grid(chest), null));
+        assertFalse(recipe.matches(grid(red), null));
+        assertFalse(recipe.matches(grid(chest, red, blue), null));
+        assertFalse(recipe.matches(grid(chest, red, new ItemStack(Items.STICK)), null));
+        assertTrue(recipe.matches(grid(red, chest), null));
+
+        ItemStack flagged = recipe.getCraftingResult(grid(red, chest));
+        assertTrue(ItemStack.areItemStacksEqual(red, ItemNanoThaumChestplate.banner(flagged)));
+        assertEquals(700_000, ElectricItem.manager.getCharge(flagged), 0);
+        assertTrue(recipe.getRemainingItems(grid(red, chest)).get(1).isEmpty());
+
+        assertTrue(flagged.getItem().hasContainerItem(flagged));
+        assertFalse(chest.getItem().hasContainerItem(chest));
+
+        ItemStack swapped = recipe.getCraftingResult(grid(flagged, blue));
+        assertEquals(1, ItemNanoThaumChestplate.banner(swapped).getCount());
+        assertTrue(ItemStack.areItemStacksEqual(red, recipe.getRemainingItems(grid(flagged, blue)).get(0)));
+
+        ItemStack bare = recipe.getCraftingResult(grid(flagged));
+        assertTrue(ItemNanoThaumChestplate.banner(bare).isEmpty());
+        assertEquals(700_000, ElectricItem.manager.getCharge(bare), 0);
+        assertTrue(ItemStack.areItemStacksEqual(red, recipe.getRemainingItems(grid(flagged)).get(0)));
     }
 
     @Test

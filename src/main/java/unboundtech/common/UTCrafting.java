@@ -118,6 +118,10 @@ public final class UTCrafting {
                 new unboundtech.common.crafting.RecipeVisEdge()
                         .setRegistryName(unboundtech.UnboundTech.MODID,
                                 "vis_edge_apply"));
+        // Флаг на мачте нагрудника: любой флаг, поэтому тоже динамический
+        event.getRegistry().register(
+                new unboundtech.common.crafting.RecipeArmorBanner()
+                        .setRegistryName(unboundtech.UnboundTech.MODID, "armor_banner"));
         // Штык: меч внутри аркебузы любой, поэтому рецепт тоже динамический
         event.getRegistry().register(
                 new unboundtech.common.crafting.RecipeBayonet()

@@ -46,11 +46,6 @@ KIN = {
     "tempered_chestplate": (TC_JAR, TC + "thaumiumchest.png", "tempered"),
     "tempered_leggings": (TC_JAR, TC + "thaumiumlegs.png", "tempered"),
     "tempered_boots":    (TC_JAR, TC + "thaumiumboots.png", "tempered"),
-    # --- нано-таум: нано-броня IC2 в зелень ---
-    "nano_thaum_helmet":     (IC_JAR, IC + "armor/nano_helmet.png", "nano"),
-    "nano_thaum_chestplate": (IC_JAR, IC + "armor/nano_chestplate.png", "nano"),
-    "nano_thaum_leggings":   (IC_JAR, IC + "armor/nano_leggings.png", "nano"),
-    "nano_thaum_boots":      (IC_JAR, IC + "armor/nano_boots.png", "nano"),
     # --- квант-сеты: квантовая броня IC2 ---
     # --- бижутерия: заготовки баблсов ТК ---
     "resonance_amulet": (TC_JAR, TC + "bauble_amulet.png", "flux"),

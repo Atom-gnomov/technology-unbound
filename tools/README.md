@@ -11,6 +11,7 @@ python tools/gen_textures.py          # заготовки предметов
 python tools/recolour_from_vanilla.py # основное: перекраска ванильных текстур
 python tools/gen_blocks_t2.py         # блокстейты, модели и «морды» машин T2
 python tools/gen_gui.py               # фоны экранов
+python tools/gen_nano_armour.py       # Нано-Таум: сетка, атласы, иконки (не в git)
 python tools/gen_quantum_armour.py    # Квант-броня: сетки, атласы, иконки (не в git)
 ```
 
