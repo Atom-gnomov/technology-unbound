@@ -135,5 +135,23 @@
         "stream": false
       }
     ]
+  },
+  "disintegrator_shot": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "unboundtech:disintegrator_shot",
+        "stream": false
+      }
+    ]
+  },
+  "synthesizer_pop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "unboundtech:synthesizer_pop",
+        "stream": false
+      }
+    ]
   }
 }

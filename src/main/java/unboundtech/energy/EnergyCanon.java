@@ -69,6 +69,18 @@ public final class EnergyCanon {
     public static int EU_PER_SPLIT = 1_200;
 
     /**
+     * Аспектный Синтезатор (T5): EU за один примал в разложении аспекта. Вдвое
+     * дороже виса в жезле: эссенцию можно запасать, продавать и тратить в наполнении.
+     */
+    public static int EU_PER_ESSENTIA_PRIMAL = 20_000;
+
+    /** Аспекты сложнее этого Синтезатор не берёт. */
+    public static int SYNTHESIS_PRIMAL_LIMIT = 16;
+
+    /** Буфер Синтезатора: цена самого сложного аспекта обязана в него помещаться. */
+    public static final int SYNTHESIZER_CAPACITY = 2_000_000;
+
+    /**
      * Ёмкость буфера Эфирного Двигателя. Дублируется здесь намеренно: тайл нельзя
      * трогать из проверки конфига (она бежит в preInit, до реестра блоков), а
      * курс больше буфера делает машину мёртвой — условие «есть место под целую
@@ -100,6 +112,16 @@ public final class EnergyCanon {
             UTLog.warn("Energy config: splitting an aspect costs {} EU, less than half of what the "
                     + "Flux Condenser pays for one Praecantatio ({} EU) — splitting for power beats "
                     + "the free centrifuge. Raise eu_per_split.", EU_PER_SPLIT, EU_PER_FLUX_ESSENTIA);
+        }
+        if (EU_PER_ESSENTIA_PRIMAL < 4 * EU_PER_FLUX_ESSENTIA) {
+            UTLog.warn("Energy config: synthesizing one primal costs {} EU, less than four times what "
+                    + "the Flux Condenser pays for one Praecantatio ({} EU). Raise eu_per_essentia_primal.",
+                    EU_PER_ESSENTIA_PRIMAL, EU_PER_FLUX_ESSENTIA);
+        }
+        if ((long) EU_PER_ESSENTIA_PRIMAL * SYNTHESIS_PRIMAL_LIMIT > SYNTHESIZER_CAPACITY) {
+            UTLog.warn("Energy config: the most complex aspect ({} primals at {} EU) does not fit the "
+                    + "Aspect Synthesizer buffer ({} EU) — it would never be made.",
+                    SYNTHESIS_PRIMAL_LIMIT, EU_PER_ESSENTIA_PRIMAL, SYNTHESIZER_CAPACITY);
         }
         if (EU_PER_VIS < EU_PER_NODE_ASPECT_SELL) {
             UTLog.warn("Energy config: wand vis ({} EU) is cheaper than node vis ({} EU) — "

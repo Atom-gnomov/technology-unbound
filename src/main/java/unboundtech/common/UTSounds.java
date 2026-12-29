@@ -32,6 +32,8 @@ public final class UTSounds {
     public static SoundEvent colossusBreath;
     public static SoundEvent colossusCharge;
     public static SoundEvent colossusSlam;
+    public static SoundEvent disintegratorShot;
+    public static SoundEvent synthesizerPop;
 
     private UTSounds() {
     }
@@ -60,5 +62,7 @@ public final class UTSounds {
         colossusBreath = make("colossus_breath", event);
         colossusCharge = make("colossus_charge", event);
         colossusSlam = make("colossus_slam", event);
+        disintegratorShot = make("disintegrator_shot", event);
+        synthesizerPop = make("synthesizer_pop", event);
     }
 }

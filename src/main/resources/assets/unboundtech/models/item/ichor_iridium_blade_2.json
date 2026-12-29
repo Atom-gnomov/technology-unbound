@@ -1,0 +1,6 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "unboundtech:items/ichor_iridium_blade_2"
+  }
+}

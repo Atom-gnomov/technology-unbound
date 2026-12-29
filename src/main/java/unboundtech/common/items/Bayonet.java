@@ -40,7 +40,9 @@ public final class Bayonet {
 
     /** Любой меч, в том числе чужой, который лишь называет себя мечом. Пила IC2 ещё и топор. */
     public static boolean accepts(ItemStack stack) {
-        if (stack.isEmpty() || stack.getItem() instanceof ItemFluxArquebus) {
+        // Клинок на стволе бил бы на пять блоков при десяти патронах в запасе.
+        if (stack.isEmpty() || stack.getItem() instanceof ItemFluxArquebus
+                || stack.getItem() instanceof ItemIchorIridiumBlade) {
             return false;
         }
         Set<String> classes = stack.getItem().getToolClasses(stack);

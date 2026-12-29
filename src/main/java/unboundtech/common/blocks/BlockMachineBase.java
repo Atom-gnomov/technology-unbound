@@ -198,7 +198,8 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
     static void dropItems(World world, BlockPos pos) {
         TileEntity tile = world.getTileEntity(pos);
         ItemStackHandler slots = tile instanceof TileMachine ? ((TileMachine) tile).slots() : null;
-        if (slots == null) {
+        // Откат отменённой установки: вещь со всем содержимым вернулась игроку.
+        if (slots == null || world.restoringBlockSnapshots || ((TileMachine) tile).isPacked()) {
             return;
         }
         for (int slot = 0; slot < slots.getSlots(); slot++) {
@@ -317,6 +318,11 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
         return !stack.isEmpty() && stack.getItem().getToolClasses(stack).contains("wrench");
     }
 
+    /** Старый ключ IC2 снимает машину сам и класса инструмента не называет. */
+    static boolean takesWhole(ItemStack stack) {
+        return isWrench(stack) || stack.getItem() instanceof ic2.core.item.tool.ItemToolWrench;
+    }
+
     static float wrenchProgress(float hardness) {
         return WRENCH_SPEED / hardness / 30.0F;
     }
@@ -357,6 +363,9 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
                 NBTTagCompound tag = new NBTTagCompound();
                 tag.setTag(WRENCH_TAG, saved);
                 drop.setTagCompound(tag);
+            }
+            if (((TileMachine) te).isPacked()) {
+                ((TileMachine) te).clearSlots();   // экран машины ещё может быть открыт
             }
         }
         return drop;

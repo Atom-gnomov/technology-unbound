@@ -104,6 +104,14 @@ public final class UTResearch {
     /** Иридиевый наконечник жезла (T4; стержень — T5, отдельно). */
     public static final String IRIDIUM_WAND_CAP = "CAP_iridium";
 
+    /** Иридиевый стержень жезла (T5): Сердце Колосса. */
+    public static final String IRIDIUM_WAND_ROD = "ROD_iridium";
+
+    /** Вещи с Сердцем Колосса (T5). */
+    public static final String DISINTEGRATOR = "DISINTEGRATOR";
+    public static final String ASPECT_SYNTHESIZER = "ASPECT_SYNTHESIZER";
+    public static final String ICHOR_IRIDIUM_BLADE = "ICHOR_IRIDIUM_BLADE";
+
     /** Сингулятор: жезл от розетки (T4). */
     public static final String SINGULATOR = "SINGULATOR";
 
@@ -135,6 +143,11 @@ public final class UTResearch {
     public static final String SOLAR_SUNNARIUM = "SOLAR_SUNNARIUM";
     /** Модуль mets: техно-материалы под таумометром. */
     public static final String TECHNO_MATERIALS = "TECHNO_MATERIALS";
+
+    // Раскладка вкладки: в середине введение, на запад история и Разлом, по
+    // строке 0 на восток материалы и энергия, сверху оружие, под Закалённым
+    // таумием алхимия и шина, под Двигателем броня, на востоке жезлы и вещи
+    // с Сердцем Колосса. Две записи в одной клетке порт молча не показывает.
 
     private UTResearch() {
     }
@@ -182,7 +195,7 @@ public final class UTResearch {
         new ResearchItem(
                 LORE_EU_AND_VIS, CATEGORY,
                 new AspectList().add(Aspect.ENERGY, 4).add(Aspect.MAGIC, 4),
-                -2, -1, 1,
+                -2, -2, 1,
                 new ItemStack(net.minecraft.init.Items.BOOK))
                 .setRound()
                 .setSecondary()
@@ -193,7 +206,7 @@ public final class UTResearch {
         new ResearchItem(
                 LORE_ELAN_VITAL, CATEGORY,
                 new AspectList().add(Aspect.AURA, 4).add(Aspect.MECHANISM, 4),
-                -2, 1, 1,
+                -2, 2, 1,
                 new ItemStack(net.minecraft.init.Items.BOOK))
                 .setRound()
                 .setSecondary()
@@ -205,7 +218,7 @@ public final class UTResearch {
                 ORE_MACERATION, CATEGORY,
                 new AspectList().add(Aspect.ENTROPY, 5).add(Aspect.METAL, 5)
                         .add(Aspect.MECHANISM, 3),
-                2, -1, 1,
+                2, 0, 1,
                 macerator.isEmpty()
                         ? new ItemStack(net.minecraft.init.Blocks.IRON_ORE)
                         : macerator)
@@ -218,7 +231,7 @@ public final class UTResearch {
         new ResearchItem(
                 ALUMENTUM_FUEL, CATEGORY,
                 new AspectList().add(Aspect.FIRE, 5).add(Aspect.ENERGY, 5),
-                2, 1, 1,
+                -1, 3, 1,
                 new ItemStack(thaumcraft.common.config.ConfigItems.itemResource, 1,
                         thaumcraft.common.items.ItemResource.META_ALUMENTUM))
                 .setParents(INTRO)
@@ -236,7 +249,7 @@ public final class UTResearch {
                 // Было 12 — ниже нижней границы тира.
                 new AspectList().add(Aspect.FIRE, 7).add(Aspect.LIGHT, 6)
                         .add(Aspect.ENERGY, 5),
-                4, 0, 1,
+                1, 3, 1,
                 new ItemStack(thaumcraft.common.config.ConfigItems.itemResource, 1,
                         thaumcraft.common.items.ItemResource.META_NITOR))
                 .setParents(INTRO)
@@ -260,7 +273,7 @@ public final class UTResearch {
                 // («всё, что меняет правила игры»). 28 единиц: T3 по §2.2.
                 new AspectList().add(Aspect.ENERGY, 10).add(Aspect.MECHANISM, 8)
                         .add(Aspect.AURA, 6).add(Aspect.EXCHANGE, 4),
-                4, -2, 3,
+                8, 0, 3,
                 new ItemStack(unboundtech.common.UTBlocks.aethericEngine))
                 // Корпус конвертера — закалённый таумий, значит гейт T2
                 // стоит перед гейтом T3 (03_progression §3).
@@ -281,7 +294,7 @@ public final class UTResearch {
         new ResearchItem(
                 LORE_RESONANCE_LIMITS, CATEGORY,
                 new AspectList().add(Aspect.AURA, 6).add(Aspect.MECHANISM, 4),
-                6, -3, 1,
+                10, -2, 1,
                 new ItemStack(net.minecraft.init.Items.BOOK))
                 .setRound()
                 .setSecondary()
@@ -298,7 +311,7 @@ public final class UTResearch {
                 THAUMODYNAMIC_TABLES, CATEGORY,
                 new AspectList().add(Aspect.ORDER, 5).add(Aspect.MIND, 5)
                         .add(Aspect.ENERGY, 3),
-                6, -1, 1,
+                8, -2, 1,
                 new ItemStack(net.minecraft.init.Items.PAPER))
                 .setRound()
                 .setSecondary()
@@ -346,7 +359,7 @@ public final class UTResearch {
                 TEMPERED_THAUMIUM, CATEGORY,
                 new AspectList().add(Aspect.METAL, 10).add(Aspect.FIRE, 8)
                         .add(Aspect.MAGIC, 6),
-                2, -3, 2,
+                4, 0, 2,
                 ingot)
                 .setParents(ORE_MACERATION)
                 .setPages(temperedMaterialPages());
@@ -357,7 +370,7 @@ public final class UTResearch {
                 TEMPERED_ARMOR, CATEGORY,
                 new AspectList().add(Aspect.METAL, 10).add(Aspect.ARMOR, 9)
                         .add(Aspect.MAGIC, 6),
-                0, -4, 2,
+                3, -3, 2,
                 new ItemStack(unboundtech.common.UTItems.temperedChestplate))
                 .setParents(TEMPERED_THAUMIUM)
                 .setPages(pages(
@@ -374,7 +387,7 @@ public final class UTResearch {
                 TEMPERED_TOOLS, CATEGORY,
                 new AspectList().add(Aspect.TOOL, 8).add(Aspect.METAL, 6)
                         .add(Aspect.ORDER, 4),
-                2, -5, 2,
+                2, -2, 2,
                 new ItemStack(unboundtech.common.UTItems.temperedPickaxe))
                 .setParents(TEMPERED_THAUMIUM)
                 .setPages(pages(
@@ -420,7 +433,7 @@ public final class UTResearch {
                 THAUMIC_OVERCLOCKER, CATEGORY,
                 new AspectList().add(Aspect.MECHANISM, 12).add(Aspect.MOTION, 10)
                         .add(Aspect.ENERGY, 8).add(Aspect.MAGIC, 4),
-                4, -6, 3,
+                6, -2, 3,
                 new ItemStack(unboundtech.common.UTItems.thaumicOverclocker))
                 .setParents(TEMPERED_THAUMIUM)
                 .setPages(pages(
@@ -436,7 +449,7 @@ public final class UTResearch {
                 FLUX_CONDENSER, CATEGORY,
                 new AspectList().add(Aspect.MAGIC, 12).add(Aspect.ENERGY, 10)
                         .add(Aspect.ENTROPY, 8).add(Aspect.MECHANISM, 4),
-                6, -5, 3,
+                6, -4, 3,
                 new ItemStack(unboundtech.common.UTBlocks.fluxCondenser))
                 .setParents(THAUMIC_OVERCLOCKER)
                 .setPages(pages(
@@ -454,7 +467,7 @@ public final class UTResearch {
                 INDUCTION_CRUCIBLE, CATEGORY,
                 new AspectList().add(Aspect.FIRE, 12).add(Aspect.MECHANISM, 10)
                         .add(Aspect.MAGIC, 8).add(Aspect.WATER, 4),
-                -2, -4, 3,
+                3, 2, 3,
                 new ItemStack(unboundtech.common.UTBlocks.inductionCrucible))
                 .setParents(TEMPERED_THAUMIUM)
                 .setPages(pages(
@@ -473,7 +486,7 @@ public final class UTResearch {
                 RESONANT_SPLITTER, CATEGORY,
                 new AspectList().add(Aspect.EXCHANGE, 12).add(Aspect.ORDER, 10)
                         .add(Aspect.MECHANISM, 8).add(Aspect.MAGIC, 4),
-                0, -6, 3,
+                3, 4, 3,
                 new ItemStack(unboundtech.common.UTBlocks.resonantSplitter))
                 .setParents(INDUCTION_CRUCIBLE)
                 .setPages(pages(
@@ -491,7 +504,7 @@ public final class UTResearch {
                 FLUX_REVOLVER, CATEGORY,
                 new AspectList().add(Aspect.WEAPON, 12).add(Aspect.FIRE, 10)
                         .add(Aspect.MECHANISM, 8),
-                8, -6, 2,
+                8, -4, 2,
                 new ItemStack(unboundtech.common.UTItems.fluxRevolver))
                 .setParents(FLUX_CONDENSER)
                 .setPages(pages(
@@ -513,7 +526,7 @@ public final class UTResearch {
                 FLUX_ARQUEBUS, CATEGORY,
                 new AspectList().add(Aspect.WEAPON, 16).add(Aspect.FIRE, 12)
                         .add(Aspect.MECHANISM, 10).add(Aspect.MAGIC, 8),
-                10, -7, 3,
+                10, -4, 3,
                 new ItemStack(unboundtech.common.UTItems.fluxArquebus))
                 .setParents(FLUX_REVOLVER)
                 .setPages(pages(
@@ -536,7 +549,7 @@ public final class UTResearch {
                 BAYONET_ARQUEBUS, CATEGORY,
                 new AspectList().add(Aspect.WEAPON, 14).add(Aspect.TOOL, 10)
                         .add(Aspect.MECHANISM, 10).add(Aspect.MAGIC, 6),
-                10, -9, 2, withBayonet)
+                9, -6, 2, withBayonet)
                 .setParents(FLUX_ARQUEBUS)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.BAYONET_ARQUEBUS.1"),
@@ -553,7 +566,7 @@ public final class UTResearch {
                 FLUX_MACHINEGUN, CATEGORY,
                 new AspectList().add(Aspect.WEAPON, 18).add(Aspect.MECHANISM, 16)
                         .add(Aspect.FIRE, 12).add(Aspect.MAGIC, 12).add(Aspect.MOTION, 8),
-                12, -6, 3,
+                13, -4, 3,
                 unboundtech.common.items.ItemFluxMachinegun.load(
                         new ItemStack(unboundtech.common.UTItems.fluxMachinegun),
                         unboundtech.common.entities.EntityFluxBullet.TYPE_INCENDIARY,
@@ -576,7 +589,7 @@ public final class UTResearch {
                 MECHANIST_MORTAR, CATEGORY,
                 new AspectList().add(Aspect.WEAPON, 18).add(Aspect.MECHANISM, 14)
                         .add(Aspect.EARTH, 12).add(Aspect.MAGIC, 10),
-                16, -6, 3,
+                15, -5, 3,
                 new ItemStack(unboundtech.common.UTBlocks.mechanistMortar))
                 .setParents(FLUX_MACHINEGUN)
                 .setPages(pages(
@@ -594,7 +607,7 @@ public final class UTResearch {
                 CARTRIDGE_PRESS, CATEGORY,
                 new AspectList().add(Aspect.MECHANISM, 14).add(Aspect.WEAPON, 12)
                         .add(Aspect.MAGIC, 12).add(Aspect.CRAFT, 10),
-                12, -8, 3,
+                11, -6, 3,
                 new ItemStack(unboundtech.common.UTBlocks.cartridgeLine))
                 .setParents(FLUX_ARQUEBUS)
                 .setPages(pages(
@@ -611,7 +624,7 @@ public final class UTResearch {
                 VIS_EDGE, CATEGORY,
                 new AspectList().add(Aspect.WEAPON, 14).add(Aspect.ENTROPY, 12)
                         .add(Aspect.MAGIC, 12).add(Aspect.FIRE, 8),
-                14, -7, 3,
+                12, -2, 3,
                 new ItemStack(unboundtech.common.UTItems.visEdge))
                 .setParents(FLUX_ARQUEBUS)
                 .setPages(pages(
@@ -628,7 +641,7 @@ public final class UTResearch {
                 PROTECTIVE_BAUBLES, CATEGORY,
                 new AspectList().add(Aspect.ARMOR, 16).add(Aspect.MAGIC, 12)
                         .add(Aspect.ENERGY, 12).add(Aspect.MECHANISM, 10),
-                14, -4, 3,
+                17, 2, 3,
                 new ItemStack(unboundtech.common.UTItems.resonanceAmulet))
                 .setParents(SINGULATOR)
                 .setPages(pages(
@@ -650,9 +663,10 @@ public final class UTResearch {
                 VOID_IRIDIUM, CATEGORY,
                 new AspectList().add(Aspect.VOID, 14).add(Aspect.METAL, 12)
                         .add(Aspect.MAGIC, 10).add(Aspect.EXCHANGE, 8),
-                10, -1, 2,
+                12, 0, 2,
                 new ItemStack(unboundtech.common.UTItems.voidIridium))
-                .setParents(AETHERIC_ENGINE, TEMPERED_THAUMIUM)
+                .setParents(AETHERIC_ENGINE)
+                .setParentsHidden(TEMPERED_THAUMIUM)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.VOID_IRIDIUM.1"),
                         new ResearchPage("unboundtech.research_page.VOID_IRIDIUM.2"),
@@ -667,7 +681,7 @@ public final class UTResearch {
                 IRIDIUM_WAND_CAP, CATEGORY,
                 new AspectList().add(Aspect.MAGIC, 16).add(Aspect.ORDER, 12)
                         .add(Aspect.MECHANISM, 12).add(Aspect.ENTROPY, 10),
-                12, -2, 2,
+                14, 0, 2,
                 new ItemStack(unboundtech.common.UTItems.iridiumWandCap))
                 .setParents(VOID_IRIDIUM)
                 .setPages(pages(
@@ -678,13 +692,80 @@ public final class UTResearch {
                                         unboundtech.common.UTRecipesT3.iridiumWandCap)))
                 .registerResearchItem();
 
+        // Иридиевый стержень: Praecantatio 18, Potentia 16, Machina 14,
+        // Ordo 12 = 60 (T5).
+        new ResearchItem(
+                IRIDIUM_WAND_ROD, CATEGORY,
+                new AspectList().add(Aspect.MAGIC, 18).add(Aspect.ENERGY, 16)
+                        .add(Aspect.MECHANISM, 14).add(Aspect.ORDER, 12),
+                16, 0, 3,
+                new ItemStack(unboundtech.common.UTItems.iridiumWandRod))
+                .setParents(IRIDIUM_WAND_CAP)
+                .setParentsHidden(BOSS_FLUX_COLOSSUS, "ROD_silverwood")
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.IRIDIUM_WAND_ROD.1"),
+                        new ResearchPage("unboundtech.research_page.IRIDIUM_WAND_ROD.2"),
+                        unboundtech.common.UTRecipesT3.iridiumWandRod == null ? null
+                                : new ResearchPage(
+                                        unboundtech.common.UTRecipesT3.iridiumWandRod)))
+                .registerResearchItem();
+
+        // Дезинтегратор: Perditio 18, Telum 16, Vacuos 14, Machina 12, Praecantatio 10 = 70 (T5).
+        new ResearchItem(
+                DISINTEGRATOR, CATEGORY,
+                new AspectList().add(Aspect.ENTROPY, 18).add(Aspect.WEAPON, 16).add(Aspect.VOID, 14)
+                        .add(Aspect.MECHANISM, 12).add(Aspect.MAGIC, 10),
+                15, -3, 3,
+                new ItemStack(unboundtech.common.UTItems.disintegrator))
+                .setParents(FLUX_MACHINEGUN)
+                .setParentsHidden(BOSS_FLUX_COLOSSUS)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.DISINTEGRATOR.1"),
+                        new ResearchPage("unboundtech.research_page.DISINTEGRATOR.2"),
+                        unboundtech.common.UTRecipesT3.disintegrator == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.disintegrator)))
+                .registerResearchItem();
+
+        // Синтезатор: Praecantatio 18, Permutatio 16, Machina 14, Vacuos 12, Potentia 10 = 70 (T5).
+        new ResearchItem(
+                ASPECT_SYNTHESIZER, CATEGORY,
+                new AspectList().add(Aspect.MAGIC, 18).add(Aspect.EXCHANGE, 16).add(Aspect.MECHANISM, 14)
+                        .add(Aspect.VOID, 12).add(Aspect.ENERGY, 10),
+                13, 2, 3,
+                new ItemStack(unboundtech.common.UTBlocks.aspectSynthesizer))
+                .setParents(VOID_IRIDIUM)
+                .setParentsHidden(BOSS_FLUX_COLOSSUS, AETHERIC_ENGINE, RESONANT_SPLITTER)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.ASPECT_SYNTHESIZER.1"),
+                        new ResearchPage("unboundtech.research_page.ASPECT_SYNTHESIZER.2"),
+                        new ResearchPage("unboundtech.research_page.ASPECT_SYNTHESIZER.3"),
+                        unboundtech.common.UTRecipesT3.aspectSynthesizer == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.aspectSynthesizer)))
+                .registerResearchItem();
+
+        // Клинок: Telum 18, Praecantatio 16, Metallum 14, Perditio 12, Vitium 10 = 70 (T5).
+        new ResearchItem(
+                ICHOR_IRIDIUM_BLADE, CATEGORY,
+                new AspectList().add(Aspect.WEAPON, 18).add(Aspect.MAGIC, 16).add(Aspect.METAL, 14)
+                        .add(Aspect.ENTROPY, 12).add(Aspect.TAINT, 10),
+                11, 2, 3,
+                new ItemStack(unboundtech.common.UTItems.ichorIridiumBlade))
+                .setParents(VOID_IRIDIUM)
+                .setParentsHidden(BOSS_FLUX_COLOSSUS, "ICHOR_SWORD_GEM")
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.ICHOR_IRIDIUM_BLADE.1"),
+                        new ResearchPage("unboundtech.research_page.ICHOR_IRIDIUM_BLADE.2"),
+                        unboundtech.common.UTRecipesT3.ichorIridiumBlade == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.ichorIridiumBlade)))
+                .registerResearchItem();
+
         // Сингулятор: Praecantatio 14, Potentia 12, Machina 10, Ordo 10
         // = 46 (T4), complexity 3.
         new ResearchItem(
                 SINGULATOR, CATEGORY,
                 new AspectList().add(Aspect.MAGIC, 14).add(Aspect.ENERGY, 12)
                         .add(Aspect.MECHANISM, 10).add(Aspect.ORDER, 10),
-                12, -4, 3,
+                15, 2, 3,
                 new ItemStack(unboundtech.common.UTBlocks.singulator))
                 .setParents(IRIDIUM_WAND_CAP)
                 .setPages(pages(
@@ -703,7 +784,7 @@ public final class UTResearch {
                 NANO_THAUM_ARMOR, CATEGORY,
                 new AspectList().add(Aspect.ARMOR, 14).add(Aspect.MECHANISM, 12)
                         .add(Aspect.MAGIC, 10).add(Aspect.ENERGY, 8),
-                8, 1, 3,
+                8, 4, 3,
                 new ItemStack(unboundtech.common.UTItems.nanoThaumChestplate))
                 .setParents(AETHERIC_ENGINE)
                 .setParentsHidden(TEMPERED_ARMOR, "ARMORFORTRESS", "GOGGLES",
@@ -717,20 +798,20 @@ public final class UTResearch {
                 QUANT_VOID_ARMOR, CATEGORY,
                 new AspectList().add(Aspect.VOID, 16).add(Aspect.ARMOR, 16)
                         .add(Aspect.MAGIC, 14).add(Aspect.METAL, 10),
-                10, 1, 3,
+                7, 6, 3,
                 new ItemStack(unboundtech.common.UTItems.quantVoidChestplate))
                 .setParents(NANO_THAUM_ARMOR)
-                .setParentsHidden(VOID_IRIDIUM, "VOIDMETAL")
+                .setParentsHidden(VOID_IRIDIUM, DUNGEON_MECHANIST_RIFT, "VOIDMETAL")
                 .setPages(armourPages(QUANT_VOID_ARMOR, unboundtech.common.UTRecipesT3.quantVoid))
                 .registerResearchItem();
         new ResearchItem(
                 QUANT_ICHOR_ARMOR, CATEGORY,
                 new AspectList().add(Aspect.AURA, 16).add(Aspect.ARMOR, 14)
                         .add(Aspect.MAGIC, 14).add(Aspect.GREED, 12),
-                8, 3, 3,
+                9, 6, 3,
                 new ItemStack(unboundtech.common.UTItems.quantIchorChestplate))
                 .setParents(NANO_THAUM_ARMOR)
-                .setParentsHidden("ICHOR_CLOTH", "ICHORIUM")
+                .setParentsHidden(VOID_IRIDIUM, DUNGEON_MECHANIST_RIFT, "ICHOR_CLOTH", "ICHORIUM")
                 .setPages(armourPages(QUANT_ICHOR_ARMOR, unboundtech.common.UTRecipesT3.quantIchor,
                         unboundtech.common.UTRecipesT3.quantRecast))
                 .registerResearchItem();
@@ -741,7 +822,7 @@ public final class UTResearch {
                 TECHNOMANCER, CATEGORY,
                 new AspectList().add(Aspect.MAN, 8).add(Aspect.EXCHANGE, 8)
                         .add(Aspect.MIND, 6),
-                8, -2, 1,
+                0, -2, 1,
                 new ItemStack(net.minecraft.init.Items.EMERALD))
                 .setParents(INTRO)
                 .setPages(pages(
@@ -756,9 +837,10 @@ public final class UTResearch {
                 TECHNO_SPIRITS, CATEGORY,
                 new AspectList().add(Aspect.BEAST, 8).add(Aspect.ENERGY, 8)
                         .add(Aspect.MAGIC, 6),
-                4, -8, 1,
+                -4, 0, 1,
                 new ItemStack(unboundtech.common.UTItems.chargedSpark))
-                .setParents(AETHERIC_ENGINE)
+                .setParents(INTRO)
+                .setParentsHidden(AETHERIC_ENGINE)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.TECHNO_SPIRITS.1"),
                         new ResearchPage("unboundtech.research_page.TECHNO_SPIRITS.2"),
@@ -771,7 +853,7 @@ public final class UTResearch {
                 MECHANIST_PDA, CATEGORY,
                 new AspectList().add(Aspect.MECHANISM, 10).add(Aspect.ENERGY, 8)
                         .add(Aspect.TRAVEL, 8).add(Aspect.MIND, 8),
-                2, -9, 2,
+                -6, -1, 2,
                 new ItemStack(unboundtech.common.UTItems.mechanistPda))
                 .setParents(TECHNO_SPIRITS)
                 .setPages(pages(
@@ -787,7 +869,7 @@ public final class UTResearch {
         new ResearchItem(
                 DUNGEON_MECHANIST_RIFT, CATEGORY,
                 new AspectList(),
-                4, -10, 1,
+                -6, 1, 1,
                 new ItemStack(unboundtech.common.UTBlocks.riftLamp))
                 .setRound().setSpecial().setHidden()
                 .setParentsHidden(TECHNO_SPIRITS)
@@ -809,7 +891,7 @@ public final class UTResearch {
         new ResearchItem(
                 VOICE_IN_STATIC, CATEGORY,
                 new AspectList(),
-                2, -11, 1,
+                -6, 3, 1,
                 new ItemStack(unboundtech.common.UTBlocks.mechanistCore))
                 .setRound().setSecondary().setHidden()
                 .setParents(DUNGEON_MECHANIST_RIFT)
@@ -822,7 +904,7 @@ public final class UTResearch {
                 BOSS_FLUX_COLOSSUS, CATEGORY,
                 new AspectList().add(Aspect.MECHANISM, 16).add(Aspect.MAGIC, 14)
                         .add(Aspect.ENERGY, 12).add(Aspect.DEATH, 10),
-                6, -11, 3,
+                -8, 1, 3,
                 new ItemStack(unboundtech.common.UTItems.colossusHeart))
                 .setSpecial().setHidden()
                 .setParents(DUNGEON_MECHANIST_RIFT)
@@ -837,7 +919,7 @@ public final class UTResearch {
                 FOCUS_CHARGE, CATEGORY,
                 new AspectList().add(Aspect.MAGIC, 12).add(Aspect.ENERGY, 12)
                         .add(Aspect.MECHANISM, 8),
-                8, -4, 2,
+                9, 2, 2,
                 new ItemStack(unboundtech.common.UTItems.focusCharge))
                 .setParents(AETHERIC_ENGINE)
                 .setPages(pages(
@@ -854,7 +936,7 @@ public final class UTResearch {
                 SCHEMA_RINGS, CATEGORY,
                 new AspectList().add(Aspect.FLESH, 12).add(Aspect.MECHANISM, 12)
                         .add(Aspect.MAGIC, 10),
-                6, -7, 2,
+                7, 2, 2,
                 new ItemStack(unboundtech.common.UTItems.ringFrame))
                 .setParents(AETHERIC_ENGINE)
                 .setPages(pages(
@@ -876,7 +958,7 @@ public final class UTResearch {
                 ESSENTIA_BUS, CATEGORY,
                 new AspectList().add(Aspect.EXCHANGE, 10).add(Aspect.MECHANISM, 10)
                         .add(Aspect.ORDER, 8).add(Aspect.MAGIC, 4),
-                -2, -7, 3,
+                5, 2, 3,
                 new ItemStack(unboundtech.common.UTBlocks.busNode))
                 .setParents(TEMPERED_THAUMIUM)
                 .setPages(pages(
@@ -894,7 +976,7 @@ public final class UTResearch {
                 ESSENTIA_VAULT, CATEGORY,
                 new AspectList().add(Aspect.VOID, 12).add(Aspect.ORDER, 10)
                         .add(Aspect.MECHANISM, 8).add(Aspect.MAGIC, 4),
-                -4, -6, 3,
+                5, 4, 3,
                 new ItemStack(unboundtech.common.UTBlocks.vaultController))
                 .setParents(ESSENTIA_BUS)
                 .setPages(pages(
@@ -942,6 +1024,9 @@ public final class UTResearch {
     private static ResearchPage[] armourPages(String key,
                                               thaumcraft.api.crafting.InfusionRecipe[]... sets) {
         java.util.List<ResearchPage> kept = new java.util.ArrayList<>();
+        if (!NANO_THAUM_ARMOR.equals(key)) {   // у квантовых сетов первая страница об откровении
+            kept.add(new ResearchPage("unboundtech.research_page." + key + ".0"));
+        }
         kept.add(new ResearchPage("unboundtech.research_page." + key + ".1"));
         kept.add(new ResearchPage("unboundtech.research_page." + key + ".2"));
         for (thaumcraft.api.crafting.InfusionRecipe[] set : sets) {
@@ -975,7 +1060,7 @@ public final class UTResearch {
                 SOLAR_SUNNARIUM, CATEGORY,
                 new AspectList().add(Aspect.LIGHT, 4).add(Aspect.ENERGY, 4)
                         .add(Aspect.FIRE, 2),
-                0, -2, 1,
+                -1, -3, 1,
                 sunnarium.isEmpty()
                         ? new ItemStack(net.minecraft.init.Items.GLOWSTONE_DUST)
                         : sunnarium)
@@ -997,7 +1082,7 @@ public final class UTResearch {
                 TECHNO_MATERIALS, CATEGORY,
                 new AspectList().add(Aspect.METAL, 4).add(Aspect.MECHANISM, 4)
                         .add(Aspect.ORDER, 2),
-                0, 2, 1,
+                1, -3, 1,
                 circuit.isEmpty()
                         ? new ItemStack(net.minecraft.init.Items.IRON_INGOT)
                         : circuit)

@@ -69,6 +69,9 @@ public final class UTItems {
     public static final String CARTRIDGE_SPARK = "cartridge_spark";
     public static final String VOID_IRIDIUM = "void_iridium";
     public static final String IRIDIUM_WAND_CAP = "iridium_wand_cap";
+    public static final String IRIDIUM_WAND_ROD = "iridium_wand_rod";
+    public static final String DISINTEGRATOR = "disintegrator";
+    public static final String ICHOR_IRIDIUM_BLADE = "ichor_iridium_blade";
     public static final String VIS_EDGE = "vis_edge";
     public static final String CARTRIDGE_BELT = "cartridge_belt";
     public static final String RESONANCE_AMULET = "resonance_amulet";
@@ -161,6 +164,9 @@ public final class UTItems {
     public static Item cartridgeSpark;
     public static Item voidIridium;
     public static Item iridiumWandCap;
+    public static Item iridiumWandRod;
+    public static Item disintegrator;
+    public static Item ichorIridiumBlade;
     public static Item visEdge;
     public static Item cartridgeBelt;
     public static Item resonanceAmulet;
@@ -250,6 +256,9 @@ public final class UTItems {
         // T4 (`void_iridium.md`, `iridium_wand_components.md`)
         voidIridium = make(new ItemVoidIridium(), VOID_IRIDIUM);
         iridiumWandCap = make(new Item().setMaxStackSize(16), IRIDIUM_WAND_CAP);
+        iridiumWandRod = make(new unboundtech.common.items.ItemIridiumWandRod(), IRIDIUM_WAND_ROD);
+        disintegrator = make(new unboundtech.common.items.ItemDisintegrator(), DISINTEGRATOR);
+        ichorIridiumBlade = make(new unboundtech.common.items.ItemIchorIridiumBlade(), ICHOR_IRIDIUM_BLADE);
         visEdge = make(new unboundtech.common.items.ItemVisEdge(), VIS_EDGE);
         // T4: защитная бижутерия (`protective_baubles.md`)
         resonanceAmulet = make(
@@ -315,6 +324,14 @@ public final class UTItems {
                 .setTexture(new net.minecraft.util.ResourceLocation(
                         unboundtech.UnboundTech.MODID,
                         "textures/models/wand_cap_iridium.png"));
+        // Стержень (§4.2): 150 виса каждого вида и подзарядка от EU.
+        new thaumcraft.api.wands.WandRod("iridium",
+                unboundtech.common.items.ItemIridiumWandRod.CAPACITY,
+                new ItemStack(iridiumWandRod), 12,
+                new unboundtech.common.wands.IridiumRodCharge(),
+                new net.minecraft.util.ResourceLocation(
+                        unboundtech.UnboundTech.MODID,
+                        "textures/models/wand_rod_iridium.png")).setGlowing(true);
         ItemStack ingot = new ItemStack(temperedIngot);
         TOOL_MATERIAL.setRepairItem(ingot);
         ARMOR_MATERIAL.setRepairItem(ingot);
@@ -385,6 +402,20 @@ public final class UTItems {
                         .add(thaumcraft.api.aspects.Aspect.MAGIC, 12)
                         .add(thaumcraft.api.aspects.Aspect.TAINT, 8)
                         .add(thaumcraft.api.aspects.Aspect.FLESH, 6));
+        thaumcraft.api.ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.aspectSynthesizer),
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.MAGIC, 12)
+                        .add(thaumcraft.api.aspects.Aspect.METAL, 10)
+                        .add(thaumcraft.api.aspects.Aspect.EXCHANGE, 8)
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 6)
+                        .add(thaumcraft.api.aspects.Aspect.VOID, 4));
+        thaumcraft.api.ThaumcraftApi.registerObjectTag(new ItemStack(disintegrator),
+                new thaumcraft.api.aspects.AspectList()
+                        .add(thaumcraft.api.aspects.Aspect.ENTROPY, 16)
+                        .add(thaumcraft.api.aspects.Aspect.WEAPON, 14)
+                        .add(thaumcraft.api.aspects.Aspect.METAL, 10)
+                        .add(thaumcraft.api.aspects.Aspect.VOID, 8)
+                        .add(thaumcraft.api.aspects.Aspect.MECHANISM, 6));
         thaumcraft.api.ThaumcraftApi.registerObjectTag(new ItemStack(fluxArquebus),
                 new thaumcraft.api.aspects.AspectList()
                         .add(thaumcraft.api.aspects.Aspect.WEAPON, 12)
@@ -443,7 +474,8 @@ public final class UTItems {
                 quantIchorHelmet, quantIchorChestplate, quantIchorLeggings, quantIchorBoots,
                 casing, cartridgeIncendiary, cartridgeIlluminating, fluxRevolver,
                 fluxArquebus, mechanistArquebus, fluxMachinegun, cartridgeVis, cartridgeFlux, cartridgeBall, cartridgeSpark,
-                voidIridium, iridiumWandCap, visEdge, cartridgeBelt,
+                voidIridium, iridiumWandCap, iridiumWandRod, visEdge, cartridgeBelt,
+                disintegrator, ichorIridiumBlade,
                 resonanceAmulet, teslaGirdle,
                 focusCharge, chargedSpark, mechanistPda, colossusHeart, mechanistShunt, mechanistFuse, archiveKey, ringFrame, ringDrive, ringStride, ringBrace,
         };

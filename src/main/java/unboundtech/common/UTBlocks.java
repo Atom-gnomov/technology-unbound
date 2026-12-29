@@ -127,6 +127,9 @@ public final class UTBlocks {
     public static Block mechanistCore;
     /** Таум-Генератор старых миров, превращается в Эфирный Двигатель. */
     public static Block oldGenerator;
+    public static final String ASPECT_SYNTHESIZER = "aspect_synthesizer";
+    public static Block aspectSynthesizer;
+
     /** Свет осветительного патрона: без предмета, ставится только снарядом. */
     public static Block photonLight;
 
@@ -159,6 +162,7 @@ public final class UTBlocks {
         vaultController = make(new BlockVaultController(), VAULT_CONTROLLER);
         vaultGolemPort = make(new BlockVaultGolemPort(), VAULT_GOLEM_PORT);
         mechanistMortar = make(new BlockMechanistMortar(), MECHANIST_MORTAR);
+        aspectSynthesizer = make(new unboundtech.common.blocks.BlockAspectSynthesizer(), ASPECT_SYNTHESIZER);
         riftBrick = make(new BlockRift(SoundType.STONE), "rift_brick");
         riftTile = make(new BlockRift(SoundType.STONE), "rift_tile");
         riftStep = make(new BlockRift(SoundType.STONE).shaped(0, 8), "rift_step");
@@ -227,6 +231,8 @@ public final class UTBlocks {
                 new ResourceLocation(UnboundTech.MODID, "rift_vent"));
         GameRegistry.registerTileEntity(TileRiftPress.class,
                 new ResourceLocation(UnboundTech.MODID, "rift_press"));
+        GameRegistry.registerTileEntity(unboundtech.common.tiles.TileAspectSynthesizer.class,
+                new ResourceLocation(UnboundTech.MODID, ASPECT_SYNTHESIZER));
         GameRegistry.registerTileEntity(TileMechanistMortar.class,
                 new ResourceLocation(UnboundTech.MODID, MECHANIST_MORTAR));
     }
@@ -249,6 +255,12 @@ public final class UTBlocks {
     private static ItemBlock itemBlock(Block block) {
         ItemBlock item = block == riftEmblem ? new net.minecraft.item.ItemMultiTexture(block, block,
                 stack -> unboundtech.common.rift.RiftKind.byIndex(stack.getMetadata()).key)
+                // §4.1: батарея мортир превращает автонаводку в мясорубку
+                : block == mechanistMortar ? new unboundtech.common.blocks.ItemBlockOnePerChunk(block,
+                        unboundtech.common.tiles.TileMechanistMortar.class, "unboundtech.mortar.one_per_chunk")
+                : block == aspectSynthesizer ? new unboundtech.common.blocks.ItemBlockOnePerChunk(block,
+                        unboundtech.common.tiles.TileAspectSynthesizer.class,
+                        "unboundtech.synthesizer.one_per_chunk")
                 : new ItemBlock(block);
         item.setRegistryName(block.getRegistryName());
         return item;

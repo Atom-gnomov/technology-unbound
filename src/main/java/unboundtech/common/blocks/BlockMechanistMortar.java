@@ -64,7 +64,6 @@ public class BlockMechanistMortar extends BlockContainer
         return false;
     }
 
-    /** §4.1: одна мортира на чанк — батарея превращает авто в мясорубку. */
     @Override
     public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state,
                                 EntityLivingBase placer, ItemStack stack) {
@@ -75,25 +74,6 @@ public class BlockMechanistMortar extends BlockContainer
         BlockMachineBase.restore(world, pos, stack);
         if (placer instanceof EntityPlayer) {
             ((TileMechanistMortar) world.getTileEntity(pos)).setOwner((EntityPlayer) placer);
-        }
-        // карта тайлов ЧАНКА, не весь мир (ревью №19a)
-        for (TileEntity te : world.getChunk(pos).getTileEntityMap().values()) {
-            if (te instanceof TileMechanistMortar && !te.getPos().equals(pos)) {
-                ItemStack returned = BlockMachineBase.wrenchDrop(this, world.getTileEntity(pos));
-                world.setBlockToAir(pos);
-                boolean creative = placer instanceof EntityPlayer
-                        && ((EntityPlayer) placer).capabilities.isCreativeMode;
-                if (!creative) {   // в креативе предмет не тратился (№19c)
-                    net.minecraft.inventory.InventoryHelper.spawnItemStack(world,
-                            pos.getX(), pos.getY(), pos.getZ(), returned);
-                }
-                if (placer instanceof EntityPlayer) {
-                    ((EntityPlayer) placer).sendStatusMessage(
-                            new TextComponentTranslation(
-                            "unboundtech.mortar.one_per_chunk"), true);
-                }
-                return;
-            }
         }
     }
 

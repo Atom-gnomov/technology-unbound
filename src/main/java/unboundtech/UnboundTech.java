@@ -44,6 +44,7 @@ public class UnboundTech {
         ModuleManager.preInit();
         unboundtech.common.UTEntities.register();
         unboundtech.common.entities.SparkArc.register();
+        unboundtech.common.entities.DisintegratorBeam.register();
         unboundtech.common.pda.PdaNet.register();
         unboundtech.common.entities.UTVillagers.register();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(

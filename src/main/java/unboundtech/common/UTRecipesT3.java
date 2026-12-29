@@ -52,6 +52,10 @@ public final class UTRecipesT3 {
     public static thaumcraft.api.crafting.InfusionRecipe teslaGirdle;
     public static thaumcraft.api.crafting.InfusionRecipe voidIridium;
     public static thaumcraft.api.crafting.InfusionRecipe iridiumWandCap;
+    public static thaumcraft.api.crafting.InfusionRecipe iridiumWandRod;
+    public static thaumcraft.api.crafting.InfusionRecipe disintegrator;
+    public static thaumcraft.api.crafting.InfusionRecipe aspectSynthesizer;
+    public static thaumcraft.api.crafting.InfusionRecipe ichorIridiumBlade;
     public static thaumcraft.api.crafting.InfusionRecipe singulator;
     /** Шлем, нагрудник, поножи, ботинки; null, если вещей IC2 не нашлось. */
     public static thaumcraft.api.crafting.InfusionRecipe[] nanoThaum;
@@ -87,6 +91,11 @@ public final class UTRecipesT3 {
         // T5: развилка квантовой брони
         quantVoid = UTRecipesInfusion.registerQuantVoid();
         quantIchor = UTRecipesInfusion.registerQuantIchor();
+        // T5: вещи с Сердцем Колосса
+        iridiumWandRod = UTRecipesInfusion.registerIridiumWandRod();
+        disintegrator = UTRecipesInfusion.registerDisintegrator();
+        aspectSynthesizer = UTRecipesInfusion.registerAspectSynthesizer();
+        ichorIridiumBlade = UTRecipesInfusion.registerIchorIridiumBlade();
         quantRecast = quantIchor == null ? null : UTRecipesInfusion.registerQuantRecast();
     }
 

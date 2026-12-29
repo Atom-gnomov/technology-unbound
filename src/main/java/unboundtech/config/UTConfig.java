@@ -81,6 +81,13 @@ public final class UTConfig {
         }
         EnergyCanon.EU_PER_SPLIT = split.getInt(1200);
 
+        EnergyCanon.EU_PER_ESSENTIA_PRIMAL = Math.max(1, config.get(CAT_ENERGY,
+                "eu_per_essentia_primal", 20000,
+                "Aspect Synthesizer: EU per primal in the full breakdown of the aspect.").getInt(20000));
+        EnergyCanon.SYNTHESIS_PRIMAL_LIMIT = Math.max(1, config.get(CAT_ENERGY,
+                "synthesis_primal_limit", 16,
+                "Aspect Synthesizer: aspects with more primals than this are refused.").getInt(16));
+
         config.setCategoryComment(CAT_ASPECTS,
                 "Aspect economy. Item aspects are derived from recipe components at runtime "
                 + "(canon: docs/design/04_systems/aspect_economy.md), not hand-assigned.");

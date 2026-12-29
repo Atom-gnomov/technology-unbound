@@ -47,6 +47,9 @@ public abstract class TileMachine extends TileThaumcraft {
     /** Клиентская копия снимка. */
     private final int[] view = new int[VIEW_SIZE];
 
+    /** Вещи уезжают внутри снятого блока, и рядом им выпадать не нужно. */
+    private boolean packed;
+
     private int workHold;
     private boolean stockChanged;
 
@@ -68,6 +71,21 @@ public abstract class TileMachine extends TileThaumcraft {
     @Nullable
     public ItemStackHandler slots() {
         return null;
+    }
+
+    public final void pack() {
+        this.packed = true;
+    }
+
+    public final void clearSlots() {
+        ItemStackHandler slots = this.slots();
+        for (int slot = 0; slots != null && slot < slots.getSlots(); slot++) {
+            slots.setStackInSlot(slot, net.minecraft.item.ItemStack.EMPTY);
+        }
+    }
+
+    public final boolean isPacked() {
+        return this.packed;
     }
 
     /** Места ячеек на экране: x и y подряд, по порядку номеров. */

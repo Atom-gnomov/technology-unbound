@@ -1,0 +1,6 @@
+{
+  "parent": "unboundtech:block/aspect_synthesizer",
+  "textures": {
+    "front": "unboundtech:blocks/aspect_synthesizer_front_active"
+  }
+}

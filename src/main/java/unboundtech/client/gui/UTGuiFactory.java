@@ -34,6 +34,7 @@ public final class UTGuiFactory {
         SCREENS.put(TileSingulator.class, GuiSingulator::new);
         SCREENS.put(TileCartridgeLine.class, GuiCartridgeLine::new);
         SCREENS.put(TileMechanistMortar.class, GuiMechanistMortar::new);
+        SCREENS.put(unboundtech.common.tiles.TileAspectSynthesizer.class, GuiAspectSynthesizer::new);
     }
 
     private UTGuiFactory() {
