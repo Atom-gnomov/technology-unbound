@@ -117,6 +117,8 @@ public final class UTResearch {
     public static final String LORE_ROTTING_WASTES = "LORE_ROTTING_WASTES";
     public static final String DIRTY_ALUMENTUM = "DIRTY_ALUMENTUM";
     public static final String FOCUS_DECAY = "FOCUS_DECAY";
+    /** «Что, если?»: расчёт бомбы Механистов, лежит во вкладке древних знаний порта. */
+    public static final String UNTHINKABLE = "UNTHINKABLE";
 
     /** Пустотный Иридий: гейт вкладки «Синтез» (T4). */
     public static final String VOID_IRIDIUM = "VOID_IRIDIUM";
@@ -1151,6 +1153,7 @@ public final class UTResearch {
         if (unboundtech.module.UTModule.RADIATION.isEnabled()) {
             registerRadiation();
         }
+        registerUnthinkable();
         registerWarp();
         UTLog.info("Tier T3 research registered (overclocker, condenser, splitter,"
                 + " crucible, bus, vault)");
@@ -1207,6 +1210,34 @@ public final class UTResearch {
             }
         }
         return kept.toArray(new ResearchPage[0]);
+    }
+
+    /**
+     * Запись владельца. Стоит под «Открытием Внешних Земель», во вкладке порта.
+     * Числа в тексте и на схеме считаны с TileEntityNuke: 64 динамита и 12 плутония
+     * дают 63.8, предел мощности в настройках IC2 по умолчанию 60.
+     */
+    private static void registerUnthinkable() {
+        ItemStack nuke = unboundtech.compat.ic2.IC2Handles.item("te", "nuke");
+        // Alienis 14, Perditio 14, Potentia 12, Vacuos 10, Cognitio 6 = 56.
+        new ResearchItem(
+                UNTHINKABLE, "ELDRITCH",
+                new AspectList().add(Aspect.ELDRITCH, 14).add(Aspect.ENTROPY, 14)
+                        .add(Aspect.ENERGY, 12).add(Aspect.VOID, 10)
+                        .add(Aspect.MIND, 6),
+                -5, 5, 3,
+                nuke.isEmpty() ? new ItemStack(net.minecraft.init.Blocks.TNT) : nuke)
+                .setConcealed()
+                .setParents("OUTERREV")
+                .setParentsHidden(INTRO)
+                .setPages(
+                        new ResearchPage("unboundtech.research_page.UNTHINKABLE.1"),
+                        new ResearchPage("unboundtech.research_page.UNTHINKABLE.2"),
+                        new ResearchPage("unboundtech.research_page.UNTHINKABLE.3"),
+                        new ResearchPage("unboundtech.research_page.UNTHINKABLE.4"),
+                        new ResearchPage("unboundtech.research_page.UNTHINKABLE.5"),
+                        new ResearchPage("unboundtech.research_page.UNTHINKABLE.6"))
+                .registerResearchItem();
     }
 
     private static void registerRadiation() {
@@ -1295,6 +1326,7 @@ public final class UTResearch {
         warp(QUANT_ICHOR_ARMOR, 2);
         warp(QUANT_VOID_ARMOR, 3);
         warp(DISINTEGRATOR, 3);
+        warp(UNTHINKABLE, 2);
     }
 
     private static void warp(String key, int amount) {
