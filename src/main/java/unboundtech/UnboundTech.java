@@ -48,6 +48,8 @@ public class UnboundTech {
         unboundtech.common.pda.PdaNet.register();
         unboundtech.common.radiation.RadNet.register();
         unboundtech.common.EnergySight.register();
+        unboundtech.common.rift.RiftSeal.register();
+        MinecraftForge.EVENT_BUS.register(new unboundtech.common.rift.RiftSeal());
         unboundtech.common.entities.UTVillagers.register();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(
                 new unboundtech.common.world.WorldGenExileHut(), 100);

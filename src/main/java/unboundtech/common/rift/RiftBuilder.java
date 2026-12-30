@@ -17,6 +17,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import unboundtech.common.UTBlocks;
+import unboundtech.common.blocks.BlockRift;
 import unboundtech.common.blocks.BlockRiftBreaker;
 import unboundtech.common.blocks.BlockRiftDevice;
 import unboundtech.common.blocks.BlockRiftEmblem;
@@ -189,9 +190,7 @@ public final class RiftBuilder {
         int top = rift.exit + PORCH_TOP;
         boolean shaft = Math.max(Math.abs(x), Math.abs(dz)) <= 4;
         for (int y = shaft ? top : rift.top(); y >= RiftPlan.BOTTOM; y--) {
-            RiftPlan.Cell cell = shaft && !(rift.power != null && rift.power.plan().at(x, y, z) != null)
-                    ? RiftPlan.shaft(x, y, dz, rift.exit, rift.side.getXOffset(), rift.side.getZOffset())
-                    : rift.at(x, y, z);
+            RiftPlan.Cell cell = cell(rift, x, y, z);
             HallPlan.Piece piece = rift.power == null ? null : rift.power.plan().piece(x, y, z);
             if (piece != null) {
                 put(world, rift, rift.origin.add(x, y, z), piece);
@@ -216,6 +215,56 @@ public final class RiftBuilder {
         } else if (rift.small && x == 0 && z == DenPlan.LAIR_Z && !rift.cleared) {
             EntityMechanistOverseer.place(world, rift);
         }
+    }
+
+    /** Клетка чертежа вместе со спуском, но без ворот. */
+    private static RiftPlan.Cell cell(Rift rift, int x, int y, int z) {
+        int dz = z - rift.shaftZ();
+        boolean shaft = Math.max(Math.abs(x), Math.abs(dz)) <= 4;
+        return shaft && !(rift.power != null && rift.power.plan().at(x, y, z) != null)
+                ? RiftPlan.shaft(x, y, dz, rift.exit, rift.side.getXOffset(), rift.side.getZOffset())
+                : rift.at(x, y, z);
+    }
+
+    /** Стоит ли этот блок на своём месте по чертежу; принесённое игроком сюда не входит. */
+    static boolean stands(Rift rift, BlockPos pos, IBlockState now) {
+        int x = pos.getX() - rift.origin.getX();
+        int y = pos.getY() - rift.origin.getY();
+        int z = pos.getZ() - rift.origin.getZ();
+        if (y < RiftPlan.BOTTOM || y > rift.exit + PORCH_TOP) {
+            return false;
+        }
+        HallPlan.Piece piece = rift.power == null ? null : rift.power.plan().piece(x, y, z);
+        if (piece != null) {
+            return piece.cell == RiftPlan.Cell.MACHINE ? machine(now)
+                    : now.getBlock() == state(piece).getBlock();
+        }
+        RiftPlan.Cell cell = cell(rift, x, y, z);
+        if (cell != null) {
+            IBlockState want = state(rift, pos, cell);
+            return want.getMaterial() == net.minecraft.block.material.Material.AIR
+                    ? rift.small && rift.crew && y == 1 && machine(now) && bench(x, z)
+                    : now.getBlock() == want.getBlock() || now.getBlock() instanceof BlockRift;
+        }
+        int dz = z - rift.shaftZ();
+        int out = x * rift.side.getXOffset() + dz * rift.side.getZOffset();
+        int along = Math.abs(x * rift.side.getZOffset()) + Math.abs(dz * rift.side.getXOffset());
+        return out >= PORCH_FROM && out <= PORCH_TO && along <= PORCH_HALF
+                && now.getBlock() instanceof BlockRift
+                && (y <= rift.exit || porch(out, along, y - rift.exit) != RiftPlan.Cell.AIR);
+    }
+
+    private static boolean machine(IBlockState now) {
+        return "ic2".equals(now.getBlock().getRegistryName().getNamespace());
+    }
+
+    private static boolean bench(int x, int z) {
+        for (DenPlan.Bench bench : DenPlan.BENCHES) {
+            if (x == bench.x + bench.side.getXOffset() && z == bench.z + bench.side.getZOffset()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void nest(World world, Rift rift, int x, int z) {

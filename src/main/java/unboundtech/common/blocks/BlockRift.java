@@ -89,6 +89,14 @@ public class BlockRift extends Block {
         return this.full() ? BlockRenderLayer.SOLID : BlockRenderLayer.CUTOUT;
     }
 
+    /** Пока хозяин Разлома цел, кладка держится: об этом спрашивают и инструменты, и чары. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public float getBlockHardness(IBlockState state, World world, BlockPos pos) {
+        return this.blockHardness >= 0.0F && unboundtech.common.rift.RiftSeal.holds(world, pos, state)
+                ? -1.0F : super.getBlockHardness(state, world, pos);
+    }
+
     @Override
     public boolean canEntityDestroy(IBlockState state, IBlockAccess world, BlockPos pos,
                                     Entity entity) {

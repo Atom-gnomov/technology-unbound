@@ -655,6 +655,12 @@ public class EntityMechanistArtisan extends EntityCreature implements IMob {
         return hurt;
     }
 
+    /** Уведённый порталом или пойманный сачком оставил бы свой Разлом запечатанным навсегда. */
+    @Override
+    public boolean isNonBoss() {
+        return false;
+    }
+
     @Override
     public void onDeath(DamageSource cause) {
         super.onDeath(cause);

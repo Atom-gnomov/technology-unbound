@@ -174,6 +174,13 @@ public final class Rift {
                 && dz <= this.shaftZ() + Math.max(5, this.south());
     }
 
+    /** Достаёт ли шар до Разлома, считая ворота и стены. */
+    boolean within(double x, double y, double z, double radius) {
+        return y + radius >= this.origin.getY() && y - radius <= this.origin.getY() + this.exit + 12
+                && this.touches((int) Math.floor(x - radius), (int) Math.floor(z - radius),
+                        (int) Math.ceil(x + radius), (int) Math.ceil(z + radius));
+    }
+
     private int reach() {
         if (this.reach < 0) {   // границы спрашивает каждый создаваемый чанк
             this.reach = this.onHill() ? RiftHill.reach(this) : 0;

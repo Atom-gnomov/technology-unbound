@@ -35,6 +35,8 @@ public final class UTConfig {
     public static int riftSmallSection;
     public static int riftEntrance;
     public static int riftCooldownDays;
+    /** Блоки Разлома не ломаются, пока не побеждён хозяин. */
+    public static boolean riftSealed;
 
     /** Рад-гроза: доля дождей на тир игрока, доля гроз с очагом, отдых между грозами в днях. */
     public static float stormChance;
@@ -149,6 +151,8 @@ public final class UTConfig {
         riftEntrance = Math.max(70, Math.min(140, config.get(CAT_RIFT, "min_entrance_height", 90,
                 "A gate cut into a mountainside is never lower than this. "
                         + "Rifts under a raised hill ignore it.", 70, 140).getInt(90)));
+        riftSealed = config.get(CAT_RIFT, "sealed_until_cleared", true,
+                "Rift blocks cannot be broken until its boss is defeated.").getBoolean();
         riftCooldownDays = Math.max(0, config.get(CAT_RIFT, "cooldown_days", 7,
                 "Game days before the pedestal accepts Sparks again after the Colossus is killed.",
                 0, 1000).getInt(7));
