@@ -48,6 +48,14 @@ public class EntityTechnoSpirit extends EntityFlying {
     private BlockPos machineTarget;
     private int retarget;
     private int fleeTicks;
+    /** Зал малого Разлома, где у духа гнездо; у вольных духов его нет. */
+    private BlockPos den;
+    /** Дальше этого от середины зала дух из гнезда не вылетает. */
+    private static final int DEN = 10;
+    /** До стены за сундуком: ниша глубже самого зала. */
+    private static final int NICHE = 14;
+    /** Кого унесло дальше, тот возвращается к гнезду сразу. */
+    private static final int LEASH = 18;
 
     public EntityTechnoSpirit(World world) {
         super(world);
@@ -68,6 +76,49 @@ public class EntityTechnoSpirit extends EntityFlying {
                 .setBaseValue(10.0);   // §5: 5 сердец
     }
 
+    /** Дух из гнезда: нападает на всех, кто вошёл, и сам никуда не денется. */
+    public static void nest(World world, BlockPos hall, BlockPos at) {
+        EntityTechnoSpirit spirit = keep(world, at);
+        spirit.den = hall;
+    }
+
+    /** Дух, которого держат в Разломе. */
+    public static EntityTechnoSpirit keep(World world, BlockPos at) {
+        EntityTechnoSpirit spirit = new EntityTechnoSpirit(world);
+        spirit.setLocationAndAngles(at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, 0.0F, 0.0F);
+        spirit.enablePersistence();
+        world.spawnEntity(spirit);
+        return spirit;
+    }
+
+    private EntityPlayer intruder() {
+        EntityPlayer best = null;
+        for (EntityPlayer player : this.world.playerEntities) {
+            if (player.isEntityAlive() && !player.isCreative() && !player.isSpectator()
+                    && Math.abs(player.posX - this.den.getX() - 0.5) < DEN
+                    && player.posZ - this.den.getZ() - 0.5 < DEN
+                    && player.posZ - this.den.getZ() - 0.5 > -NICHE
+                    && player.posY > this.den.getY() && player.posY < this.den.getY() + 8
+                    && (best == null || this.getDistance(player) < this.getDistance(best))) {
+                best = player;
+            }
+        }
+        if (best != null) {
+            unboundtech.common.rift.RiftMap map = unboundtech.common.rift.RiftMap.of(this.world);
+            map.mark(map.at(this.den), false);
+        }
+        return best;
+    }
+
+    @Override
+    public void onDeath(DamageSource cause) {
+        super.onDeath(cause);
+        if (!this.world.isRemote && this.den != null) {
+            unboundtech.common.rift.RiftMap map = unboundtech.common.rift.RiftMap.of(this.world);
+            map.fell(map.at(this.den));
+        }
+    }
+
     public int getForm() {
         return this.dataManager.get(FORM);
     }
@@ -77,7 +128,9 @@ public class EntityTechnoSpirit extends EntityFlying {
         super.onUpdate();
         if (!this.world.isRemote
                 && this.world.getDifficulty() == EnumDifficulty.PEACEFUL) {
-            this.setDead();   // §10: мирный режим — духов нет
+            if (!this.isNoDespawnRequired()) {   // духи Разлома ждут, пока станет опаснее
+                this.setDead();   // §10: мирный режим — духов нет
+            }
             return;
         }
         if (this.world.isRemote) {
@@ -104,7 +157,14 @@ public class EntityTechnoSpirit extends EntityFlying {
         double tx;
         double ty;
         double tz;
-        EntityPlayer prey = this.electricArmorPrey();
+        if (this.den != null && (Math.abs(this.posX - this.den.getX()) > LEASH
+                || Math.abs(this.posZ - this.den.getZ()) > LEASH
+                || this.posY < this.den.getY() || this.posY > this.den.getY() + 9)) {
+            this.setPosition(this.den.getX() + 0.5, this.den.getY() + 3.5,
+                    this.den.getZ() + 0.5 + unboundtech.common.rift.DenPlan.LAIR_Z);
+            this.motionX = this.motionY = this.motionZ = 0.0;
+        }
+        EntityPlayer prey = this.den != null ? this.intruder() : this.electricArmorPrey();
         if (prey != null) {
             tx = prey.posX;
             ty = prey.posY + 1.0;
@@ -113,7 +173,13 @@ public class EntityTechnoSpirit extends EntityFlying {
                 prey.attackEntityFrom(DamageSource.causeMobDamage(this), 2.0f);
                 prey.setFire(2);
             }
+        } else if (this.den != null) {   // кружит над кучей лома
+            double turn = (this.ticksExisted + this.getEntityId() * 37) * 0.03;
+            tx = this.den.getX() + 0.5 + Math.cos(turn) * 3.0;
+            ty = this.den.getY() + 3.5;
+            tz = this.den.getZ() + 0.5 + unboundtech.common.rift.DenPlan.LAIR_Z + Math.sin(turn) * 3.0;
         } else if (this.machineTarget != null) {
+            this.nibble();
             tx = this.machineTarget.getX() + 0.5;
             ty = this.machineTarget.getY() + 1.6;
             tz = this.machineTarget.getZ() + 0.5;
@@ -130,9 +196,10 @@ public class EntityTechnoSpirit extends EntityFlying {
         double dz = tz - this.posZ;
         double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (dist > 1.0) {
-            this.motionX += dx / dist * 0.01;
-            this.motionY += dy / dist * 0.01;
-            this.motionZ += dz / dist * 0.01;
+            double push = this.den != null && prey != null ? 0.025 : 0.01;
+            this.motionX += dx / dist * push;
+            this.motionY += dy / dist * push;
+            this.motionZ += dz / dist * push;
         }
     }
 
@@ -142,11 +209,10 @@ public class EntityTechnoSpirit extends EntityFlying {
         double best = 16 * 16;
         for (net.minecraft.tileentity.TileEntity te
                 : this.world.loadedTileEntityList) {
-            if (!(te.getBlockType() instanceof BlockMachineBase)) {
-                continue;
-            }
+            // Сначала расстояние: спросить блок у дальнего тайла значит поднять
+            // его чанк, а с ним прирастает и сам список под ногами у цикла.
             double d = te.getPos().distanceSq(this.posX, this.posY, this.posZ);
-            if (d < best) {
+            if (d < best && !te.isInvalid() && this.world.isBlockLoaded(te.getPos())) {
                 IBlockState state = this.world.getBlockState(te.getPos());
                 if (state.getBlock() instanceof BlockMachineBase
                         && state.getValue(BlockMachineBase.ACTIVE)) {
@@ -154,6 +220,18 @@ public class EntityTechnoSpirit extends EntityFlying {
                     this.machineTarget = te.getPos();
                 }
             }
+        }
+    }
+
+    /** §4.1: пока дух в двух блоках от машины, она работает медленнее. */
+    private void nibble() {
+        if (this.ticksExisted % 5 != 0 || !this.world.isBlockLoaded(this.machineTarget)
+                || this.getDistanceSqToCenter(this.machineTarget) > 2.5 * 2.5) {
+            return;
+        }
+        net.minecraft.tileentity.TileEntity tile = this.world.getTileEntity(this.machineTarget);
+        if (tile instanceof unboundtech.common.tiles.TileMachine) {
+            ((unboundtech.common.tiles.TileMachine) tile).feed(this.getEntityId());
         }
     }
 
@@ -232,11 +310,15 @@ public class EntityTechnoSpirit extends EntityFlying {
     public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
         tag.setInteger("UTForm", this.getForm());
+        if (this.den != null) {
+            tag.setLong("UTDen", this.den.toLong());
+        }
     }
 
     @Override
     public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
         this.dataManager.set(FORM, tag.getInteger("UTForm"));
+        this.den = tag.hasKey("UTDen") ? BlockPos.fromLong(tag.getLong("UTDen")) : null;
     }
 }

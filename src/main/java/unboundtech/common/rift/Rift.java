@@ -29,6 +29,17 @@ public final class Rift {
     /** Земля вокруг ворот над полом зала, если гору пришлось насыпать. */
     private final int ground;
 
+    /** Раскладка, по которой строятся новые Разломы. */
+    static final int LATEST = 1;
+    /** Номер раскладки. Ноль у Разломов прежних версий: их чертёж меняться не должен. */
+    public final int plan;
+    /** Что с ним стало за эти годы. */
+    public RiftWear wear = RiftWear.WHOLE;
+    /** Вид малого зала: круглый, квадратный или крестом. */
+    final int shape;
+    /** В малом Разломе гнездятся техно-духи. */
+    public boolean nest;
+
     /** Залы и цеха; {@code null} у малых Разломов и у тех, что старше ярусов. */
     @Nullable
     public final HallPower power;
@@ -47,20 +58,38 @@ public final class Rift {
     public boolean cleared;
 
     private Rift(BlockPos origin, int exit, EnumFacing side, RiftKind kind, boolean small, int ground,
-                 boolean halls) {
+                 boolean halls, int plan) {
         this.origin = origin;
         this.exit = exit;
         this.side = side;
         this.kind = kind;
         this.small = small;
         this.ground = ground;
+        this.plan = plan;
+        long luck = origin.toLong() * 6364136223846793005L;
+        this.shape = small && plan > 0 ? (int) Math.floorMod(luck >>> 33, 3L) : 0;
         this.power = halls ? new HallPower(this) : null;
-        this.man(small && (origin.toLong() * 6364136223846793005L >>> 41 & 1L) == 0L);
+        this.man(small && (luck >>> 41 & 1L) == 0L);
+        if (small && plan > 0 && !this.crew && (luck >>> 47 & 1L) == 0L) {
+            this.infest();
+        }
     }
 
     void man(boolean crew) {
         this.crew = crew;
         this.left = crew ? DenPlan.BENCHES.size() : 0;
+        this.nest = false;
+    }
+
+    void infest() {
+        this.man(false);
+        this.nest = true;
+        this.left = DenPlan.NEST.length;
+    }
+
+    /** Столбцы лестницы. */
+    boolean stairs(int x, int z) {
+        return Math.max(Math.abs(x), Math.abs(z - this.shaftZ())) <= 4;
     }
 
     /**
@@ -70,20 +99,21 @@ public final class Rift {
     public static Rift under(BlockPos exitFloor, EnumFacing side, RiftKind kind, boolean small) {
         int exit = fit(side, small ? DEN_DEPTH : DEPTH);
         return new Rift(exitFloor.add(0, -exit, -shaftZ(small)), exit, side, kind, small, NO_HILL,
-                !small);
+                !small, LATEST);
     }
 
     /** Разлом под собственной горой: {@code ground} — верхний блок земли на оси спуска. */
     static Rift hill(BlockPos ground, EnumFacing side, RiftKind kind, boolean small) {
         int exit = fit(side, small ? DEN_DEPTH : DEPTH);
         if (ground.getY() - exit >= LOWEST) {
-            return new Rift(ground.add(0, -exit, -shaftZ(small)), exit, side, kind, small, exit, !small);
+            return new Rift(ground.add(0, -exit, -shaftZ(small)), exit, side, kind, small, exit, !small,
+                    LATEST);
         }
         // Под землёй места нет: Разлом стоит на дне, а выход только на юг, от зала прочь.
         int deep = ground.getY() - LOWEST;
         exit = fit(EnumFacing.SOUTH, Math.max(small ? DEN_SHALLOW : SHALLOW, deep));
         return new Rift(new BlockPos(ground.getX(), LOWEST, ground.getZ() - shaftZ(small)),
-                exit, EnumFacing.SOUTH, kind, small, deep, !small);
+                exit, EnumFacing.SOUTH, kind, small, deep, !small, LATEST);
     }
 
     private static int fit(EnumFacing side, int exit) {
@@ -113,7 +143,8 @@ public final class Rift {
     RiftPlan.Cell at(int x, int y, int z) {
         RiftPlan.Cell hall = this.power == null ? null : this.power.plan().at(x, y, z);
         return hall != null ? hall : !this.small ? RiftPlan.at(x, y, z)
-                : this.crew ? DenPlan.manned(x, y, z) : DenPlan.at(x, y, z);
+                : this.crew ? DenPlan.manned(x, y, z, this.shape)
+                : this.nest ? DenPlan.nested(x, y, z, this.shape) : DenPlan.at(x, y, z, this.shape);
     }
 
     /** Насколько ярусы или арена расходятся от оси и как далеко уходят за спуск. */
@@ -181,6 +212,9 @@ public final class Rift {
         tag.setBoolean("Small", this.small);
         tag.setBoolean("Crew", this.crew);
         tag.setInteger("Left", this.left);
+        tag.setInteger("Plan", this.plan);
+        tag.setInteger("Wear", this.wear.ordinal());
+        tag.setBoolean("Nest", this.nest);
         tag.setInteger("Ground", this.ground);
         tag.setBoolean("Plain", this.plain);
         tag.setBoolean("Visited", this.visited);
@@ -198,12 +232,15 @@ public final class Rift {
                 : (origin.getX() >> 4) * 31 + (origin.getZ() >> 4));
         Rift rift = new Rift(origin, tag.getInteger("Exit"),
                 EnumFacing.byHorizontalIndex(tag.getInteger("Side")), kind, tag.getBoolean("Small"),
-                tag.hasKey("Ground") ? tag.getInteger("Ground") : NO_HILL, tag.hasKey("Halls"));
+                tag.hasKey("Ground") ? tag.getInteger("Ground") : NO_HILL, tag.hasKey("Halls"),
+                tag.getInteger("Plan"));
         if (rift.power != null) {
             rift.power.read(tag.getCompoundTag("Halls"));
         }
         rift.crew = tag.getBoolean("Crew");   // раньше бригад не было, там ждёт Надзиратель
+        rift.nest = tag.getBoolean("Nest");
         rift.left = tag.getInteger("Left");
+        rift.wear = RiftWear.byIndex(tag.getInteger("Wear"));
         rift.plain = tag.getBoolean("Plain") || !tag.hasKey("Kind");
         rift.visited = tag.getBoolean("Visited");
         rift.cleared = tag.getBoolean("Cleared");

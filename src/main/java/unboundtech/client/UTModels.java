@@ -154,6 +154,14 @@ public final class UTModels {
                 }
                 continue;
             }
+            if (block instanceof unboundtech.common.blocks.BlockRiftStyled) {
+                unboundtech.common.blocks.BlockRiftStyled stone = (unboundtech.common.blocks.BlockRiftStyled) block;
+                for (int meta = 0; meta < stone.looks(); meta++) {
+                    ModelLoader.setCustomModelResourceLocation(item, meta, new ModelResourceLocation(
+                            UnboundTech.MODID + ":" + stone.look(meta), "inventory"));
+                }
+                continue;
+            }
             ModelLoader.setCustomModelResourceLocation(item, 0,
                     new ModelResourceLocation(block.getRegistryName(), "inventory"));
         }
@@ -164,6 +172,11 @@ public final class UTModels {
         for (Item item : UTItems.all()) {
             if (item == UTItems.ichorIridiumBlade) {
                 continue;
+            }
+            for (int kind = 1; item instanceof unboundtech.common.items.ItemSixAspects
+                    && kind < unboundtech.common.items.ItemSixAspects.KINDS; kind++) {
+                ModelLoader.setCustomModelResourceLocation(item, kind, new ModelResourceLocation(
+                        item.getRegistryName() + "_" + kind, "inventory"));
             }
             ModelLoader.setCustomModelResourceLocation(item, 0,
                     new ModelResourceLocation(item.getRegistryName(), "inventory"));

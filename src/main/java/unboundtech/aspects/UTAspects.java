@@ -38,6 +38,21 @@ public final class UTAspects {
         registered += registerTemperedTier();
         registered += fromArcane(UTBlocks.aethericEngine, UTRecipes.aethericEngine,
                 AspectFormula.Process.MACHINE_ASSEMBLY, "aetheric_engine");
+        registered += fromArcane(UTBlocks.phialStation, unboundtech.common.UTRecipesT2.phialStation,
+                AspectFormula.Process.MACHINE_ASSEMBLY, "phial_station");
+        registered += fromArcane(UTBlocks.essentiaBurner, unboundtech.common.UTRecipesT2.essentiaBurner,
+                AspectFormula.Process.MACHINE_ASSEMBLY, "essentia_burner");
+        thaumcraft.api.aspects.Aspect[] primals = {thaumcraft.api.aspects.Aspect.AIR,
+                thaumcraft.api.aspects.Aspect.FIRE, thaumcraft.api.aspects.Aspect.WATER,
+                thaumcraft.api.aspects.Aspect.EARTH, thaumcraft.api.aspects.Aspect.ORDER,
+                thaumcraft.api.aspects.Aspect.ENTROPY};
+        for (int kind = 0; kind < primals.length; kind++) {   // пыли с осколка две, поэтому аспекта в ней половина
+            ThaumcraftApi.registerObjectTag(new ItemStack(UTItems.crystalDust, 1, kind),
+                    new AspectList().add(primals[kind], 1));
+            ThaumcraftApi.registerObjectTag(new ItemStack(UTItems.syntheticShard, 1, kind),
+                    new AspectList().add(primals[kind], 1).add(thaumcraft.api.aspects.Aspect.CRYSTAL, 1));
+            registered += 2;
+        }
         registered += fromArcane(UTBlocks.fluxCondenser, UTRecipesT3.fluxCondenser,
                 AspectFormula.Process.MACHINE_ASSEMBLY, "flux_condenser");
         registered += fromArcane(UTBlocks.resonantSplitter, UTRecipesT3.resonantSplitter,

@@ -121,7 +121,7 @@ public class TileAethericEngine extends TileMachine implements ITickable, IMachi
     @Override
     public void update() {
         this.buffer.update();
-        if (this.world == null || this.world.isRemote) {
+        if (this.world == null || this.world.isRemote || this.robbed()) {
             return;
         }
         if (this.counter++ == 0 && this.getBlockType() == UTBlocks.oldGenerator) {

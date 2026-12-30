@@ -22,7 +22,9 @@ public final class RiftPlan {
         STORE, EMBLEM,
         /** Залы и цеха (`docs/design/rift_halls.md`). */
         RACK, TABLE, DUCT, SCHEME, BREAKER, GENERATOR, SHUTTER, LOCKER, VENT, PRESS, STRIPES, BELT,
-        MACHINE
+        MACHINE,
+        /** Комнаты второй раскладки: полки, клумбы, клетка, банки, треснувший кожух. */
+        BOOKS, SOIL, PLANT, BARS, JAR, LEAK
     }
 
     public static final int RADIUS = 20;

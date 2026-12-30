@@ -55,7 +55,7 @@ public final class HallPower {
 
     public HallPlan plan() {
         if (this.plan == null) {
-            this.plan = new HallPlan(this.rift.origin.toLong(), this.rift.kind);
+            this.plan = new HallPlan(this.rift.origin.toLong(), this.rift.kind, this.rift.plan);
         }
         return this.plan;
     }

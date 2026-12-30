@@ -1,0 +1,6 @@
+{
+  "parent": "block/cross",
+  "textures": {
+    "cross": "unboundtech:blocks/rift_hanging_frozen"
+  }
+}

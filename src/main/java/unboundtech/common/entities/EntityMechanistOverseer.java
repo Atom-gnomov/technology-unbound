@@ -184,7 +184,9 @@ public class EntityMechanistOverseer extends EntityCreature implements IMob {
             return entity.getDistance(this) < LOOSE;
         }
         return entity.posY > this.hall.getY() && entity.posY < this.hall.getY() + DenPlan.CEILING
-                && this.fromCentre(entity.posX, entity.posZ) < HALL;
+                && (this.fromCentre(entity.posX, entity.posZ) < HALL   // углы квадратного зала дальше
+                || Math.abs(entity.posX - this.hall.getX() - 0.5) < 9.0
+                && Math.abs(entity.posZ - this.hall.getZ() - 0.5) < 9.0);
     }
 
     private List<EntityPlayer> foes() {

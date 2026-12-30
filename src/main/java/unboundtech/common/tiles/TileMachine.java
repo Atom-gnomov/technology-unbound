@@ -31,8 +31,10 @@ public abstract class TileMachine extends TileThaumcraft {
     private static final int F_ENERGY = 0;
     protected static final int F_STATE = 1;
     protected static final int F_PRICE = 2;
+    /** Сколько Техно-духов кормится у машины. */
+    private static final int F_SPIRITS = 3;
     /** Первое собственное поле машины. */
-    protected static final int F_OWN = 3;
+    protected static final int F_OWN = 4;
 
     /** Код состояния «работает» у всех машин один. */
     public static final int WORKING = 0;
@@ -49,6 +51,15 @@ public abstract class TileMachine extends TileThaumcraft {
 
     /** Вещи уезжают внутри снятого блока, и рядом им выпадать не нужно. */
     private boolean packed;
+
+    /** Каждый дух забирает десятую часть скорости, пятеро половину (techno_spirit §5). */
+    public static final int MAX_SPIRITS = 5;
+    /** Дух отмечается чаще; замолчал на столько тиков, значит, улетел. */
+    private static final int SPIRIT_FORGET_TICKS = 20;
+
+    /** Кто кормится: номер сущности и тик, когда её видели. */
+    private final java.util.Map<Integer, Long> feeders = new java.util.HashMap<>();
+    private int stolen;
 
     private int workHold;
     private boolean stockChanged;
@@ -102,6 +113,45 @@ public abstract class TileMachine extends TileThaumcraft {
     /** Сигнал для запаса: единица уже от первой капли, пятнадцать у полного. */
     protected static int level(int amount, int capacity) {
         return amount <= 0 || capacity <= 0 ? 0 : 1 + 14 * Math.min(amount, capacity) / capacity;
+    }
+
+    /** Дух сидит у машины и тянет из неё силу. */
+    public final void feed(int spirit) {
+        this.feeders.put(spirit, this.world.getTotalWorldTime());
+    }
+
+    /** Сколько духов мешает прямо сейчас, не больше {@link #MAX_SPIRITS}. */
+    public final int spirits() {
+        if (this.feeders.isEmpty()) {
+            return 0;
+        }
+        long now = this.world.getTotalWorldTime();
+        this.feeders.values().removeIf(seen -> now - seen > SPIRIT_FORGET_TICKS || seen > now);
+        return Math.min(MAX_SPIRITS, this.feeders.size());
+    }
+
+    /**
+     * Украден ли этот тик: из десяти пропадает по одному на духа. Машина просто
+     * пропускает его целиком, поэтому и ток она в этот тик не тратит.
+     */
+    protected final boolean robbed() {
+        this.stolen += this.spirits();
+        if (this.stolen < 10) {
+            return false;
+        }
+        this.stolen -= 10;
+        return true;
+    }
+
+    /** Полный снимок для экрана: поля машины и духи рядом. */
+    public final int[] report() {
+        int[] fields = this.snapshot();
+        fields[F_SPIRITS] = this.spirits();
+        return fields;
+    }
+
+    public final int energyStored() {
+        return this.snapshot()[F_ENERGY];
     }
 
     /** Каждый тик: работала ли машина. Зажигает и гасит блок с задержкой. */
@@ -168,14 +218,19 @@ public abstract class TileMachine extends TileThaumcraft {
     }
 
     public final ITextComponent status() {
-        return this.describe(this.world != null && this.world.isRemote
-                ? this.view : this.snapshot());
+        int[] fields = this.world != null && this.world.isRemote ? this.view : this.report();
+        ITextComponent text = this.describe(fields);
+        if (fields[F_SPIRITS] > 0) {
+            text.appendText(" ").appendSibling(new TextComponentTranslation("unboundtech.status.spirits",
+                    fields[F_SPIRITS] * 10).setStyle(new Style().setColor(TextFormatting.LIGHT_PURPLE)));
+        }
+        return text;
     }
 
     /** Строка для Shift-ПКМ: состояние и запас. */
     public final ITextComponent statusLine() {
         return new TextComponentTranslation("unboundtech.status.line", this.status(),
-                this.snapshot()[F_ENERGY], this.energyCapacity());
+                this.energyStored(), this.energyCapacity());
     }
 
     /** Имя машины в ключах перевода. */

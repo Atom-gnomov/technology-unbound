@@ -134,6 +134,8 @@ public final class UTItems {
     public static Item thaumCarbonMesh;
     public static Item visCrystal;
     public static Item visCoil;
+    public static Item crystalDust;
+    public static Item syntheticShard;
     public static Item thaumNanoweave;
     public static Item quantVoidPlate;
     public static Item ichorQuantCloth;
@@ -216,6 +218,10 @@ public final class UTItems {
     public static void registerItems(RegistryEvent.Register<Item> event) {
         thaumCarbonMesh = make(new ItemUTResource("unboundtech.tooltip.thaum_carbon_mesh"), THAUM_CARBON_MESH);
         visCrystal = make(new ItemUTResource("unboundtech.tooltip.vis_crystal"), VIS_CRYSTAL);
+        crystalDust = make(new unboundtech.common.items.ItemSixAspects("unboundtech.tooltip.crystal_dust"),
+                "crystal_dust");
+        syntheticShard = make(new unboundtech.common.items.ItemSixAspects("unboundtech.tooltip.synthetic_shard"),
+                "synthetic_shard");
         visCoil = make(new ItemUTResource("unboundtech.tooltip.vis_coil"), VIS_COIL);
         thaumNanoweave = make(new ItemUTResource("unboundtech.tooltip.thaum_nanoweave"), THAUM_NANOWEAVE);
         quantVoidPlate = make(new ItemUTResource("unboundtech.tooltip.quant_void_plate"), QUANT_VOID_PLATE);
@@ -333,6 +339,7 @@ public final class UTItems {
      */
     public static void init() {
         OreDictionary.registerOre(ORE_INGOT, new ItemStack(temperedIngot));
+        SyntheticShards.registerOres();
         // Иридиевый наконечник жезла (`iridium_wand_components.md` §4.1):
         // база 0.75 — лучше пустотного и ихорного (0.8), особая скидка
         // 0.65 на Ordo и Perditio; craftCost 12. WandCap кладёт себя в
@@ -495,7 +502,7 @@ public final class UTItems {
     public static Item[] all() {
         return new Item[]{
                 temperedIngot, thaumCarbonMesh, visCrystal,
-                visCoil, thaumNanoweave, quantVoidPlate, ichorQuantCloth,
+                visCoil, crystalDust, syntheticShard, thaumNanoweave, quantVoidPlate, ichorQuantCloth,
                 temperedHelmet, temperedChestplate, temperedLeggings, temperedBoots,
                 temperedSword, temperedPickaxe, temperedAxe, temperedShovel, temperedHoe,
                 electricScribingTools, fluxCharge, thaumicOverclocker,

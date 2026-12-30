@@ -153,20 +153,22 @@ public final class Arena {
             }
         }
         boolean whole = true;
+        Rift rift = RiftMap.of(this.world).at(this.at(0, 0, 0));
         for (int x = -RiftPlan.REACH; x <= RiftPlan.REACH; x++) {
             for (int z = -RiftPlan.REACH; z <= RiftPlan.REACH; z++) {
                 if (x * x + z * z > RiftPlan.REACH * RiftPlan.REACH) {
                     continue;
                 }
                 for (int y = RiftPlan.BOTTOM; y <= RiftPlan.TOP; y++) {
-                    whole &= this.repair(x, y, z, mound, bodies);
+                    whole &= this.repair(rift, x, y, z, mound, bodies);
                 }
             }
         }
         return whole;
     }
 
-    private boolean repair(int x, int y, int z, boolean mound, List<AxisAlignedBB> bodies) {
+    private boolean repair(@Nullable Rift rift, int x, int y, int z, boolean mound,
+                           List<AxisAlignedBB> bodies) {
         RiftPlan.Cell cell = RiftPlan.at(x, y, z);
         if (cell == null || cell == RiftPlan.Cell.GATE) {
             return true;   // отпертые ворота так и остаются отпертыми
@@ -176,7 +178,7 @@ public final class Arena {
         }
         BlockPos pos = this.at(x, y, z);
         IBlockState now = this.world.getBlockState(pos);
-        IBlockState want = RiftBuilder.state(cell);
+        IBlockState want = RiftBuilder.state(rift, pos, cell);
         if (now.getBlock() == want.getBlock()) {
             return true;
         }

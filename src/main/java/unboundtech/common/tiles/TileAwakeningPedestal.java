@@ -368,7 +368,7 @@ public class TileAwakeningPedestal extends TileEntity implements ITickable {
     }
 
     private void drop(BlockPos from, boolean first) {
-        IBlockState brick = UTBlocks.riftBrick.getDefaultState();
+        IBlockState brick = unboundtech.common.rift.RiftDress.brick(this.world, this.pos);
         if (first && !BlockRift.isRubble(this.world, from)) {
             return;   // этот кусок потолка игрок уже вынул
         }
@@ -387,7 +387,8 @@ public class TileAwakeningPedestal extends TileEntity implements ITickable {
     private void dust(BlockPos from) {
         ((WorldServer) this.world).spawnParticle(EnumParticleTypes.BLOCK_DUST, from.getX() + 0.5,
                 from.getY() - 0.1, from.getZ() + 0.5, 6, 0.3, 0.0, 0.3, 0.02,
-                net.minecraft.block.Block.getStateId(UTBlocks.riftBrick.getDefaultState()));
+                net.minecraft.block.Block.getStateId(
+                        unboundtech.common.rift.RiftDress.brick(this.world, this.pos)));
     }
 
     // ================= исход =================

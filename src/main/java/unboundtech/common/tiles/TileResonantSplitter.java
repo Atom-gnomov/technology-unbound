@@ -66,7 +66,7 @@ public class TileResonantSplitter extends TileMachine
     @Override
     public void update() {
         this.sink.update();
-        if (this.world == null || this.world.isRemote) {
+        if (this.world == null || this.world.isRemote || this.robbed()) {
             return;
         }
         this.counter++;

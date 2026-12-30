@@ -1,0 +1,8 @@
+{
+  "parent": "block/half_slab",
+  "textures": {
+    "bottom": "unboundtech:blocks/rift_tile_armory",
+    "top": "unboundtech:blocks/rift_tile_armory",
+    "side": "unboundtech:blocks/rift_tile_armory"
+  }
+}

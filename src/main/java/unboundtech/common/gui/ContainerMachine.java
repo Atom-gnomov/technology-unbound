@@ -131,7 +131,7 @@ public class ContainerMachine extends Container {
     @Override
     public void detectAndSendChanges() {
         super.detectAndSendChanges();
-        int[] fields = this.tile.snapshot();
+        int[] fields = this.tile.report();
         if (this.last == null || this.last.length != fields.length) {
             this.last = new int[fields.length];
             java.util.Arrays.fill(this.last, Integer.MIN_VALUE);

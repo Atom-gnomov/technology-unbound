@@ -2,6 +2,7 @@ package unboundtech.common.rift;
 
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockChest;
 import net.minecraft.block.state.IBlockState;
@@ -25,6 +26,7 @@ import unboundtech.common.entities.EntityMechanistArtisan;
 import unboundtech.common.entities.EntityMechanistOverseer;
 import unboundtech.common.entities.EntityMechanistServitor;
 import unboundtech.common.entities.EntityRiftTurret;
+import unboundtech.common.entities.EntityTechnoSpirit;
 import unboundtech.common.entities.EntityThaumonaut;
 import unboundtech.common.entities.RiftFolk;
 import unboundtech.compat.ic2.IC2Machines;
@@ -42,8 +44,25 @@ public final class RiftBuilder {
     private RiftBuilder() {
     }
 
-    static IBlockState state(RiftPlan.Cell cell) {
-        return state(cell, RiftKind.CIRCUITS);
+    /** Что должно стоять в этом месте мира; {@code rift} может быть неизвестен. */
+    static IBlockState state(@Nullable Rift rift, BlockPos pos, RiftPlan.Cell cell) {
+        return RiftDress.dress(rift, pos, cell, state(cell, rift == null ? RiftKind.CIRCUITS : rift.kind));
+    }
+
+    /** Блок другого мода; нет его, и место остаётся пустым. */
+    private static IBlockState foreign(String name, int meta) {
+        Block block = Block.getBlockFromName(name);
+        return block == null ? Blocks.AIR.getDefaultState() : block.getStateFromMeta(meta);
+    }
+
+    private static IBlockState plant(int index) {
+        switch (index) {
+            case 0: return foreign("thaumcraft:blockcustomplant", 2);
+            case 1: return Blocks.DEADBUSH.getDefaultState();
+            case 2: return Blocks.RED_MUSHROOM.getDefaultState();
+            case 3: return Blocks.BROWN_MUSHROOM.getDefaultState();
+            default: return Blocks.TALLGRASS.getStateFromMeta(2);
+        }
     }
 
     /** Вещь ярусов: кроме клетки у неё есть сторона и номер. */
@@ -61,6 +80,13 @@ public final class RiftBuilder {
                     .withProperty(BlockRiftScheme.SIGN, piece.index);
             case BREAKER: return UTBlocks.riftBreaker.getDefaultState()
                     .withProperty(BlockRiftBreaker.SIGN, piece.index);
+            case LEAK: return facing(UTBlocks.riftLeak, piece.side);
+            case BOOKS: return Blocks.BOOKSHELF.getDefaultState();
+            case SOIL: return Blocks.DIRT.getStateFromMeta(2);
+            case PLANT: return plant(piece.index);
+            case BARS: return Blocks.IRON_BARS.getDefaultState();
+            case JAR: return foreign("thaumcraft:blockjar", 0);
+            case RACK: return UTBlocks.riftRack.getDefaultState();
             default: return Blocks.AIR.getDefaultState();
         }
     }
@@ -168,7 +194,7 @@ public final class RiftBuilder {
                     : rift.at(x, y, z);
             HallPlan.Piece piece = rift.power == null ? null : rift.power.plan().piece(x, y, z);
             if (piece != null) {
-                put(world, rift.origin.add(x, y, z), piece);
+                put(world, rift, rift.origin.add(x, y, z), piece);
             } else if (cell != null) {
                 put(world, rift, rift.origin.add(x, y, z), cell);
             }
@@ -183,10 +209,20 @@ public final class RiftBuilder {
         if (!shaft) {
             porch(world, rift, x, dz);
         }
-        if (rift.small && rift.crew) {
+        if (rift.small && rift.nest) {
+            nest(world, rift, x, z);
+        } else if (rift.small && rift.crew) {
             crew(world, rift, x, z);
         } else if (rift.small && x == 0 && z == DenPlan.LAIR_Z && !rift.cleared) {
             EntityMechanistOverseer.place(world, rift);
+        }
+    }
+
+    private static void nest(World world, Rift rift, int x, int z) {
+        for (int i = 0; i < DenPlan.NEST.length && !rift.cleared; i++) {
+            if (DenPlan.NEST[i][0] == x && DenPlan.NEST[i][1] == z) {
+                EntityTechnoSpirit.nest(world, rift.origin, rift.origin.add(x, 3, z));
+            }
         }
     }
 
@@ -206,7 +242,7 @@ public final class RiftBuilder {
     }
 
     private static void put(World world, Rift rift, BlockPos pos, RiftPlan.Cell cell) {
-        IBlockState state = state(cell, rift.kind);
+        IBlockState state = state(rift, pos, cell);
         if (cell == RiftPlan.Cell.STORE && rift.small) {
             state = state.withProperty(BlockChest.FACING, EnumFacing.SOUTH);
         }
@@ -216,16 +252,41 @@ public final class RiftBuilder {
         }
     }
 
-    private static void put(World world, BlockPos pos, HallPlan.Piece piece) {
+    private static final String REACTOR = "nuclear_reactor";
+    private static final String CHAMBER = "reactor_chamber";
+
+    private static void put(World world, Rift rift, BlockPos pos, HallPlan.Piece piece) {
         if (piece.cell == RiftPlan.Cell.MACHINE) {
             world.setBlockToAir(pos);
-            IC2Machines.place(world, pos, piece.side, piece.name);
+            // Камера без реактора рядом рассыпается, поэтому их ставит он сам.
+            if (!CHAMBER.equals(piece.name) || reactorBeside(world, pos)) {
+                IC2Machines.place(world, pos, piece.side, piece.name);
+            }
+            for (EnumFacing side : REACTOR.equals(piece.name) ? EnumFacing.VALUES : new EnumFacing[0]) {
+                BlockPos beside = pos.offset(side);
+                BlockPos local = beside.subtract(rift.origin);
+                HallPlan.Piece next = rift.power.plan().piece(local.getX(), local.getY(), local.getZ());
+                if (next != null && CHAMBER.equals(next.name) && world.isBlockLoaded(beside)) {
+                    world.setBlockToAir(beside);
+                    IC2Machines.place(world, beside, next.side, next.name);
+                }
+            }
             return;
         }
         world.setBlockState(pos, state(piece), 2 | 16);
         if (piece.cell == RiftPlan.Cell.CHEST) {
             fill(world, pos, RiftLoot.chest(piece.name));
         }
+    }
+
+    private static boolean reactorBeside(World world, BlockPos pos) {
+        for (EnumFacing side : EnumFacing.VALUES) {
+            TileEntity tile = world.isBlockLoaded(pos.offset(side)) ? world.getTileEntity(pos.offset(side)) : null;
+            if (tile instanceof ic2.api.reactor.IReactor) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void fill(World world, BlockPos pos, ResourceLocation loot) {
@@ -248,6 +309,9 @@ public final class RiftBuilder {
             case TURRET:
                 body = new EntityRiftTurret(world);
                 break;
+            case SPIRIT:
+                EntityTechnoSpirit.keep(world, at);
+                return;
             case ARTISAN:
                 body = EntityMechanistArtisan.at(world, rift.kind, at, spawn.side, null);
                 break;

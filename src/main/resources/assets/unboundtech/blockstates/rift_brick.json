@@ -1,6 +1,6 @@
 {
   "variants": {
-    "normal": [
+    "kind=circuits,wear=whole": [
       {
         "model": "unboundtech:rift_brick"
       },
@@ -15,6 +15,184 @@
       },
       {
         "model": "unboundtech:rift_brick_2"
+      }
+    ],
+    "kind=circuits,wear=overgrown": [
+      {
+        "model": "unboundtech:rift_brick_overgrown"
+      },
+      {
+        "model": "unboundtech:rift_brick_overgrown_1"
+      },
+      {
+        "model": "unboundtech:rift_brick"
+      }
+    ],
+    "kind=circuits,wear=frozen": [
+      {
+        "model": "unboundtech:rift_brick_frozen"
+      },
+      {
+        "model": "unboundtech:rift_brick_frozen_1"
+      },
+      {
+        "model": "unboundtech:rift_brick"
+      }
+    ],
+    "kind=crystals,wear=whole": [
+      {
+        "model": "unboundtech:rift_brick_crystals"
+      },
+      {
+        "model": "unboundtech:rift_brick_crystals_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_crystals_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_crystals_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_crystals_1"
+      }
+    ],
+    "kind=crystals,wear=overgrown": [
+      {
+        "model": "unboundtech:rift_brick_crystals_overgrown"
+      },
+      {
+        "model": "unboundtech:rift_brick_crystals_overgrown_1"
+      },
+      {
+        "model": "unboundtech:rift_brick_crystals_2"
+      }
+    ],
+    "kind=crystals,wear=frozen": [
+      {
+        "model": "unboundtech:rift_brick_crystals_frozen"
+      },
+      {
+        "model": "unboundtech:rift_brick_crystals_frozen_1"
+      },
+      {
+        "model": "unboundtech:rift_brick_crystals_2"
+      }
+    ],
+    "kind=wands,wear=whole": [
+      {
+        "model": "unboundtech:rift_brick_wands"
+      },
+      {
+        "model": "unboundtech:rift_brick_wands_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_wands_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_wands_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_wands_1"
+      }
+    ],
+    "kind=wands,wear=overgrown": [
+      {
+        "model": "unboundtech:rift_brick_wands_overgrown"
+      },
+      {
+        "model": "unboundtech:rift_brick_wands_overgrown_1"
+      },
+      {
+        "model": "unboundtech:rift_brick_wands_2"
+      }
+    ],
+    "kind=wands,wear=frozen": [
+      {
+        "model": "unboundtech:rift_brick_wands_frozen"
+      },
+      {
+        "model": "unboundtech:rift_brick_wands_frozen_1"
+      },
+      {
+        "model": "unboundtech:rift_brick_wands_2"
+      }
+    ],
+    "kind=foundry,wear=whole": [
+      {
+        "model": "unboundtech:rift_brick_foundry"
+      },
+      {
+        "model": "unboundtech:rift_brick_foundry_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_foundry_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_foundry_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_foundry_1"
+      }
+    ],
+    "kind=foundry,wear=overgrown": [
+      {
+        "model": "unboundtech:rift_brick_foundry_overgrown"
+      },
+      {
+        "model": "unboundtech:rift_brick_foundry_overgrown_1"
+      },
+      {
+        "model": "unboundtech:rift_brick_foundry_2"
+      }
+    ],
+    "kind=foundry,wear=frozen": [
+      {
+        "model": "unboundtech:rift_brick_foundry_frozen"
+      },
+      {
+        "model": "unboundtech:rift_brick_foundry_frozen_1"
+      },
+      {
+        "model": "unboundtech:rift_brick_foundry_2"
+      }
+    ],
+    "kind=armory,wear=whole": [
+      {
+        "model": "unboundtech:rift_brick_armory"
+      },
+      {
+        "model": "unboundtech:rift_brick_armory_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_armory_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_armory_2"
+      },
+      {
+        "model": "unboundtech:rift_brick_armory_1"
+      }
+    ],
+    "kind=armory,wear=overgrown": [
+      {
+        "model": "unboundtech:rift_brick_armory_overgrown"
+      },
+      {
+        "model": "unboundtech:rift_brick_armory_overgrown_1"
+      },
+      {
+        "model": "unboundtech:rift_brick_armory_2"
+      }
+    ],
+    "kind=armory,wear=frozen": [
+      {
+        "model": "unboundtech:rift_brick_armory_frozen"
+      },
+      {
+        "model": "unboundtech:rift_brick_armory_frozen_1"
+      },
+      {
+        "model": "unboundtech:rift_brick_armory_2"
       }
     ]
   }

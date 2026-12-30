@@ -1,27 +1,50 @@
 {
   "variants": {
-    "normal": [
+    "kind=circuits": [
       {
         "model": "unboundtech:rift_tile"
       },
       {
-        "model": "unboundtech:rift_tile",
-        "y": 90
-      },
-      {
-        "model": "unboundtech:rift_tile",
-        "y": 180
-      },
-      {
-        "model": "unboundtech:rift_tile",
-        "y": 270
+        "model": "unboundtech:rift_tile"
       },
       {
         "model": "unboundtech:rift_tile_1"
+      }
+    ],
+    "kind=crystals": [
+      {
+        "model": "unboundtech:rift_tile_crystals"
       },
       {
-        "model": "unboundtech:rift_tile_1",
-        "y": 90
+        "model": "unboundtech:rift_tile_crystals",
+        "y": 180
+      }
+    ],
+    "kind=wands": [
+      {
+        "model": "unboundtech:rift_tile_wands"
+      },
+      {
+        "model": "unboundtech:rift_tile_wands",
+        "y": 180
+      }
+    ],
+    "kind=foundry": [
+      {
+        "model": "unboundtech:rift_tile_foundry"
+      },
+      {
+        "model": "unboundtech:rift_tile_foundry",
+        "y": 180
+      }
+    ],
+    "kind=armory": [
+      {
+        "model": "unboundtech:rift_tile_armory"
+      },
+      {
+        "model": "unboundtech:rift_tile_armory",
+        "y": 180
       }
     ]
   }

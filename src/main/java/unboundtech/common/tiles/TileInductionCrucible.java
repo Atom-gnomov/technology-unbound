@@ -94,6 +94,9 @@ public class TileInductionCrucible extends TileMachine
             this.clientEffects();
             return;
         }
+        if (this.robbed()) {
+            return;
+        }
         boolean heated = !this.world.isBlockPowered(this.pos)
                 && this.tank.getFluidAmount() > 0
                 && this.sink.canUseEnergy(EU_PER_TICK);

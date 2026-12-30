@@ -294,6 +294,8 @@ public final class RiftMap extends WorldSavedData {
         this.done.add(plot);
         this.markDirty();
         if (rift != null) {
+            rift.wear = RiftWear.pick(biome(world, new ChunkPos(rift.origin)),
+                    new Random(rift.origin.toLong() * 31L + 7L));
             this.found.put(new ChunkPos(rift.origin), rift);
             UTLog.info("Mechanist Rift ({}{}): entrance at {}, hall at {}", rift.small ? "small " : "",
                     rift.kind.key, rift.entrance(), rift.origin);
@@ -362,7 +364,7 @@ public final class RiftMap extends WorldSavedData {
                 plot.z * size + margin + random.nextInt(size - 2 * margin));
     }
 
-    private static Biome biome(World world, ChunkPos at) {
+    static Biome biome(World world, ChunkPos at) {
         return world.getBiomeProvider().getBiome(at.getBlock(8, 64, 8));
     }
 

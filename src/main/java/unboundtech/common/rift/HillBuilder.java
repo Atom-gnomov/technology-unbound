@@ -51,9 +51,10 @@ final class HillBuilder {
         int stair = this.hill.stair(x, z);
         if (stair >= 0) {
             BlockPos step = new BlockPos(wx, base + (stair + 1) / 2, wz);
-            this.world.setBlockState(step, (stair % 2 == 0 ? UTBlocks.riftTile : UTBlocks.riftStep)
-                    .getDefaultState(), FLAGS);
-            this.world.setBlockState(step.down(), UTBlocks.riftBrick.getDefaultState(), FLAGS);
+            this.world.setBlockState(step, RiftDress.style(this.rift, (stair % 2 == 0 ? UTBlocks.riftTile
+                    : UTBlocks.riftStep).getDefaultState()), FLAGS);
+            this.world.setBlockState(step.down(), RiftDress.style(this.rift,
+                    UTBlocks.riftBrick.getDefaultState()), FLAGS);
             for (int y = 1; y <= 4; y++) {
                 this.world.setBlockState(step.up(y), Blocks.AIR.getDefaultState(), FLAGS);
             }

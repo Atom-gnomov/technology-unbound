@@ -47,6 +47,7 @@ public class UnboundTech {
         unboundtech.common.entities.DisintegratorBeam.register();
         unboundtech.common.pda.PdaNet.register();
         unboundtech.common.radiation.RadNet.register();
+        unboundtech.common.EnergySight.register();
         unboundtech.common.entities.UTVillagers.register();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(
                 new unboundtech.common.world.WorldGenExileHut(), 100);

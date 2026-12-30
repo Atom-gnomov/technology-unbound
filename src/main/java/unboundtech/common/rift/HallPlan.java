@@ -39,7 +39,9 @@ public final class HallPlan {
 
     public enum Room {
         VESTIBULE, GUARD, STORE, DRAFTING, FOUNDRY, BARRACKS, PUMP, COLLAPSE, TRAP,
-        WORKSHOP, GENERATOR, ARCHIVE, SWITCHES, DEAD_GENERATOR, MACHINES
+        WORKSHOP, GENERATOR, ARCHIVE, SWITCHES, DEAD_GENERATOR, MACHINES,
+        /** Есть только во второй раскладке. */
+        LIBRARY, LABORATORY, GREENHOUSE, CAGE, REACTOR
     }
 
     /** Вещь, которой мало знать своё место: ещё сторона, номер или имя. */
@@ -65,7 +67,7 @@ public final class HallPlan {
         }
     }
 
-    public enum Dweller { SERVITOR, GUARD, TURRET, ARTISAN }
+    public enum Dweller { SERVITOR, GUARD, TURRET, ARTISAN, SPIRIT }
 
     public static final class Spawn {
         final Dweller who;
@@ -126,6 +128,9 @@ public final class HallPlan {
     public static final int SOURCE = 5;
     public static final int SEAL = 6;
 
+    /** Сколько видов растений в оранжерее. */
+    static final int PLANTS = 5;
+
     private static final int WIDE = REACH * 2 + 1;
     private static final int LONG = SOUTH - NORTH + 1;
     private static final int TALL = TOP - RiftPlan.BOTTOM + 1;
@@ -139,9 +144,14 @@ public final class HallPlan {
     private final int[] order = {0, 1, 2, 3};
     private final RiftKind kind;
     private final Random random;
+    /** Номер раскладки: у старых Разломов нулевая, и она не меняется. */
+    private final int version;
+    /** Комнаты, которым не хватило места наверху; одна-две попадают вниз. */
+    private final List<Room> spare = new ArrayList<>();
 
-    HallPlan(long seed, RiftKind kind) {
+    HallPlan(long seed, RiftKind kind, int version) {
         this.kind = kind;
+        this.version = version;
         this.random = new Random(seed * 6364136223846793005L + 1442695040888963407L);
         for (int i = 3; i > 0; i--) {
             int j = this.random.nextInt(i + 1);
@@ -281,6 +291,16 @@ public final class HallPlan {
     private void assign(List<Place> grown) {
         List<Room> rooms = new ArrayList<>(Arrays.asList(Room.STORE, Room.DRAFTING, Room.FOUNDRY,
                 Room.BARRACKS, Room.PUMP, Room.TRAP));
+        if (this.version > 0) {
+            rooms.remove(Room.DRAFTING);   // без схемы затвор не открыть, её вернём ниже
+            rooms.addAll(Arrays.asList(Room.LIBRARY, Room.LABORATORY, Room.GREENHOUSE,
+                    Room.CAGE, Room.REACTOR));
+            Collections.shuffle(rooms, this.random);
+            while (rooms.size() > 5) {
+                this.spare.add(rooms.remove(rooms.size() - 1));
+            }
+            rooms.add(Room.DRAFTING);
+        }
         Collections.shuffle(rooms, this.random);
         List<Place> free = new ArrayList<>(grown);
         free.removeIf(place -> place.room != null);
@@ -293,7 +313,7 @@ public final class HallPlan {
         }
         for (Place place : free) {
             if (place.room == null) {
-                place.room = rooms.remove(rooms.size() - 1);
+                place.room = rooms.isEmpty() ? this.spare.remove(0) : rooms.remove(rooms.size() - 1);
             }
         }
     }
@@ -325,6 +345,9 @@ public final class HallPlan {
         join(first, second);
         boolean corner = this.random.nextBoolean();
         join(corner ? first : second, this.add(corner ? side : side * 2, 1, 0, last));
+        if (this.version > 0 && this.random.nextInt(5) < 3) {   // свободный угол крыла
+            join(corner ? second : first, this.add(corner ? side * 2 : side, 1, 0, this.spare.remove(0)));
+        }
     }
 
     // ================= стены и двери =================
@@ -487,6 +510,11 @@ public final class HallPlan {
             }
         }
 
+        /** Чужой блок: какой именно, решает строитель, номер выбирает вид. */
+        void item(int a, int b, int y, Cell cell, int index) {
+            this.put(a, b, y, cell, this.back.getOpposite(), index, null);
+        }
+
         void racks(int height) {
             for (int side = -3; side <= 3; side += 6) {
                 for (int b = -2; b <= 2; b++) {
@@ -584,6 +612,21 @@ public final class HallPlan {
                 at.put(-2, 3, 1, Cell.SCRAP);
                 at.put(2, 3, 1, Cell.SCRAP);
                 break;
+            case LIBRARY:
+                this.library(at);
+                break;
+            case LABORATORY:
+                this.laboratory(at);
+                break;
+            case GREENHOUSE:
+                this.greenhouse(at);
+                break;
+            case CAGE:
+                this.cage(at);
+                break;
+            case REACTOR:
+                this.reactor(at);
+                break;
             case WORKSHOP:
                 this.machines(at, 3);
                 at.dweller(Dweller.ARTISAN, -2, 2, at.back);
@@ -644,6 +687,99 @@ public final class HallPlan {
             at.put(side * 3, -2, 1, Cell.RACK);
             at.put(side * 3, -2, 2, Cell.RACK);
         }
+    }
+
+    /** Шкафы вдоль трёх стен и два стола посередине. */
+    private void library(Frame at) {
+        for (int side = -1; side <= 1; side += 2) {
+            for (int b = -2; b <= 2; b++) {
+                for (int y = 1; y <= 3; y++) {
+                    if (y < 3 || this.random.nextInt(4) > 0) {
+                        at.item(side * 3, b, y, Cell.BOOKS, 0);
+                    }
+                }
+            }
+            for (int y = 1; y <= 3; y++) {
+                at.item(side * 2, 3, y, Cell.BOOKS, 0);
+                at.item(side, 3, y, y == 2 ? Cell.RACK : Cell.BOOKS, 0);
+            }
+            at.put(side, 0, 1, Cell.TABLE, at.back, 0, null);
+        }
+        at.facing(0, 3, 1, Cell.CHEST, "rift_library");
+        at.put(0, 4, 3, Cell.LAMP);
+    }
+
+    /** Столы с банками, у дальней стены сундук. */
+    private void laboratory(Frame at) {
+        for (int side = -1; side <= 1; side += 2) {
+            for (int b = -1; b <= 1; b++) {
+                at.put(side * 3, b, 1, Cell.TABLE, side > 0 ? at.right.getOpposite() : at.right, 0, null);
+                if (this.random.nextInt(4) > 0) {
+                    at.item(side * 3, b, 2, Cell.JAR, 0);
+                }
+            }
+            at.put(side * 2, 3, 1, Cell.TABLE, at.back.getOpposite(), 0, null);
+            at.item(side * 2, 3, 2, Cell.JAR, 0);
+            at.column(side, 3, Cell.DUCT);
+        }
+        at.facing(0, 3, 1, Cell.CHEST, "rift_laboratory");
+        at.dweller(Dweller.SERVITOR, -1, 1, at.back.getOpposite());
+        at.dweller(Dweller.SERVITOR, 1, 1, at.back.getOpposite());
+    }
+
+    /** Клумбы вдоль стен. За растениями давно никто не ухаживает. */
+    private void greenhouse(Frame at) {
+        for (int side = -1; side <= 1; side += 2) {
+            for (int b = -2; b <= 2; b++) {
+                at.item(side * 3, b, 1, Cell.SOIL, 0);
+                if (this.random.nextInt(5) > 0) {
+                    at.item(side * 3, b, 2, Cell.PLANT, this.random.nextInt(PLANTS));
+                }
+            }
+            for (int a = 1; a <= 2; a++) {
+                at.item(side * a, 3, 1, Cell.SOIL, 0);
+                at.item(side * a, 3, 2, Cell.PLANT, this.random.nextInt(PLANTS));
+            }
+            at.put(side * 2, 1, HEIGHT + 1, Cell.LAMP);
+            at.put(side * 2, -1, HEIGHT + 1, Cell.LAMP);
+        }
+        at.facing(0, 3, 1, Cell.CHEST, "rift_greenhouse");
+    }
+
+    /** Дух в клетке посреди комнаты: Механисты его изучали и забыли выпустить. */
+    private void cage(Frame at) {
+        for (int a = -1; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++) {
+                at.put(a, b, 0, Cell.STRIPES);
+                at.put(a, b, 4, Cell.PILLAR);
+                for (int y = 1; y <= 3 && (a != 0 || b != 0); y++) {
+                    at.item(a, b, y, Cell.BARS, 0);
+                }
+            }
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            at.column(side * 2, 3, Cell.DUCT);
+            at.put(side * 3, 1, 1, Cell.TABLE, side > 0 ? at.right.getOpposite() : at.right, 0, null);
+        }
+        at.facing(0, 3, 1, Cell.CHEST, "rift_tier");
+        at.dweller(Dweller.SPIRIT, 0, 0, at.back.getOpposite());
+    }
+
+    /** Реактор с треснувшим кожухом: у сундука рядом с ним без костюма долго не простоять. */
+    private void reactor(Frame at) {
+        at.facing(-1, 3, 1, Cell.MACHINE, "nuclear_reactor");
+        at.facing(-2, 3, 1, Cell.MACHINE, "reactor_chamber");
+        at.facing(-1, 3, 2, Cell.MACHINE, "reactor_chamber");
+        at.put(0, 4, 2, Cell.LEAK, at.back.getOpposite(), 0, null);
+        at.column(2, 3, Cell.DUCT);
+        at.column(3, 1, Cell.DUCT);
+        at.column(-3, 1, Cell.DUCT);
+        for (int a = -2; a <= 2; a++) {
+            at.put(a, 1, 0, Cell.STRIPES);
+        }
+        at.facing(0, 3, 1, Cell.CHEST, "rift_reactor");
+        at.put(1, 3, 1, Cell.SCRAP);
+        at.put(3, -1, 1, Cell.SCRAP);
     }
 
     /** Осыпь растёт к дальней стене, сундук лежит под ней. */

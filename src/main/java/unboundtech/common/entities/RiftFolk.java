@@ -17,6 +17,7 @@ public final class RiftFolk {
     public static boolean dweller(Entity entity) {
         return entity instanceof EntityMechanistServitor || entity instanceof EntityMechanistOverseer
                 || entity instanceof EntityMechanistArtisan || entity instanceof EntityThaumonaut
-                || entity instanceof EntityRiftTurret;
+                || entity instanceof EntityRiftTurret
+                || entity instanceof EntityTechnoSpirit && ((EntityTechnoSpirit) entity).isNoDespawnRequired();
     }
 }

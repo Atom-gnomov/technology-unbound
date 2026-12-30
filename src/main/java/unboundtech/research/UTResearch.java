@@ -60,6 +60,9 @@ public final class UTResearch {
     public static final String ICHOR_QUANT_CLOTH = "ICHOR_QUANT_CLOTH";
     public static final String TEMPERED_ARMOR = "TEMPERED_ARMOR";
     public static final String TEMPERED_TOOLS = "TEMPERED_TOOLS";
+    public static final String SYNTHETIC_SHARDS = "SYNTHETIC_SHARDS";
+    public static final String PHIAL_STATION = "PHIAL_STATION";
+    public static final String ESSENTIA_BURNER = "ESSENTIA_BURNER";
     public static final String ELECTRIC_SCRIBING = "ELECTRIC_SCRIBING";
     /** Фаза 3а: конвертеры (спека phase3_converters_spec.md §3). */
     /** Ключ прежнего Таум-Генератора: он изучен у всех, кто дошёл до двигателя. */
@@ -237,6 +240,18 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.THAUM_ORE_MACERATION.1"),
                         new ResearchPage("unboundtech.research_page.THAUM_ORE_MACERATION.2"));
         maceration.registerResearchItem();
+
+        new ResearchItem(
+                SYNTHETIC_SHARDS, CATEGORY,
+                new AspectList().add(Aspect.EXCHANGE, 6).add(Aspect.CRYSTAL, 5).add(Aspect.ORDER, 4),
+                2, 2, 1,
+                new ItemStack(unboundtech.common.UTItems.syntheticShard, 1, 1))
+                .setParents(ORE_MACERATION)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.SYNTHETIC_SHARDS.1"),
+                        new ResearchPage("unboundtech.research_page.SYNTHETIC_SHARDS.2"),
+                        new ResearchPage(unboundtech.common.UTCrafting.SHARDS)))
+                .registerResearchItem();
 
         new ResearchItem(
                 ALUMENTUM_FUEL, CATEGORY,
@@ -423,6 +438,32 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.ELECTRIC_SCRIBING.1"),
                         new ResearchPage("unboundtech.research_page.ELECTRIC_SCRIBING.2"),
                         recipePage(unboundtech.common.UTCrafting.scribingTools)))
+                .registerResearchItem();
+
+        new ResearchItem(
+                PHIAL_STATION, CATEGORY,
+                new AspectList().add(Aspect.WATER, 10).add(Aspect.MECHANISM, 8).add(Aspect.ORDER, 6),
+                4, 6, 2,
+                new ItemStack(unboundtech.common.UTBlocks.phialStation))
+                .setParents(TEMPERED_THAUMIUM)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.PHIAL_STATION.1"),
+                        new ResearchPage("unboundtech.research_page.PHIAL_STATION.2"),
+                        unboundtech.common.UTRecipesT2.phialStation == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT2.phialStation)))
+                .registerResearchItem();
+
+        new ResearchItem(
+                ESSENTIA_BURNER, CATEGORY,
+                new AspectList().add(Aspect.FIRE, 10).add(Aspect.ENERGY, 8).add(Aspect.MECHANISM, 6),
+                2, 6, 2,
+                new ItemStack(unboundtech.common.UTBlocks.essentiaBurner))
+                .setParents(TEMPERED_THAUMIUM)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.ESSENTIA_BURNER.1"),
+                        new ResearchPage("unboundtech.research_page.ESSENTIA_BURNER.2"),
+                        unboundtech.common.UTRecipesT2.essentiaBurner == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT2.essentiaBurner)))
                 .registerResearchItem();
 
         UTLog.info("Tier T2 research registered (tempered thaumium and kin)");
@@ -979,7 +1020,9 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.2"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.3"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.4"),
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.13"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.6"),
+                        new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.12"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.10"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.11"),
                         new ResearchPage("unboundtech.research_page.DUNGEON_MECHANIST_RIFT.7"),

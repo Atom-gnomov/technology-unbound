@@ -46,6 +46,8 @@ public final class CommandRift extends CommandBase {
         boolean small = false;
         boolean hill = false;
         boolean crew = false;
+        boolean nest = false;
+        RiftWear wear = null;
         RiftKind kind = null;
         for (int i = 1; i < args.length; i++) {
             RiftKind named = RiftKind.byName(args[i]);
@@ -53,8 +55,11 @@ public final class CommandRift extends CommandBase {
             small |= "small".equals(args[i]);
             hill |= "hill".equals(args[i]);
             crew |= "crew".equals(args[i]);
-            small |= crew;   // бригады бывают только в малых
-            if (named == null && !"small".equals(args[i]) && !"hill".equals(args[i])
+            nest |= "nest".equals(args[i]);
+            small |= crew || nest;   // бригады и гнёзда бывают только в малых
+            RiftWear worn = RiftWear.byName(args[i]);
+            wear = worn == null ? wear : worn;
+            if (named == null && worn == null && !"nest".equals(args[i]) && !"small".equals(args[i]) && !"hill".equals(args[i])
                     && !"crew".equals(args[i])) {
                 throw new WrongUsageException(this.getUsage(sender));
             }
@@ -77,6 +82,11 @@ public final class CommandRift extends CommandBase {
             if (crew) {
                 rift.man(true);
             }
+            if (nest) {
+                rift.infest();
+            }
+            rift.wear = wear != null ? wear : RiftWear.pick(
+                    RiftMap.biome(world, new net.minecraft.util.math.ChunkPos(axis)), world.rand);
             RiftBuilder.vacate(world, rift);
             RiftBuilder.buildAll(world, rift);
             map.add(rift);
@@ -106,7 +116,7 @@ public final class CommandRift extends CommandBase {
             return getListOfStringsMatchingLastWord(args, "find", "build");
         }
         return "build".equals(args[0]) ? getListOfStringsMatchingLastWord(args, "small", "hill", "crew",
-                "circuits", "crystals", "wands", "foundry", "armory")
+                "nest", "whole", "collapsed", "overgrown", "frozen", "circuits", "crystals", "wands", "foundry", "armory")
                 : getListOfStringsMatchingLastWord(args, "small", "circuits", "crystals", "wands",
                 "foundry", "armory");
     }

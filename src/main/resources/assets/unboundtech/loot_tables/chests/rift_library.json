@@ -1,0 +1,161 @@
+{
+  "pools": [
+    {
+      "name": "goods",
+      "rolls": {
+        "min": 3,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "thaumcraft:itemresource",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 9
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 5
+              }
+            }
+          ],
+          "entryName": "itemresource_9"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:book",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:enchant_with_levels",
+              "levels": {
+                "min": 22,
+                "max": 30
+              },
+              "treasure": true
+            }
+          ],
+          "entryName": "book_enchant"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:writable_book",
+          "weight": 2,
+          "entryName": "writable_book_None"
+        },
+        {
+          "type": "item",
+          "name": "thaumcraft:itemresource",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 14
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 5
+              }
+            }
+          ],
+          "entryName": "itemresource_14"
+        },
+        {
+          "type": "item",
+          "name": "ic2:crafting",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 1
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 4
+              }
+            }
+          ],
+          "entryName": "crafting_1"
+        }
+      ]
+    },
+    {
+      "name": "spare",
+      "rolls": {
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "minecraft:book",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 6
+              }
+            }
+          ],
+          "entryName": "book_None"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:paper",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 16
+              }
+            }
+          ],
+          "entryName": "paper_None"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:feather",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 6
+              }
+            }
+          ],
+          "entryName": "feather_None"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:leather",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 6
+              }
+            }
+          ],
+          "entryName": "leather_None"
+        }
+      ]
+    }
+  ]
+}

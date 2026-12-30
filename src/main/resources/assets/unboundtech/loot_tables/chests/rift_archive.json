@@ -8,7 +8,7 @@
           "type": "item",
           "name": "unboundtech:mechanist_arquebus",
           "weight": 1,
-          "entryName": "mechanist_arquebus_None"
+          "entryName": "mechanist_arquebus"
         }
       ]
     },
@@ -29,7 +29,7 @@
               }
             }
           ],
-          "entryName": "cartridge_ball_None"
+          "entryName": "cartridge_ball"
         },
         {
           "type": "item",
@@ -44,7 +44,7 @@
               }
             }
           ],
-          "entryName": "cartridge_vis_None"
+          "entryName": "cartridge_vis"
         },
         {
           "type": "item",
@@ -59,7 +59,7 @@
               }
             }
           ],
-          "entryName": "cartridge_spark_None"
+          "entryName": "cartridge_spark"
         }
       ]
     }

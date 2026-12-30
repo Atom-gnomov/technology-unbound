@@ -86,6 +86,8 @@ public final class UTBlocks {
     public static Block aethericEngine;
     public static Block fluxCondenser;
     public static Block resonantSplitter;
+    public static Block phialStation;
+    public static Block essentiaBurner;
     public static Block inductionCrucible;
     public static Block busNode;
     public static Block singulator;
@@ -118,6 +120,9 @@ public final class UTBlocks {
     public static Block riftBelt;
     public static Block riftVent;
     public static Block riftPress;
+    public static Block riftLeak;
+    public static Block riftLitter;
+    public static Block riftHanging;
     public static Block riftScheme;
     public static Block riftBreaker;
     public static Block riftGenerator;
@@ -150,6 +155,8 @@ public final class UTBlocks {
     public static void registerBlocks(RegistryEvent.Register<Block> event) {
         aethericEngine = make(new BlockAethericEngine(), AETHERIC_ENGINE);
         fluxCondenser = make(new BlockFluxCondenser(), FLUX_CONDENSER);
+        phialStation = make(new unboundtech.common.blocks.BlockPhialStation(), "phial_station");
+        essentiaBurner = make(new unboundtech.common.blocks.BlockEssentiaBurner(), "essentia_burner");
         resonantSplitter = make(new BlockResonantSplitter(), RESONANT_SPLITTER);
         inductionCrucible = make(new BlockInductionCrucible(), INDUCTION_CRUCIBLE);
         busNode = make(new BlockBusNode(), BUS_NODE);
@@ -163,11 +170,11 @@ public final class UTBlocks {
         vaultGolemPort = make(new BlockVaultGolemPort(), VAULT_GOLEM_PORT);
         mechanistMortar = make(new BlockMechanistMortar(), MECHANIST_MORTAR);
         aspectSynthesizer = make(new unboundtech.common.blocks.BlockAspectSynthesizer(), ASPECT_SYNTHESIZER);
-        riftBrick = make(new BlockRift(SoundType.STONE), "rift_brick");
-        riftTile = make(new BlockRift(SoundType.STONE), "rift_tile");
-        riftStep = make(new BlockRift(SoundType.STONE).shaped(0, 8), "rift_step");
-        riftPillar = make(new BlockRift(SoundType.STONE), "rift_pillar");
-        riftLamp = make(new BlockRift(SoundType.METAL).glowing(0.93F), "rift_lamp");
+        riftBrick = make(new unboundtech.common.blocks.BlockRiftBrick(), "rift_brick");
+        riftTile = make(new unboundtech.common.blocks.BlockRiftStyled(SoundType.STONE), "rift_tile");
+        riftStep = make(new unboundtech.common.blocks.BlockRiftStyled(SoundType.STONE).shaped(0, 8), "rift_step");
+        riftPillar = make(new unboundtech.common.blocks.BlockRiftStyled(SoundType.STONE), "rift_pillar");
+        riftLamp = make(new unboundtech.common.blocks.BlockRiftLamp(), "rift_lamp");
         riftVein = make(new BlockRift(SoundType.METAL).glowing(0.5F), "rift_vein");
         riftScrap = make(new BlockRift(SoundType.METAL), "rift_scrap");
         riftEmblem = make(new unboundtech.common.blocks.BlockRiftEmblem(), "rift_emblem");
@@ -182,6 +189,9 @@ public final class UTBlocks {
         riftBelt = make(new BlockRiftBelt(), "rift_belt");
         riftVent = make(new BlockRiftTrap(TileRiftVent::new), "rift_vent");
         riftPress = make(new BlockRiftTrap(TileRiftPress::new), "rift_press");
+        riftLeak = make(new BlockRiftTrap(unboundtech.common.tiles.TileRiftLeak::new), "rift_leak");
+        riftLitter = make(new unboundtech.common.blocks.BlockRiftDebris(false), "rift_litter");
+        riftHanging = make(new unboundtech.common.blocks.BlockRiftDebris(true), "rift_hanging");
         riftScheme = make(new BlockRiftScheme(), "rift_scheme");
         riftBreaker = make(new BlockRiftBreaker(), "rift_breaker");
         riftGenerator = make(new BlockRiftDevice(true).hollow(), "rift_generator");
@@ -192,7 +202,7 @@ public final class UTBlocks {
                 "mechanist_core");
         // Без своей арены эти части ничего не делают, а убрать их нечем.
         for (Block part : new Block[]{riftGate, riftArchive, riftPylonBase, riftPylonCap,
-                awakeningPedestal}) {
+                awakeningPedestal, riftLitter, riftHanging}) {
             part.setCreativeTab(null);
         }
         photonLight = new BlockPhotonLight()
@@ -215,6 +225,10 @@ public final class UTBlocks {
         GameRegistry.registerTileEntity(
                 unboundtech.common.tiles.TileCartridgeLine.class,
                 new ResourceLocation(UnboundTech.MODID, CARTRIDGE_LINE));
+        GameRegistry.registerTileEntity(unboundtech.common.tiles.TilePhialStation.class,
+                new ResourceLocation(UnboundTech.MODID, "phial_station"));
+        GameRegistry.registerTileEntity(unboundtech.common.tiles.TileEssentiaBurner.class,
+                new ResourceLocation(UnboundTech.MODID, "essentia_burner"));
         GameRegistry.registerTileEntity(TileResonantSplitter.class,
                 new ResourceLocation(UnboundTech.MODID, RESONANT_SPLITTER));
         GameRegistry.registerTileEntity(TileInductionCrucible.class,
@@ -229,6 +243,8 @@ public final class UTBlocks {
                 new ResourceLocation(UnboundTech.MODID, AWAKENING_PEDESTAL));
         GameRegistry.registerTileEntity(TileRiftVent.class,
                 new ResourceLocation(UnboundTech.MODID, "rift_vent"));
+        GameRegistry.registerTileEntity(unboundtech.common.tiles.TileRiftLeak.class,
+                new ResourceLocation(UnboundTech.MODID, "rift_leak"));
         GameRegistry.registerTileEntity(TileRiftPress.class,
                 new ResourceLocation(UnboundTech.MODID, "rift_press"));
         GameRegistry.registerTileEntity(unboundtech.common.tiles.TileAspectSynthesizer.class,
@@ -255,6 +271,7 @@ public final class UTBlocks {
     private static ItemBlock itemBlock(Block block) {
         ItemBlock item = block == riftEmblem ? new net.minecraft.item.ItemMultiTexture(block, block,
                 stack -> unboundtech.common.rift.RiftKind.byIndex(stack.getMetadata()).key)
+                : block instanceof unboundtech.common.blocks.BlockRiftStyled ? new ItemRiftStone(block)
                 // §4.1: батарея мортир превращает автонаводку в мясорубку
                 : block == mechanistMortar ? new unboundtech.common.blocks.ItemBlockOnePerChunk(block,
                         unboundtech.common.tiles.TileMechanistMortar.class, "unboundtech.mortar.one_per_chunk")
@@ -264,6 +281,21 @@ public final class UTBlocks {
                 : new ItemBlock(block);
         item.setRegistryName(block.getRegistryName());
         return item;
+    }
+
+    /** Кладка цехов: видов много, название одно. */
+    private static final class ItemRiftStone extends ItemBlock {
+
+        private ItemRiftStone(Block block) {
+            super(block);
+            this.setHasSubtypes(true);
+            this.setMaxDamage(0);
+        }
+
+        @Override
+        public int getMetadata(int damage) {
+            return damage;
+        }
     }
 
     /** Все блоки мода с предметом — для регистрации и для моделей на клиенте. */

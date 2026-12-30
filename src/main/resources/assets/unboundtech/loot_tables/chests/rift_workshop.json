@@ -77,7 +77,7 @@
               }
             }
           ],
-          "entryName": "tempered_thaumium_ingot_None"
+          "entryName": "tempered_thaumium_ingot"
         },
         {
           "type": "item",
@@ -92,13 +92,13 @@
               }
             }
           ],
-          "entryName": "charged_spark_None"
+          "entryName": "charged_spark"
         },
         {
           "type": "item",
           "name": "unboundtech:mechanist_shunt",
           "weight": 4,
-          "entryName": "mechanist_shunt_None"
+          "entryName": "mechanist_shunt"
         },
         {
           "type": "item",
@@ -204,7 +204,7 @@
               }
             }
           ],
-          "entryName": "casing_None"
+          "entryName": "casing"
         },
         {
           "type": "item",

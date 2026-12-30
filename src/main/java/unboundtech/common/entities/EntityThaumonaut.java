@@ -288,7 +288,9 @@ public class EntityThaumonaut extends EntityCreature implements IMob {
             if (this.hall != null && !within(this.room(), this)) {   // провалился или заблудился
                 if (this.world.getBlockState(this.hall).getCollisionBoundingBox(this.world,
                         this.hall) == null) {   // пол выбили: кладёт плиту на место
-                    this.world.setBlockState(this.hall, UTBlocks.riftTile.getDefaultState());
+                    this.world.setBlockState(this.hall, this.world.getBlockState(this.hall.north(3)).getBlock()
+                            == UTBlocks.riftTile ? this.world.getBlockState(this.hall.north(3))
+                            : UTBlocks.riftTile.getDefaultState());
                 }
                 this.setPositionAndUpdate(this.hall.getX() + 0.5, this.hall.getY() + 1,
                         this.hall.getZ() + 0.5);

@@ -1,7 +1,19 @@
 {
   "variants": {
-    "normal": {
+    "kind=circuits": {
       "model": "unboundtech:rift_step"
+    },
+    "kind=crystals": {
+      "model": "unboundtech:rift_step_crystals"
+    },
+    "kind=wands": {
+      "model": "unboundtech:rift_step_wands"
+    },
+    "kind=foundry": {
+      "model": "unboundtech:rift_step_foundry"
+    },
+    "kind=armory": {
+      "model": "unboundtech:rift_step_armory"
     }
   }
 }

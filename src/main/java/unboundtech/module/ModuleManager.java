@@ -71,6 +71,9 @@ public final class ModuleManager {
         UTRecipesT3.register();
         UTResearch.registerT3();
 
+        UTLog.info("Synthetic shards opened in {} arcane recipe slots",
+                unboundtech.common.SyntheticShards.openRecipes());
+
         // Аспекты наших объектов считаются по формуле из состава рецепта,
         // поэтому строго после UTRecipes и после аспектов IC2.
         UTAspects.register();

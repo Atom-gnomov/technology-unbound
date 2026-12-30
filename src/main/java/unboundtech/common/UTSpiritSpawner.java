@@ -63,7 +63,7 @@ public final class UTSpiritSpawner {
         List<BlockPos> machines = new ArrayList<>();
         List<BlockPos> nodes = new ArrayList<>();
         for (TileEntity te : world.loadedTileEntityList) {
-            if (te.isInvalid()) {
+            if (te.isInvalid() || !world.isBlockLoaded(te.getPos())) {   // иначе поднимется чанк, а с ним и список
                 continue;
             }
             if (te instanceof INode) {

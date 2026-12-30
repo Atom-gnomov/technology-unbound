@@ -8,15 +8,12 @@ import net.minecraft.client.renderer.ActiveRenderInfo;
 import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
-import thaumcraft.api.IGoggles;
 import unboundtech.UnboundTech;
 
 /** Свет Разлома: ореолы, лучи, молнии и круги на полу. Рисовать между begin и end. */
@@ -198,12 +195,7 @@ public final class RiftLight {
     /** Надеты ли очки откровений. */
     static boolean goggles() {
         EntityPlayerSP player = Minecraft.getMinecraft().player;
-        if (player == null) {
-            return false;
-        }
-        ItemStack head = player.getItemStackFromSlot(EntityEquipmentSlot.HEAD);
-        return head.getItem() instanceof IGoggles
-                && ((IGoggles) head.getItem()).showIngamePopups(head, player);
+        return player != null && unboundtech.common.EnergySight.goggles(player);
     }
 
     /** Плавно от 0 до 1, пока t идёт от начала до конца. */

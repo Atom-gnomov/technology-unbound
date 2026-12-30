@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "unboundtech:blocks/rift_pillar_top_crystals",
+    "side": "unboundtech:blocks/rift_pillar_side_crystals"
+  }
+}

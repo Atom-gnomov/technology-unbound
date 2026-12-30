@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "wear=collapsed": [
+      {
+        "model": "unboundtech:rift_hanging_collapsed"
+      },
+      {
+        "model": "unboundtech:rift_hanging_collapsed",
+        "y": 90
+      }
+    ],
+    "wear=overgrown": [
+      {
+        "model": "unboundtech:rift_hanging_overgrown"
+      },
+      {
+        "model": "unboundtech:rift_hanging_overgrown",
+        "y": 90
+      }
+    ],
+    "wear=frozen": [
+      {
+        "model": "unboundtech:rift_hanging_frozen"
+      },
+      {
+        "model": "unboundtech:rift_hanging_frozen",
+        "y": 90
+      }
+    ]
+  }
+}

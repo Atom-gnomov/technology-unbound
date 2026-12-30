@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "wear=collapsed": [
+      {
+        "model": "unboundtech:rift_litter_collapsed"
+      },
+      {
+        "model": "unboundtech:rift_litter_collapsed",
+        "y": 90
+      }
+    ],
+    "wear=overgrown": [
+      {
+        "model": "unboundtech:rift_litter_overgrown"
+      },
+      {
+        "model": "unboundtech:rift_litter_overgrown",
+        "y": 90
+      }
+    ],
+    "wear=frozen": [
+      {
+        "model": "unboundtech:rift_litter_frozen"
+      },
+      {
+        "model": "unboundtech:rift_litter_frozen",
+        "y": 90
+      }
+    ]
+  }
+}

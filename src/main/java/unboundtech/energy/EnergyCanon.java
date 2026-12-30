@@ -91,6 +91,24 @@ public final class EnergyCanon {
     private EnergyCanon() {
     }
 
+    /** Чем топят Эссентиальную Горелку (`essentia_burner.md` §5). */
+    public static final thaumcraft.api.aspects.Aspect[] FUELS = {
+            thaumcraft.api.aspects.Aspect.FIRE, thaumcraft.api.aspects.Aspect.ENERGY,
+            thaumcraft.api.aspects.Aspect.ENTROPY, thaumcraft.api.aspects.Aspect.TREE,
+            thaumcraft.api.aspects.Aspect.PLANT};
+
+    /** Сколько EU даёт единица аспекта в Горелке; ноль, если он не горит. */
+    public static int burnValue(thaumcraft.api.aspects.Aspect aspect) {
+        if (aspect == thaumcraft.api.aspects.Aspect.FIRE || aspect == thaumcraft.api.aspects.Aspect.ENERGY) {
+            return 2_000;
+        }
+        if (aspect == thaumcraft.api.aspects.Aspect.ENTROPY) {
+            return 1_250;
+        }
+        return aspect == thaumcraft.api.aspects.Aspect.TREE || aspect == thaumcraft.api.aspects.Aspect.PLANT
+                ? 500 : 0;
+    }
+
     /**
      * «Второй закон таумодинамики»: цикл узел → EU → узел обязан терять >= 75%.
      * Кривой конфиг не роняет игру, но громко ругается в лог.

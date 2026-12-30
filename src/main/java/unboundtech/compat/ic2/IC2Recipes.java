@@ -56,9 +56,14 @@ public final class IC2Recipes {
         for (int i = 0; i < infusedOres.length; i++) {
             added += macerate(infusedOres[i], TCItems.shard(i, 3));
         }
-        // TODO (ore_processing.md §3): осколок -> 2 кристальные пыли,
-        // пыль + кварц -> синтетический кристалл, синтетика -> 1 кварц.
-        // Ждёт новых предметов (crystal_dust, synthetic_shard).
+        // Осколок -> 2 пыли; синтетический даёт только кварц, иначе осколки
+        // размножались бы без конца (ore_processing.md §3).
+        for (int i = 0; i < 6; i++) {
+            added += macerateStack(TCItems.shard(i, 1),
+                    new ItemStack(unboundtech.common.UTItems.crystalDust, 2, i));
+            added += macerateStack(new ItemStack(unboundtech.common.UTItems.syntheticShard, 1, i),
+                    unboundtech.common.SyntheticShards.crushed());
+        }
         for (int i = 0; i < 6; i++) {
             added += macerateStack(TCItems.crystalCluster(i, 1), TCItems.shard(i, 4));
         }

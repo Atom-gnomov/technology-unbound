@@ -52,6 +52,8 @@ public final class UTCrafting {
     public static IRecipe scribingTools;
     public static IRecipe vaultCasing;
     public static IRecipe casingRecipe;
+    /** Синтетические осколки, по рецепту на аспект. */
+    public static final IRecipe[] SHARDS = new IRecipe[6];
     public static IRecipe cartridgeIncendiary;
     public static IRecipe cartridgeIlluminating;
     public static IRecipe cartridgeVis;
@@ -99,6 +101,11 @@ public final class UTCrafting {
         // слитка закалённого таумия; патрон = гильза + сырьё, обычный
         // верстак — «медленно и ровно настолько неудобно, чтобы захотеть
         // автоматизацию». ---
+        for (int i = 0; i < SHARDS.length; i++) {
+            SHARDS[i] = shapelessStack(event, "synthetic_shard_" + i,
+                    new ItemStack(UTItems.syntheticShard, 1, i),
+                    new ItemStack(UTItems.crystalDust, 1, i), new ItemStack(net.minecraft.init.Items.QUARTZ));
+        }
         casingRecipe = shapedStack(event, "casing_x8",
                 new ItemStack(UTItems.casing, 8), "T", 'T',
                 new ItemStack(UTItems.temperedIngot));

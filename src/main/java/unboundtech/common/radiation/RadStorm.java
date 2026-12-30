@@ -461,6 +461,7 @@ public final class RadStorm extends WorldSavedData {
     private static boolean nearMachines(World world, BlockPos at) {
         for (TileEntity tile : world.loadedTileEntityList) {
             if (tile.getPos().distanceSq(at) <= RadRules.FOCUS_CLEAR * RadRules.FOCUS_CLEAR
+                    && world.isBlockLoaded(tile.getPos())
                     && UnboundTech.MODID.equals(world.getBlockState(tile.getPos()).getBlock()
                             .getRegistryName().getNamespace())) {
                 return true;

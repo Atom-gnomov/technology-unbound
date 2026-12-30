@@ -83,7 +83,7 @@ public class TileFluxCondenser extends TileMachine
     @Override
     public void update() {
         this.source.update();
-        if (this.world == null || this.world.isRemote) {
+        if (this.world == null || this.world.isRemote || this.robbed()) {
             return;
         }
         this.counter++;

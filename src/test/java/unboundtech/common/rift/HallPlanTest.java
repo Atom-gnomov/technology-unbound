@@ -21,7 +21,7 @@ public class HallPlanTest {
     private static final int SEEDS = 400;
 
     private static HallPlan plan(int seed) {
-        return new HallPlan(seed * 7919L - 1000, RiftKind.byIndex(seed));
+        return new HallPlan(seed * 7919L - 1000, RiftKind.byIndex(seed), seed % 3 == 0 ? 0 : Rift.LATEST);
     }
 
     private static Cell at(HallPlan plan, int x, int y, int z) {
@@ -184,7 +184,7 @@ public class HallPlanTest {
                 assertEquals("машина в " + seed, Cell.MACHINE, at(plan, spawn.x + spawn.side.getXOffset(),
                         spawn.y, spawn.z + spawn.side.getZOffset()));
             }
-            assertEquals(4, count);
+            assertTrue("мастеровых " + count, count >= 2 && count <= 4 && (seed % 3 != 0 || count == 4));
         }
     }
 
@@ -200,6 +200,7 @@ public class HallPlanTest {
     @Test
     public void everyRoomIsThereOnceAndLayoutsDiffer() {
         Set<String> layouts = new HashSet<>();
+        Map<Room, Integer> met = new EnumMap<>(Room.class);
         for (int seed = 0; seed < SEEDS; seed++) {
             HallPlan plan = plan(seed);
             Map<Room, Integer> count = new EnumMap<>(Room.class);
@@ -210,19 +211,48 @@ public class HallPlanTest {
                 layout.append(place.room).append(place.column).append(place.row);
             }
             for (Room room : Room.values()) {
-                assertEquals(room + " в " + seed, 1, (int) count.getOrDefault(room, 0));
+                int times = count.getOrDefault(room, 0);
+                boolean always = room == Room.VESTIBULE || room == Room.GUARD || room == Room.DRAFTING
+                        || room == Room.COLLAPSE || room.ordinal() >= Room.WORKSHOP.ordinal()
+                        && room.ordinal() <= Room.MACHINES.ordinal();
+                boolean fresh = room.ordinal() > Room.MACHINES.ordinal();
+                assertTrue(room + " в " + seed, times <= 1 && (!always || times == 1)
+                        && (seed % 3 != 0 || times == (fresh ? 0 : 1)));
+                met.merge(room, times, Integer::sum);
             }
             layouts.add(layout.toString());
             assertEquals(1, plan.spawns().stream()
                     .filter(spawn -> spawn.who == HallPlan.Dweller.GUARD).count());
         }
+        for (Room room : Room.values()) {
+            assertTrue(room + " встретилась " + met.get(room), met.get(room) > SEEDS / 8);
+        }
         assertTrue("раскладок " + layouts.size(), layouts.size() > SEEDS / 2);
+    }
+
+    /** Отпечаток нулевой раскладки: по ней стоят уже построенные Разломы. */
+    private static final long OLD_PLAN = -3318881617165510994L;
+
+    private static long print(HallPlan plan) {
+        long hash = 7;
+        for (int x = -HallPlan.REACH; x <= HallPlan.REACH; x++) {
+            for (int z = 22; z <= HallPlan.SOUTH; z++) {
+                for (int y = -1; y <= 17; y++) {
+                    Cell cell = plan.at(x, y, z);
+                    Piece piece = plan.piece(x, y, z);
+                    hash = hash * 31 + (cell == null ? 0 : cell.name().hashCode())
+                            + (piece == null ? 0 : piece.index * 7 + piece.side.ordinal());
+                }
+            }
+        }
+        return hash;
     }
 
     @Test
     public void sameSeedGivesSameHalls() {
         HallPlan first = plan(5);
         HallPlan second = plan(5);
+        assertEquals("чертёж старых Разломов изменился", OLD_PLAN, print(plan(0)) ^ print(plan(3)) * 31L);
         for (int x = -HallPlan.REACH; x <= HallPlan.REACH; x++) {
             for (int z = 22; z <= HallPlan.SOUTH; z++) {
                 for (int y = -1; y <= 17; y++) {

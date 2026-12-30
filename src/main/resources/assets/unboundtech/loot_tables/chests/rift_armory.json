@@ -20,7 +20,7 @@
               }
             }
           ],
-          "entryName": "cartridge_ball_None"
+          "entryName": "cartridge_ball"
         },
         {
           "type": "item",
@@ -35,7 +35,7 @@
               }
             }
           ],
-          "entryName": "cartridge_vis_None"
+          "entryName": "cartridge_vis"
         },
         {
           "type": "item",
@@ -50,7 +50,7 @@
               }
             }
           ],
-          "entryName": "cartridge_flux_None"
+          "entryName": "cartridge_flux"
         },
         {
           "type": "item",
@@ -65,7 +65,7 @@
               }
             }
           ],
-          "entryName": "cartridge_incendiary_None"
+          "entryName": "cartridge_incendiary"
         },
         {
           "type": "item",
@@ -80,7 +80,7 @@
               }
             }
           ],
-          "entryName": "cartridge_spark_None"
+          "entryName": "cartridge_spark"
         },
         {
           "type": "item",
@@ -95,13 +95,13 @@
               }
             }
           ],
-          "entryName": "charged_spark_None"
+          "entryName": "charged_spark"
         },
         {
           "type": "item",
           "name": "unboundtech:cartridge_belt",
           "weight": 3,
-          "entryName": "cartridge_belt_None"
+          "entryName": "cartridge_belt"
         },
         {
           "type": "item",
@@ -140,7 +140,7 @@
               }
             }
           ],
-          "entryName": "casing_None"
+          "entryName": "casing"
         },
         {
           "type": "item",

@@ -1,7 +1,34 @@
 {
   "variants": {
-    "normal": {
+    "kind=circuits,lit=true": {
       "model": "unboundtech:rift_lamp"
+    },
+    "kind=circuits,lit=false": {
+      "model": "unboundtech:rift_lamp_dark"
+    },
+    "kind=crystals,lit=true": {
+      "model": "unboundtech:rift_lamp_crystals"
+    },
+    "kind=crystals,lit=false": {
+      "model": "unboundtech:rift_lamp_crystals_dark"
+    },
+    "kind=wands,lit=true": {
+      "model": "unboundtech:rift_lamp_wands"
+    },
+    "kind=wands,lit=false": {
+      "model": "unboundtech:rift_lamp_wands_dark"
+    },
+    "kind=foundry,lit=true": {
+      "model": "unboundtech:rift_lamp_foundry"
+    },
+    "kind=foundry,lit=false": {
+      "model": "unboundtech:rift_lamp_foundry_dark"
+    },
+    "kind=armory,lit=true": {
+      "model": "unboundtech:rift_lamp_armory"
+    },
+    "kind=armory,lit=false": {
+      "model": "unboundtech:rift_lamp_armory_dark"
     }
   }
 }

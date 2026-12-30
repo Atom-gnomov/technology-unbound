@@ -46,9 +46,51 @@ public final class UTRecipesT2 {
     private UTRecipesT2() {
     }
 
+    public static thaumcraft.api.crafting.ShapedArcaneRecipe phialStation;
+    public static thaumcraft.api.crafting.ShapedArcaneRecipe essentiaBurner;
+
+    /** `phial_station.md` §6: Aqua 6, Ordo 6. */
+    private static thaumcraft.api.crafting.ShapedArcaneRecipe registerPhialStation() {
+        ItemStack battery = UTRecipesInfusion.anyCharge(unboundtech.compat.ic2.IC2Handles.item("re_battery"));
+        if (battery.isEmpty()) {
+            UTLog.warn("Phial Station recipe skipped: IC2 battery not found");
+            return null;
+        }
+        return thaumcraft.api.ThaumcraftApi.addArcaneCraftingRecipe(
+                UTResearch.PHIAL_STATION, new ItemStack(UTBlocks.phialStation),
+                new thaumcraft.api.aspects.AspectList().add(thaumcraft.api.aspects.Aspect.WATER, 6)
+                        .add(thaumcraft.api.aspects.Aspect.ORDER, 6),
+                "TCT", "GBG", "T T",
+                'T', new ItemStack(UTItems.temperedIngot),
+                'C', new ItemStack(thaumcraft.common.config.ConfigBlocks.blockTube, 1, 0),
+                'G', new ItemStack(net.minecraft.init.Blocks.GLASS),
+                'B', battery);
+    }
+
+    /** `essentia_burner.md` §6: Ignis 8, Ordo 4, Perditio 3. */
+    private static thaumcraft.api.crafting.ShapedArcaneRecipe registerEssentiaBurner() {
+        ItemStack generator = unboundtech.compat.ic2.IC2Handles.item("te", "generator");
+        if (generator.isEmpty()) {
+            UTLog.warn("Essentia Burner recipe skipped: IC2 generator not found");
+            return null;
+        }
+        return thaumcraft.api.ThaumcraftApi.addArcaneCraftingRecipe(
+                UTResearch.ESSENTIA_BURNER, new ItemStack(UTBlocks.essentiaBurner),
+                new thaumcraft.api.aspects.AspectList().add(thaumcraft.api.aspects.Aspect.FIRE, 8)
+                        .add(thaumcraft.api.aspects.Aspect.ORDER, 4)
+                        .add(thaumcraft.api.aspects.Aspect.ENTROPY, 3),
+                "TCT", "SGS", "T T",
+                'T', new ItemStack(UTItems.temperedIngot),
+                'C', new ItemStack(thaumcraft.common.config.ConfigBlocks.blockTube, 1, 0),
+                'S', new ItemStack(thaumcraft.common.config.ConfigItems.itemShard, 1, 1),
+                'G', generator);
+    }
+
     public static void register() {
         registerBlastFurnace();
         temperedCrucible = registerCrucible();
+        phialStation = registerPhialStation();
+        essentiaBurner = registerEssentiaBurner();
     }
 
 

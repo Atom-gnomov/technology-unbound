@@ -1,0 +1,8 @@
+{
+  "parent": "block/half_slab",
+  "textures": {
+    "bottom": "unboundtech:blocks/rift_tile_crystals",
+    "top": "unboundtech:blocks/rift_tile_crystals",
+    "side": "unboundtech:blocks/rift_tile_crystals"
+  }
+}

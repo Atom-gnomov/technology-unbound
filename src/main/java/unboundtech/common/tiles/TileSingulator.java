@@ -76,7 +76,7 @@ public class TileSingulator extends TileMachine implements ITickable, IMachineBu
     @Override
     public void update() {
         this.sink.update();
-        if (this.world == null || this.world.isRemote) {
+        if (this.world == null || this.world.isRemote || this.robbed()) {
             return;
         }
         this.showWork(this.charge());

@@ -68,6 +68,9 @@ public final class RiftLoot {
         for (RiftKind kind : RiftKind.values()) {
             LootTableList.register(store(kind));
         }
+        for (String room : new String[]{"library", "laboratory", "greenhouse", "reactor"}) {
+            LootTableList.register(chest("rift_" + room));
+        }
         MinecraftForge.EVENT_BUS.register(new RiftLoot());
     }
 
@@ -112,9 +115,11 @@ public final class RiftLoot {
         boolean allowed = (CompatIds.METS.equals(mod) ? UTModule.METS : UTModule.ASP).isEnabled();
         Item item = allowed ? Item.getByNameOrId(mod + ":" + name) : null;
         LootCondition[] always = new LootCondition[0];
-        return item == null ? null : new LootEntryItem(item, weight, 0, new LootFunction[]{
-                new SetMetadata(always, new RandomValueRange(meta)),
-                new SetCount(always, new RandomValueRange(min, max))}, always, mod + ":" + name + ":" + meta);
+        SetCount count = new SetCount(always, new RandomValueRange(min, max));
+        // С нулём игра ворчит в журнал на каждый предмет, у которого видов нет.
+        LootFunction[] steps = meta == 0 ? new LootFunction[]{count}
+                : new LootFunction[]{new SetMetadata(always, new RandomValueRange(meta)), count};
+        return item == null ? null : new LootEntryItem(item, weight, 0, steps, always, mod + ":" + name + ":" + meta);
     }
 
     /** Нет аддона или предмета в нём, значит, нет и строки. */

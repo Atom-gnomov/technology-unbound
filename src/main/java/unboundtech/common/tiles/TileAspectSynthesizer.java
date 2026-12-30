@@ -84,7 +84,7 @@ public class TileAspectSynthesizer extends TileMachine
     @Override
     public void update() {
         this.sink.update();
-        if (this.world == null || this.world.isRemote) {
+        if (this.world == null || this.world.isRemote || this.robbed()) {
             return;
         }
         int state = this.state();

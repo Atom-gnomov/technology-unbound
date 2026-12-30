@@ -1,0 +1,191 @@
+{
+  "pools": [
+    {
+      "name": "goods",
+      "rolls": {
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "thaumcraft:blockcustomplant",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 2
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 4
+              }
+            }
+          ],
+          "entryName": "blockcustomplant_2"
+        },
+        {
+          "type": "item",
+          "name": "thaumcraft:blockcustomplant",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 3
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "blockcustomplant_3"
+        },
+        {
+          "type": "item",
+          "name": "thaumcraft:blockcustomplant",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 0
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "entryName": "blockcustomplant_0"
+        },
+        {
+          "type": "item",
+          "name": "thaumcraft:blockcustomplant",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 1
+            }
+          ],
+          "entryName": "blockcustomplant_1"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:golden_apple",
+          "weight": 3,
+          "entryName": "golden_apple_None"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:nether_wart",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 3,
+                "max": 8
+              }
+            }
+          ],
+          "entryName": "nether_wart_None"
+        }
+      ]
+    },
+    {
+      "name": "spare",
+      "rolls": {
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "minecraft:dye",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_data",
+              "data": 15
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 16
+              }
+            }
+          ],
+          "entryName": "dye_15"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:melon_seeds",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 5
+              }
+            }
+          ],
+          "entryName": "melon_seeds_None"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:pumpkin_seeds",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 5
+              }
+            }
+          ],
+          "entryName": "pumpkin_seeds_None"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:golden_carrot",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 4
+              }
+            }
+          ],
+          "entryName": "golden_carrot_None"
+        },
+        {
+          "type": "item",
+          "name": "minecraft:slime_ball",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 6
+              }
+            }
+          ],
+          "entryName": "slime_ball_None"
+        }
+      ]
+    }
+  ]
+}
