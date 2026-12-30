@@ -124,6 +124,21 @@
             }
           ],
           "entryName": "thaum_carbon_mesh"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:thaum_nanoweave",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ],
+          "entryName": "thaum_nanoweave"
         }
       ]
     },

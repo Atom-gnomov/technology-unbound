@@ -14,7 +14,7 @@ python tools/gen_gui.py               # фоны экранов
 python tools/gen_nano_armour.py       # Нано-Таум: сетка, атласы (не в git)
 python tools/gen_armour_icons.py     # плоские значки всей 3D-брони (в git)
 python tools/gen_quantum_armour.py    # Квант-броня: сетки, атласы (не в git)
-python tools/gen_materials.py          # Таум-углеродная ткань, Вис-кристалл (в git)
+python tools/gen_materials.py          # промежуточные материалы, 6 шт. (в git)
 python tools/gen_rad_tentacle.py       # Рад-Щупальце: сетка, атлас, звуки (в git)
 python tools/gen_radiation.py          # мутанты, рад-дождь, плоть, счётчик (в git)
 ```

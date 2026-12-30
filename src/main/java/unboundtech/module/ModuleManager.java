@@ -88,6 +88,7 @@ public final class ModuleManager {
             UTResearch.registerMetsLore();
             unboundtech.common.UTRecipesAddons.registerMets();
         }
+        UTResearch.registerCrossing();
     }
 
     public static String enabledSummary() {

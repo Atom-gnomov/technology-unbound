@@ -33,10 +33,10 @@ public final class UTRecipesAddons {
         ItemStack niobium = mets("niobium_titanium_plate");
         ItemStack titanium = mets("titanium_plate");
         ItemStack tempered = new ItemStack(UTItems.temperedIngot);
-        ItemStack mesh = new ItemStack(UTItems.thaumCarbonMesh);
+        ItemStack weave = new ItemStack(UTItems.thaumNanoweave);
 
         publish(UTResearch.FLUX_MACHINEGUN, "mets", variant(UTRecipesT3.fluxMachinegun, 7, null,
-                mesh, niobium, mesh, niobium,
+                weave, niobium, weave, niobium,
                 IC2Handles.item("crafting", "advanced_circuit"), circuit));
         publish(UTResearch.MECHANIST_MORTAR, "mets", variant(UTRecipesT3.mechanistMortar, 7, null,
                 tempered, titanium, tempered, titanium));
@@ -44,12 +44,15 @@ public final class UTRecipesAddons {
                 UTRecipesInfusion.anyCharge(IC2Handles.item("lapotron_crystal")),
                 UTRecipesInfusion.anyCharge(mets("super_lapotron_crystal"))));
 
+        publish(UTResearch.QUANT_VOID_PLATE, "mets", variant(UTRecipesT3.quantVoidPlate, 6, null,
+                new ItemStack(ConfigItems.itemResource, 1, 16), mets("neutron_plate")));
+
         InfusionRecipe[] suit = UTRecipesT3.nanoThaum;
         if (suit != null) {
             InfusionRecipe[] living = new InfusionRecipe[suit.length];
             for (int i = 0; i < suit.length; i++) {
                 living[i] = variant(suit[i], 4, null,
-                        mesh, mets("nano_living_metal"), mesh, mets("nano_living_metal"));
+                        weave, mets("nano_living_metal"), weave, mets("nano_living_metal"));
             }
             publish(UTResearch.NANO_THAUM_ARMOR, "mets", living);
         }
@@ -63,7 +66,7 @@ public final class UTRecipesAddons {
         publish(UTResearch.PROTECTIVE_BAUBLES, "asp", variant(UTRecipesT3.resonanceAmulet, 3, null,
                 new ItemStack(ConfigItems.itemShard, 1, 4), sunnarium));
         publish(UTResearch.IRIDIUM_WAND_ROD, "asp", variant(UTRecipesT3.iridiumWandRod, 6, null,
-                new ItemStack(UTItems.thaumCarbonMesh), asp(9)));
+                new ItemStack(UTItems.thaumNanoweave), asp(9)));
         publish(UTResearch.ASPECT_SYNTHESIZER, "asp", variant(UTRecipesT3.aspectSynthesizer, 8, null,
                 IC2Handles.item("te", "mfsu"), asp(13)));
     }

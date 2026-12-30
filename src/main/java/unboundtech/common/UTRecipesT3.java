@@ -25,6 +25,10 @@ public final class UTRecipesT3 {
     /** Промежуточные материалы (`docs/design/materials.md`). */
     public static thaumcraft.api.crafting.CrucibleRecipe thaumCarbonMesh;
     public static thaumcraft.api.crafting.InfusionRecipe visCrystal;
+    public static thaumcraft.api.crafting.CrucibleRecipe visCoil;
+    public static thaumcraft.api.crafting.InfusionRecipe thaumNanoweave;
+    public static thaumcraft.api.crafting.InfusionRecipe quantVoidPlate;
+    public static thaumcraft.api.crafting.InfusionRecipe ichorQuantCloth;
     public static ShapedArcaneRecipe fluxCondenser;
     public static ShapedArcaneRecipe thaumicOverclocker;
     public static ShapedArcaneRecipe resonantSplitter;
@@ -70,6 +74,10 @@ public final class UTRecipesT3 {
     public static void register() {
         thaumCarbonMesh = UTRecipesInfusion.registerCarbonMesh();
         visCrystal = UTRecipesInfusion.registerVisCrystal();
+        visCoil = UTRecipesInfusion.registerVisCoil();
+        thaumNanoweave = UTRecipesInfusion.registerNanoweave();
+        quantVoidPlate = UTRecipesInfusion.registerQuantVoidPlate();
+        ichorQuantCloth = UTRecipesInfusion.registerIchorQuantCloth();
         fluxCondenser = registerFluxCondenser();
         thaumicOverclocker = registerThaumicOverclocker();
         resonantSplitter = registerResonantSplitter();
@@ -112,9 +120,7 @@ public final class UTRecipesT3 {
     private static thaumcraft.api.crafting.ShapedArcaneRecipe registerCartridgeLine() {
         net.minecraft.item.ItemStack casing = unboundtech.compat.ic2.IC2Handles
                 .item("resource", "machine");
-        net.minecraft.item.ItemStack coil = unboundtech.compat.ic2.IC2Handles
-                .item("crafting", "coil");
-        if (casing.isEmpty() || coil.isEmpty()) {
+        if (casing.isEmpty()) {
             unboundtech.UTLog.warn(
                     "Cartridge Line recipe skipped: IC2 parts not found");
             return null;
@@ -133,7 +139,7 @@ public final class UTRecipesT3 {
                 'T', new net.minecraft.item.ItemStack(UTItems.temperedIngot),
                 'M', new net.minecraft.item.ItemStack(
                         net.minecraft.init.Blocks.PISTON),
-                'C', coil,
+                'C', new net.minecraft.item.ItemStack(UTItems.visCoil),
                 'F', casing);
     }
 

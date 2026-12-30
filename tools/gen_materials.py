@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Промежуточные материалы (`docs/design/materials.md`): Таум-углеродная ткань
-и Вис-кристалл, 32x32. Ткань берёт очертания у ткани IC2, кристалл рисуется
+"""Промежуточные материалы (`docs/design/materials.md`): Таум-углеродная ткань,
+Вис-кристалл, Вис-катушка, Таум-нановолокно, Квант-пустотная пластина и
+Ихор-квантовая ткань, 32x32. Ткань берёт очертания у ткани IC2, кристалл рисуется
 гранями по очертаниям энергокристалла, внутри сидят четыре осколка.
 
     python tools/gen_materials.py [лист.png]
@@ -108,22 +109,183 @@ def crystal(frame):
     return im
 
 
+COPPER = [(74, 32, 16), (122, 58, 28), (172, 92, 44), (214, 134, 72), (244, 184, 122)]
+STEEL = [(38, 40, 46), (66, 70, 80), (104, 110, 122), (150, 157, 168), (206, 212, 220)]
+VOID = [(14, 8, 24), (28, 16, 46), (46, 28, 74), (70, 46, 108), (104, 74, 150)]
+IRID = [(70, 78, 88), (112, 124, 134), (158, 172, 180), (204, 216, 220), (244, 250, 250)]
+GOLD = [(98, 48, 8), (158, 88, 14), (212, 138, 26), (246, 190, 58), (255, 236, 150)]
+QUANT = [(12, 60, 92), (30, 120, 164), (92, 206, 236), (214, 250, 255)]
+NANO = (96, 236, 110)
+
+
+def outline(im, colour):
+    """Тёмный край по силуэту, по одной точке."""
+    px = im.load()
+    solid = {(x, y) for x in range(32) for y in range(32) if px[x, y][3]}
+    for x, y in solid:
+        if any((x + a, y + b) not in solid for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            px[x, y] = colour + (255,)
+    return im
+
+
+def coil(frame):
+    """Сердечник наискось, медные витки через один с нитью виса; огонёк бежит по нити."""
+    im = Image.new("RGBA", (32, 32))
+    px = im.load()
+    for y in range(32):
+        for x in range(32):
+            along, across = (x - y) / 1.4142, (x + y - 31) / 1.4142
+            if abs(along) <= 17.5 and abs(across) <= 3.2:                       # сердечник
+                px[x, y] = STEEL[max(0, min(4, int(3.4 - across * .75)))] + (255,)
+            if 14.2 < abs(along) <= 16.2 and abs(across) <= 5.6:                # щёчки катушки
+                px[x, y] = STEEL[4 if across < -3 else 2 if across < 2 else 1] + (255,)
+            if abs(along) <= 13.6 and abs(across) <= 8.2 - .012 * along * along:
+                turn = int((along + across * .28 + 40) // 2.6)                  # витки чуть скошены
+                edge = (along + across * .28 + 40) % 2.6
+                tone = 4 if across < -5 else 3 if across < -1.5 else 2 if across < 3.5 else 1
+                if edge < .8:
+                    tone = max(0, tone - 2)
+                if turn % 3 == 1:
+                    lit = (turn // 3 + frame) % 4 == 0
+                    px[x, y] = ((246, 226, 255) if lit and tone > 1 else THAUM[min(4, tone + (1 if lit else 0))]) + (255,)
+                else:
+                    px[x, y] = COPPER[tone] + (255,)
+    outline(im, (30, 16, 20))
+    for i, (x, y) in enumerate(((4, 21), (3, 22), (3, 23), (4, 24), (21, 4), (22, 3), (23, 3), (24, 4))):
+        px[x, y] = COPPER[3 if i % 4 < 2 else 1] + (255,)                       # выводы
+    return im
+
+
+def weave():
+    """Рулон: сверху намотка с торца, вниз спадает край с сотами и зелёными узлами."""
+    im = Image.new("RGBA", (32, 32))
+    px = im.load()
+
+    def cloth(u, v, light):
+        row = v // 3
+        cell = (u + (row % 2) * 2) % 4
+        if v % 3 == 0 and cell != 0:
+            return THAUM[max(0, min(4, 2 + light))]
+        if cell == 0:
+            return NANO if (u // 4 + row * 3) % 7 == 0 and v % 3 == 1 else THAUM[max(0, min(4, 1 + light))]
+        return CARBON[max(0, min(4, 2 + light - (1 if cell == 3 else 0)))]
+    for y in range(4, 14):                                                      # валик
+        for x in range(4, 28):
+            light = (1, 2, 1, 1, 0, 0, -1, -1, -2, -2)[y - 4]
+            px[x, y] = cloth(x, y, light) + (255,)
+    for y in range(14, 30):                                                     # свисающий край
+        for x in range(7, 28):
+            sway = int(1.6 * __import__("math").sin(y * .5 + x * .16))
+            if x < 7 + max(0, sway) or y > 27 + (x // 3) % 2:
+                continue
+            fold = (x + y // 5) % 9
+            light = 1 if fold in (2, 3) else -1 if fold in (6, 7) else 0
+            px[x, y] = cloth(x + y // 6, y, light - (1 if y < 16 else 0)) + (255,)
+    outline(im, CARBON[0])
+    for y in range(3, 15):                                                      # торец с намоткой
+        for x in range(1, 9):
+            r = ((x - 4.5) / 3.6) ** 2 + ((y - 8.6) / 5.4) ** 2
+            if r <= 1:
+                ring = int(r ** .5 * 5)
+                px[x, y] = (CARBON[0] if r > .84 else THAUM[4 if ring == 0 else 3] if ring % 2 == 0 else CARBON[2]) + (255,)
+    return im
+
+
+def plate(frame):
+    """Скошенная пластина: иридиевая рама с заклёпками, внутри пустотный металл с трещиной."""
+    im = Image.new("RGBA", (32, 32))
+    px = im.load()
+    rnd = random.Random(5)
+    crack = [(10, 21), (11, 20), (12, 20), (13, 19), (13, 18), (14, 17), (15, 17), (16, 16), (17, 15), (17, 14),
+             (18, 13), (19, 13), (20, 12), (21, 11), (15, 18), (16, 19), (17, 20), (18, 20), (14, 14), (13, 13),
+             (15, 15), (19, 16), (20, 16)]
+    for y in range(3, 29):
+        for x in range(3, 29):
+            cut = min(x - 3 + y - 3, 28 - x + 28 - y, x - 3 + 28 - y, 28 - x + y - 3)
+            if cut < 4:
+                continue
+            rim = min(x - 3, y - 3, 28 - x, 28 - y, (cut - 4) * .8)
+            if rim < 4:
+                lit = x - 3 < 4 and y < 24 or y - 3 < 4
+                tone = (3 if lit else 1) + (1 if rim < 1.2 and lit else 0) - (1 if rim >= 3 else 0)
+                if rnd.random() < .12:
+                    tone = max(0, tone - 1)
+                px[x, y] = IRID[tone] + (255,)
+            else:
+                n = rnd.random()
+                tone = 3 if x + y < 24 and n < .55 else 2 if n < .7 else 1
+                px[x, y] = VOID[tone] + (255,)
+    for x, y in ((8, 5), (22, 5), (5, 9), (26, 9), (5, 22), (26, 22), (8, 26), (22, 26)):
+        for a, b, c in ((0, 0, IRID[4]), (1, 0, IRID[2]), (0, 1, IRID[1]), (1, 1, IRID[0])):
+            px[x + a, y + b] = c + (255,)
+    glow = (.45, .75, 1.0, .75)[frame]
+    for i, (x, y) in enumerate(crack):
+        base = (222, 170, 255) if i < 14 else (164, 96, 226)
+        px[x, y] = tuple(int(c * glow + v * (1 - glow)) for c, v in zip(base, VOID[3])) + (255,)
+        if px[x, y + 1][:3] in (VOID[1], VOID[2], VOID[3]):
+            px[x, y + 1] = VOID[0] + (255,)
+    return outline(im, (18, 14, 30))
+
+
+def ichor(frame):
+    """Сложенный втрое отрез: золотая нить, по верху дорожки кванта, по складке течёт блик."""
+    im = Image.new("RGBA", (32, 32))
+    px = im.load()
+
+    def thread(u, v, light):
+        tone = 2 + light + (1 if (u + v) % 4 == 0 else 0) - (1 if (u - v) % 4 == 2 else 0)
+        return GOLD[max(0, min(4, tone))]
+    for y in range(5, 18):                                                      # верх, ромбом
+        half = 13 - abs(y - 11) * 1.9
+        for x in range(32):
+            if abs(x - 15.5) <= half + 1:
+                px[x, y] = thread(x, y, 1 if y < 11 else 0) + (255,)
+    for layer in range(3):                                                      # три слоя складок
+        for x in range(2, 30):
+            top = 12 + int(abs(x - 15.5) * -.42) + 5 + layer * 4
+            for d in range(4):
+                left = x < 16
+                tone = (3 if left else 2) - (0, 0, 1, 2)[d]
+                shine = left and d < 2 and (x + frame * 4 + layer * 5) % 16 < 3
+                px[x, top + d] = GOLD[4 if shine else max(0, tone)] + (255,)
+    path = [(8, 11), (9, 11), (10, 11), (11, 10), (12, 9), (13, 9), (14, 9), (15, 9), (16, 10), (17, 11), (18, 11),
+            (19, 11), (20, 11), (21, 11), (22, 11), (14, 13), (15, 13), (16, 13), (17, 12), (12, 12), (13, 13)]
+    for i, (x, y) in enumerate(path):
+        px[x, y] = QUANT[3 if (i + frame * 4) % 16 < 3 else 2] + (255,)
+        if px[x, y + 1][:3] in GOLD:
+            px[x, y + 1] = QUANT[0] + (255,)
+    for x, y in ((8, 11), (22, 11), (15, 9), (14, 13)):
+        px[x, y] = QUANT[3] + (255,)
+    return outline(im, (66, 30, 6))
+
+
+def save_strip(name, draw, count, time):
+    strip = Image.new("RGBA", (32, 32 * count))
+    for i in range(count):
+        strip.paste(draw(i), (0, 32 * i))
+    strip.save(os.path.join(OUT, name + ".png"))
+    with open(os.path.join(OUT, name + ".png.mcmeta"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"animation": {"frametime": time, "interpolate": True}}, f)
+        f.write("\n")
+
+
 def main():
     cloth = mesh()
     cloth.save(os.path.join(OUT, "thaum_carbon_mesh.png"))
-    strip = Image.new("RGBA", (32, 32 * 6))
-    for i in range(6):
-        strip.paste(crystal(i), (0, 32 * i))
-    strip.save(os.path.join(OUT, "vis_crystal.png"))
-    with open(os.path.join(OUT, "vis_crystal.png.mcmeta"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"animation": {"frametime": 9, "interpolate": True}}, f)
-        f.write("\n")
+    roll = weave()
+    roll.save(os.path.join(OUT, "thaum_nanoweave.png"))
+    save_strip("vis_crystal", crystal, 6, 9)
+    save_strip("vis_coil", coil, 4, 5)
+    save_strip("quant_void_plate", plate, 4, 14)
+    save_strip("ichor_quant_cloth", ichor, 4, 8)
     if len(sys.argv) > 1:
-        sheet = Image.new("RGB", (1240, 420), (139, 139, 139))
-        for i, im in enumerate((cloth, crystal(0), crystal(3))):
-            big = im.resize((384, 384), 0)
-            sheet.paste(big, (10 + i * 400, 18), big)
-            sheet.paste(im, (10 + i * 400, 2), im)
+        icons = (cloth, crystal(0), coil(0), roll, plate(2), ichor(0))
+        sheet = Image.new("RGB", (330 * 3, 330 * 2), (139, 139, 139))
+        for i, im in enumerate(icons):
+            big = im.resize((288, 288), 0)
+            at = (10 + i % 3 * 330, 34 + i // 3 * 330)
+            sheet.paste(big, at, big)
+            sheet.paste(im, (at[0], at[1] - 33), im)
         sheet.save(sys.argv[1])
 
 

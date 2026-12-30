@@ -51,6 +51,13 @@ public final class UTResearch {
     /** Промежуточные материалы (`docs/design/materials.md`). */
     public static final String THAUM_CARBON_MESH = "THAUM_CARBON_MESH";
     public static final String VIS_CRYSTAL = "VIS_CRYSTAL";
+    public static final String VIS_COIL = "VIS_COIL";
+    /** Скрещивание вещей METS и ASP: записи есть, только если есть что скрещивать. */
+    public static final String CROSSED_MACHINES = "CROSSED_MACHINES";
+    public static final String MACHINE_MUTATION = "MACHINE_MUTATION";
+    public static final String THAUM_NANOWEAVE = "THAUM_NANOWEAVE";
+    public static final String QUANT_VOID_PLATE = "QUANT_VOID_PLATE";
+    public static final String ICHOR_QUANT_CLOTH = "ICHOR_QUANT_CLOTH";
     public static final String TEMPERED_ARMOR = "TEMPERED_ARMOR";
     public static final String TEMPERED_TOOLS = "TEMPERED_TOOLS";
     public static final String ELECTRIC_SCRIBING = "ELECTRIC_SCRIBING";
@@ -460,6 +467,34 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.VIS_CRYSTAL.2")))
                 .registerResearchItem();
 
+        // Вис-катушка: 30 единиц (T3).
+        new ResearchItem(
+                VIS_COIL, CATEGORY,
+                new AspectList().add(Aspect.ENERGY, 12).add(Aspect.MAGIC, 10).add(Aspect.METAL, 8),
+                9, -1, 2,
+                new ItemStack(unboundtech.common.UTItems.visCoil))
+                .setParents(AETHERIC_ENGINE)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.VIS_COIL.1"),
+                        unboundtech.common.UTRecipesT3.visCoil == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.visCoil),
+                        new ResearchPage("unboundtech.research_page.VIS_COIL.2")))
+                .registerResearchItem();
+
+        // Нановолокно: 44 единицы (T4).
+        new ResearchItem(
+                THAUM_NANOWEAVE, CATEGORY,
+                new AspectList().add(Aspect.CLOTH, 14).add(Aspect.MECHANISM, 12).add(Aspect.MAGIC, 10).add(Aspect.ORDER, 8),
+                6, 3, 2,
+                new ItemStack(unboundtech.common.UTItems.thaumNanoweave))
+                .setParents(THAUM_CARBON_MESH)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.THAUM_NANOWEAVE.1"),
+                        unboundtech.common.UTRecipesT3.thaumNanoweave == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.thaumNanoweave),
+                        new ResearchPage("unboundtech.research_page.THAUM_NANOWEAVE.2")))
+                .registerResearchItem();
+
         // Оверклокер: Machina 12, Motus 10, Potentia 8, Praecantatio 4 = 34.
         new ResearchItem(
                 THAUMIC_OVERCLOCKER, CATEGORY,
@@ -605,7 +640,7 @@ public final class UTResearch {
                         unboundtech.common.entities.EntityFluxBullet.TYPE_INCENDIARY,
                         unboundtech.common.items.ItemCartridgeBelt.SIZE))
                 .setParents(FLUX_ARQUEBUS)
-                .setParentsHidden(CARTRIDGE_PRESS, VOID_IRIDIUM)
+                .setParentsHidden(CARTRIDGE_PRESS, VOID_IRIDIUM, THAUM_NANOWEAVE)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.FLUX_MACHINEGUN.1"),
                         new ResearchPage("unboundtech.research_page.FLUX_MACHINEGUN.2"),
@@ -643,6 +678,7 @@ public final class UTResearch {
                 11, -6, 3,
                 new ItemStack(unboundtech.common.UTBlocks.cartridgeLine))
                 .setParents(FLUX_ARQUEBUS)
+                .setParentsHidden(VIS_COIL)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.CARTRIDGE_PRESS.1"),
                         new ResearchPage("unboundtech.research_page.CARTRIDGE_PRESS.2"),
@@ -677,6 +713,7 @@ public final class UTResearch {
                 17, 2, 3,
                 new ItemStack(unboundtech.common.UTItems.resonanceAmulet))
                 .setParents(SINGULATOR)
+                .setParentsHidden(VIS_COIL)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.PROTECTIVE_BAUBLES.1"),
                         new ResearchPage("unboundtech.research_page.PROTECTIVE_BAUBLES.2"),
@@ -708,6 +745,36 @@ public final class UTResearch {
                                         unboundtech.common.UTRecipesT3.voidIridium)))
                 .registerResearchItem();
 
+        // Квант-пустотная пластина: 56 единиц (T5).
+        new ResearchItem(
+                QUANT_VOID_PLATE, CATEGORY,
+                new AspectList().add(Aspect.VOID, 18).add(Aspect.METAL, 14).add(Aspect.ENERGY, 12).add(Aspect.ARMOR, 12),
+                12, 4, 2,
+                new ItemStack(unboundtech.common.UTItems.quantVoidPlate))
+                .setParents(VOID_IRIDIUM)
+                .setParentsHidden(VIS_CRYSTAL)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.QUANT_VOID_PLATE.1"),
+                        unboundtech.common.UTRecipesT3.quantVoidPlate == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.quantVoidPlate),
+                        new ResearchPage("unboundtech.research_page.QUANT_VOID_PLATE.2")))
+                .registerResearchItem();
+
+        // Ихор-квантовая ткань: 56 единиц (T5).
+        new ResearchItem(
+                ICHOR_QUANT_CLOTH, CATEGORY,
+                new AspectList().add(Aspect.CLOTH, 18).add(Aspect.MAGIC, 14).add(Aspect.AURA, 12).add(Aspect.ENERGY, 12),
+                14, 4, 2,
+                new ItemStack(unboundtech.common.UTItems.ichorQuantCloth))
+                .setParents(QUANT_VOID_PLATE)
+                .setParentsHidden(THAUM_NANOWEAVE, VIS_CRYSTAL, "ICHOR_CLOTH")
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.ICHOR_QUANT_CLOTH.1"),
+                        unboundtech.common.UTRecipesT3.ichorQuantCloth == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.ichorQuantCloth),
+                        new ResearchPage("unboundtech.research_page.ICHOR_QUANT_CLOTH.2")))
+                .registerResearchItem();
+
         // Иридиевый наконечник: Praecantatio 16, Ordo 12, Machina 12,
         // Perditio 10 = 50 (T4).
         new ResearchItem(
@@ -734,7 +801,7 @@ public final class UTResearch {
                 16, 0, 3,
                 new ItemStack(unboundtech.common.UTItems.iridiumWandRod))
                 .setParents(IRIDIUM_WAND_CAP)
-                .setParentsHidden(BOSS_FLUX_COLOSSUS, "ROD_silverwood")
+                .setParentsHidden(BOSS_FLUX_COLOSSUS, THAUM_NANOWEAVE, "ROD_silverwood")
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.IRIDIUM_WAND_ROD.1"),
                         new ResearchPage("unboundtech.research_page.IRIDIUM_WAND_ROD.2"),
@@ -751,7 +818,7 @@ public final class UTResearch {
                 15, -3, 3,
                 new ItemStack(unboundtech.common.UTItems.disintegrator))
                 .setParents(FLUX_MACHINEGUN)
-                .setParentsHidden(BOSS_FLUX_COLOSSUS)
+                .setParentsHidden(BOSS_FLUX_COLOSSUS, QUANT_VOID_PLATE)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.DISINTEGRATOR.1"),
                         new ResearchPage("unboundtech.research_page.DISINTEGRATOR.2"),
@@ -784,7 +851,7 @@ public final class UTResearch {
                 11, 2, 3,
                 new ItemStack(unboundtech.common.UTItems.ichorIridiumBlade))
                 .setParents(VOID_IRIDIUM)
-                .setParentsHidden(BOSS_FLUX_COLOSSUS, "ICHOR_SWORD_GEM")
+                .setParentsHidden(BOSS_FLUX_COLOSSUS, ICHOR_QUANT_CLOTH, "ICHOR_SWORD_GEM")
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.ICHOR_IRIDIUM_BLADE.1"),
                         new ResearchPage("unboundtech.research_page.ICHOR_IRIDIUM_BLADE.2"),
@@ -821,7 +888,7 @@ public final class UTResearch {
                 8, 4, 3,
                 new ItemStack(unboundtech.common.UTItems.nanoThaumChestplate))
                 .setParents(AETHERIC_ENGINE)
-                .setParentsHidden(THAUM_CARBON_MESH, VIS_CRYSTAL, TEMPERED_ARMOR, "ARMORFORTRESS", "GOGGLES",
+                .setParentsHidden(THAUM_NANOWEAVE, VIS_CRYSTAL, TEMPERED_ARMOR, "ARMORFORTRESS", "GOGGLES",
                         "BOOTSTRAVELLER", "VOIDMETAL")
                 .setPages(armourPages(NANO_THAUM_ARMOR, unboundtech.common.UTRecipesT3.nanoThaum))
                 .registerResearchItem();
@@ -835,7 +902,7 @@ public final class UTResearch {
                 7, 6, 3,
                 new ItemStack(unboundtech.common.UTItems.quantVoidChestplate))
                 .setParents(NANO_THAUM_ARMOR)
-                .setParentsHidden(VOID_IRIDIUM, DUNGEON_MECHANIST_RIFT, "VOIDMETAL")
+                .setParentsHidden(QUANT_VOID_PLATE, DUNGEON_MECHANIST_RIFT, "VOIDMETAL")
                 .setPages(armourPages(QUANT_VOID_ARMOR, unboundtech.common.UTRecipesT3.quantVoid))
                 .registerResearchItem();
         new ResearchItem(
@@ -845,7 +912,7 @@ public final class UTResearch {
                 9, 6, 3,
                 new ItemStack(unboundtech.common.UTItems.quantIchorChestplate))
                 .setParents(NANO_THAUM_ARMOR)
-                .setParentsHidden(VOID_IRIDIUM, DUNGEON_MECHANIST_RIFT, "ICHOR_CLOTH", "ICHORIUM")
+                .setParentsHidden(ICHOR_QUANT_CLOTH, DUNGEON_MECHANIST_RIFT, "ICHOR_CLOTH", "ICHORIUM")
                 .setPages(armourPages(QUANT_ICHOR_ARMOR, unboundtech.common.UTRecipesT3.quantIchor,
                         unboundtech.common.UTRecipesT3.quantRecast))
                 .registerResearchItem();
@@ -956,6 +1023,7 @@ public final class UTResearch {
                 9, 2, 2,
                 new ItemStack(unboundtech.common.UTItems.focusCharge))
                 .setParents(AETHERIC_ENGINE)
+                .setParentsHidden(VIS_COIL)
                 .setPages(pages(
                         new ResearchPage("unboundtech.research_page.FOCUS_CHARGE.1"),
                         new ResearchPage("unboundtech.research_page.FOCUS_CHARGE.2"),
@@ -1090,6 +1158,8 @@ public final class UTResearch {
     private static void registerWarp() {
         warp(VOID_IRIDIUM, 1);
         warp(FLUX_MACHINEGUN, 1);
+        warp(QUANT_VOID_PLATE, 1);
+        warp(ICHOR_QUANT_CLOTH, 1);
         warp(IRIDIUM_WAND_ROD, 2);
         warp(ASPECT_SYNTHESIZER, 2);
         warp(ICHOR_IRIDIUM_BLADE, 2);
@@ -1125,6 +1195,70 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.SOLAR_SUNNARIUM.2"))
                 .registerResearchItem();
         UTLog.info("Research {} registered (asp module)", SOLAR_SUNNARIUM);
+    }
+
+    /** После обоих аддон-модулей: страницы собираются из того, что нашлось. */
+    public static void registerCrossing() {
+        java.util.List<ResearchPage> pages = new java.util.ArrayList<>();
+        java.util.List<unboundtech.common.graft.RecipeGraft> all = new java.util.ArrayList<>();
+        pages.add(new ResearchPage("unboundtech.research_page.CROSSED_MACHINES.1"));
+        if (unboundtech.module.UTModule.METS.isEnabled()) {
+            crossing(pages, all, "mets", unboundtech.common.graft.GraftRecipes.mets());
+        }
+        boolean plates = !all.isEmpty();   // меч и нагрудники берут квант-пустотные пластины
+        if (unboundtech.module.UTModule.ASP.isEnabled()) {
+            crossing(pages, all, "asp", unboundtech.common.graft.GraftRecipes.asp());
+        }
+        if (all.isEmpty()) {
+            return;
+        }
+        // Скрещивание: Machina 14, Permutatio 12, Praecantatio 12, Sano 8 = 46 (T4).
+        ResearchItem crossed = new ResearchItem(
+                CROSSED_MACHINES, CATEGORY,
+                new AspectList().add(Aspect.MECHANISM, 14).add(Aspect.EXCHANGE, 12)
+                        .add(Aspect.MAGIC, 12).add(Aspect.HEAL, 8),
+                6, 5, 3,
+                icon(all.get(0)))
+                .setParents(THAUM_NANOWEAVE)
+                .setParentsHidden(VIS_COIL, VIS_CRYSTAL)
+                .setPages(pages.toArray(new ResearchPage[0]));
+        if (plates) {
+            crossed.setParentsHidden(VIS_COIL, VIS_CRYSTAL, QUANT_VOID_PLATE);
+        }
+        crossed.registerResearchItem();
+        // Мутация: Vitium 18, Permutatio 14, Corpus 14, Machina 10 = 56 (T5).
+        new ResearchItem(
+                MACHINE_MUTATION, CATEGORY,
+                new AspectList().add(Aspect.TAINT, 18).add(Aspect.EXCHANGE, 14)
+                        .add(Aspect.FLESH, 14).add(Aspect.MECHANISM, 10),
+                6, 7, 3,
+                new ItemStack(unboundtech.common.UTItems.glowingFlesh))
+                .setParents(CROSSED_MACHINES)
+                .setPages(new ResearchPage("unboundtech.research_page.MACHINE_MUTATION.1"),
+                        new ResearchPage(unboundtech.common.graft.GraftRecipes.mutation(all.get(0))),
+                        new ResearchPage("unboundtech.research_page.MACHINE_MUTATION.2"))
+                .registerResearchItem();
+        warp(CROSSED_MACHINES, 1);
+        warp(MACHINE_MUTATION, 3);
+        UTLog.info("Crossing: {} recipe(s)", all.size());
+    }
+
+    private static void crossing(java.util.List<ResearchPage> pages,
+                                 java.util.List<unboundtech.common.graft.RecipeGraft> all, String addon,
+                                 java.util.List<unboundtech.common.graft.RecipeGraft> made) {
+        if (made.isEmpty()) {
+            return;
+        }
+        pages.add(new ResearchPage("unboundtech.research_page.CROSSED_MACHINES." + addon));
+        for (unboundtech.common.graft.RecipeGraft recipe : made) {
+            pages.add(new ResearchPage(recipe));
+        }
+        all.addAll(made);
+    }
+
+    /** Рецепт берёт вещь с любым износом, а значку нужна обычная мета. */
+    private static ItemStack icon(unboundtech.common.graft.RecipeGraft recipe) {
+        return new ItemStack(recipe.getRecipeInput().getItem());
     }
 
     /** Запись модуля mets. Контракт тот же, что у {@link #registerAspLore()}. */

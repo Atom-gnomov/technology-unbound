@@ -88,6 +88,21 @@
             }
           ],
           "entryName": "crafting_6"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:vis_coil",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 3
+              }
+            }
+          ],
+          "entryName": "vis_coil"
         }
       ]
     },

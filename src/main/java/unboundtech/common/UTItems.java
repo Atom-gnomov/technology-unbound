@@ -44,6 +44,10 @@ public final class UTItems {
     public static final String TEMPERED_INGOT = "tempered_thaumium_ingot";
     public static final String THAUM_CARBON_MESH = "thaum_carbon_mesh";
     public static final String VIS_CRYSTAL = "vis_crystal";
+    public static final String VIS_COIL = "vis_coil";
+    public static final String THAUM_NANOWEAVE = "thaum_nanoweave";
+    public static final String QUANT_VOID_PLATE = "quant_void_plate";
+    public static final String ICHOR_QUANT_CLOTH = "ichor_quant_cloth";
     public static final String TEMPERED_HELMET = "tempered_helmet";
     public static final String TEMPERED_CHESTPLATE = "tempered_chestplate";
     public static final String TEMPERED_LEGGINGS = "tempered_leggings";
@@ -129,6 +133,10 @@ public final class UTItems {
     /** Промежуточные материалы (`docs/design/materials.md`). */
     public static Item thaumCarbonMesh;
     public static Item visCrystal;
+    public static Item visCoil;
+    public static Item thaumNanoweave;
+    public static Item quantVoidPlate;
+    public static Item ichorQuantCloth;
     public static Item temperedHelmet;
     public static Item temperedChestplate;
     public static Item temperedLeggings;
@@ -208,6 +216,10 @@ public final class UTItems {
     public static void registerItems(RegistryEvent.Register<Item> event) {
         thaumCarbonMesh = make(new ItemUTResource("unboundtech.tooltip.thaum_carbon_mesh"), THAUM_CARBON_MESH);
         visCrystal = make(new ItemUTResource("unboundtech.tooltip.vis_crystal"), VIS_CRYSTAL);
+        visCoil = make(new ItemUTResource("unboundtech.tooltip.vis_coil"), VIS_COIL);
+        thaumNanoweave = make(new ItemUTResource("unboundtech.tooltip.thaum_nanoweave"), THAUM_NANOWEAVE);
+        quantVoidPlate = make(new ItemUTResource("unboundtech.tooltip.quant_void_plate"), QUANT_VOID_PLATE);
+        ichorQuantCloth = make(new ItemUTResource("unboundtech.tooltip.ichor_quant_cloth"), ICHOR_QUANT_CLOTH);
         temperedIngot = make(new ItemUTResource("unboundtech.tooltip.tempered_ingot"),
                 TEMPERED_INGOT);
 
@@ -483,6 +495,7 @@ public final class UTItems {
     public static Item[] all() {
         return new Item[]{
                 temperedIngot, thaumCarbonMesh, visCrystal,
+                visCoil, thaumNanoweave, quantVoidPlate, ichorQuantCloth,
                 temperedHelmet, temperedChestplate, temperedLeggings, temperedBoots,
                 temperedSword, temperedPickaxe, temperedAxe, temperedShovel, temperedHoe,
                 electricScribingTools, fluxCharge, thaumicOverclocker,

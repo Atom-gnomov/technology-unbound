@@ -79,7 +79,8 @@ public final class SparkArc {
      *
      * @param skip кого уже ударил сам выстрел и кого трогать нельзя
      */
-    static void strike(Entity shot, @Nullable EntityLivingBase shooter, Vec3d from,
+    /** @return сколько целей достала молния */
+    public static int strike(Entity shot, @Nullable EntityLivingBase shooter, Vec3d from,
                        double range, Predicate<EntityLivingBase> skip, float damage, int limit) {
         World world = shot.world;
         List<EntityLivingBase> near = world.getEntitiesWithinAABB(EntityLivingBase.class,
@@ -102,6 +103,7 @@ public final class SparkArc {
             world.playSound(null, from.x, from.y, from.z, UTSounds.teslaDischarge,
                     SoundCategory.PLAYERS, 0.25F, 1.8F);
         }
+        return Math.min(limit, near.size());
     }
 
     /** Только молния, без удара; видят все, кто рядом. */

@@ -34,14 +34,32 @@ public final class IridiumRodCharge implements IWandRodOnUpdate {
                 || !(wand.getItem() instanceof ItemWandCasting)) {
             return;
         }
-        Aspect thirsty = emptiest(Aspect.getPrimalAspects(),
-                aspect -> ItemWandCasting.getVis(wand, aspect), ItemWandCasting.getMaxVis(wand));
+        Aspect thirsty = thirsty(wand);
         if (thirsty != null && pay(player, wand)) {
             ItemWandCasting.addRealVis(wand, thirsty, VIS);
             if (player.getHeldItemMainhand() == wand || player.getHeldItemOffhand() == wand) {
                 spark(player);
             }
         }
+    }
+
+    /** Долить 1 вис в первый жезл игрока, где есть место; платит вызывающий. */
+    public static boolean pour(EntityPlayer player) {
+        for (int slot = 0; slot < player.inventory.getSizeInventory(); slot++) {
+            ItemStack wand = player.inventory.getStackInSlot(slot);
+            Aspect thirsty = wand.getItem() instanceof ItemWandCasting ? thirsty(wand) : null;
+            if (thirsty != null) {
+                ItemWandCasting.addRealVis(wand, thirsty, VIS);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Nullable
+    private static Aspect thirsty(ItemStack wand) {
+        return emptiest(Aspect.getPrimalAspects(),
+                aspect -> ItemWandCasting.getVis(wand, aspect), ItemWandCasting.getMaxVis(wand));
     }
 
     /** Аспект с наименьшим запасом, если в него ещё влезает целый вис. */

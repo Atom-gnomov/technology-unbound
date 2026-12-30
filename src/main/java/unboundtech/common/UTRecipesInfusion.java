@@ -53,6 +53,81 @@ public final class UTRecipesInfusion {
                 new ItemStack[]{shard, shard.copy(), shard.copy(), shard.copy()});
     }
 
+    /** Вис-катушка (`materials.md` §3): тигель, как у ткани. */
+    public static thaumcraft.api.crafting.CrucibleRecipe registerVisCoil() {
+        ItemStack coil = IC2Handles.item("crafting", "coil");
+        if (coil.isEmpty()) {
+            UTLog.warn("Vis Coil recipe skipped: IC2 coil not found");
+            return null;
+        }
+        return ThaumcraftApi.addCrucibleRecipe(
+                UTResearch.VIS_COIL,
+                new ItemStack(UTItems.visCoil),
+                coil,
+                new AspectList().add(Aspect.ENERGY, 6).add(Aspect.MAGIC, 6).add(Aspect.METAL, 4));
+    }
+
+    /** Таум-нановолокно (`materials.md` §4): из двух отрезов ткани два отреза нановолокна. */
+    public static InfusionRecipe registerNanoweave() {
+        ItemStack mesh = new ItemStack(UTItems.thaumCarbonMesh);
+        return ThaumcraftApi.addInfusionCraftingRecipe(
+                UTResearch.THAUM_NANOWEAVE,
+                new ItemStack(UTItems.thaumNanoweave, 2),
+                4,
+                new AspectList().add(Aspect.CLOTH, 16).add(Aspect.MECHANISM, 16).add(Aspect.MAGIC, 16),
+                mesh,
+                new ItemStack[]{
+                        mesh.copy(),
+                        new ItemStack(ConfigItems.itemResource, 1, 3),
+                        new ItemStack(UTItems.temperedIngot),
+                        new ItemStack(ConfigItems.itemShard, 1, 6),
+                });
+    }
+
+    /** Квант-пустотная пластина (`materials.md` §5): две за раз, по одному Пустотному Иридию на каждую. */
+    public static InfusionRecipe registerQuantVoidPlate() {
+        ItemStack iridium = IC2Handles.item("crafting", "iridium");
+        if (iridium.isEmpty()) {
+            UTLog.warn("Quant-Void Plate recipe skipped: IC2 iridium plate not found");
+            return null;
+        }
+        return ThaumcraftApi.addInfusionCraftingRecipe(
+                UTResearch.QUANT_VOID_PLATE,
+                new ItemStack(UTItems.quantVoidPlate, 2),
+                8,
+                new AspectList().add(Aspect.VOID, 24).add(Aspect.METAL, 24)
+                        .add(Aspect.ENERGY, 16).add(Aspect.ARMOR, 8),
+                iridium,
+                new ItemStack[]{
+                        new ItemStack(UTItems.voidIridium),
+                        new ItemStack(ConfigItems.itemResource, 1, 16),
+                        new ItemStack(UTItems.voidIridium),
+                        new ItemStack(UTItems.visCrystal),
+                });
+    }
+
+    /** Ихор-квантовая ткань (`materials.md` §6): две за раз. */
+    public static InfusionRecipe registerIchorQuantCloth() {
+        ItemStack iridium = IC2Handles.item("crafting", "iridium");
+        if (iridium.isEmpty() || ConfigItems.itemKamiResource == null) {
+            UTLog.warn("Ichor-Quant Cloth recipe skipped: IC2 iridium plate or ichorcloth not found");
+            return null;
+        }
+        return ThaumcraftApi.addInfusionCraftingRecipe(
+                UTResearch.ICHOR_QUANT_CLOTH,
+                new ItemStack(UTItems.ichorQuantCloth, 2),
+                10,
+                new AspectList().add(Aspect.CLOTH, 32).add(Aspect.MAGIC, 32)
+                        .add(Aspect.ENERGY, 16).add(Aspect.AURA, 16),
+                kami(ItemKamiResource.ICHORCLOTH),
+                new ItemStack[]{
+                        kami(ItemKamiResource.ICHORCLOTH),
+                        new ItemStack(UTItems.thaumNanoweave),
+                        iridium,
+                        new ItemStack(UTItems.visCrystal),
+                });
+    }
+
     /**
      * Флюкс-Аркебуза (`flux_arquebus.md` §6): первый ствол, требующий
      * алтаря. Центр — Флюкс-Револьвер (расходуется), нестабильность 5
@@ -83,7 +158,7 @@ public final class UTRecipesInfusion {
      */
     /** Флюкс-Пулемёт (`flux_machinegun.md` §6). Аркебуза годится и потёртая. */
     public static InfusionRecipe registerFluxMachinegun() {
-        ItemStack mesh = new ItemStack(UTItems.thaumCarbonMesh);
+        ItemStack weave = new ItemStack(UTItems.thaumNanoweave);
         ItemStack circuit = IC2Handles.item("crafting", "advanced_circuit");
         if (circuit.isEmpty()) {
             UTLog.warn("Flux Machinegun recipe skipped: IC2 parts not found");
@@ -99,10 +174,10 @@ public final class UTRecipesInfusion {
                         net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE),
                 new ItemStack[]{
                         new ItemStack(UTItems.voidIridium),
-                        mesh,
+                        weave,
                         circuit,
                         new ItemStack(UTItems.temperedIngot),
-                        mesh.copy(),
+                        weave.copy(),
                 });
         ThaumcraftApi.getCraftingRecipes().add(recipe);
         return recipe;
@@ -135,7 +210,7 @@ public final class UTRecipesInfusion {
      * Фокус Заряда (`techno_foci.md` §6): матрица инфузии, нестабильность
      * 3. Центр по карточке — «пустой фокус ТК», которого в TC4 не
      * существует (второй такой случай после «флюкса конденсатора») —
-     * адаптация: центр — медная катушка IC2, сердце любой машины;
+     * адаптация: центр — Вис-катушка;
      * пьедесталы карточки сохранены.
      */
     /**
@@ -212,11 +287,11 @@ public final class UTRecipesInfusion {
                 new ItemStack(UTItems.colossusHeart),
                 new ItemStack[]{
                         anyCharge(new ItemStack(UTItems.fluxMachinegun)),   // износ тоже в мете
-                        new ItemStack(UTItems.voidIridium),
+                        new ItemStack(UTItems.quantVoidPlate),
                         crystal,
                         new ItemStack(ConfigItems.itemShard, 1, 5),
-                        new ItemStack(UTItems.voidIridium),
-                        new ItemStack(UTItems.thaumCarbonMesh),
+                        new ItemStack(UTItems.quantVoidPlate),
+                        new ItemStack(UTItems.thaumNanoweave),
                 });
     }
 
@@ -247,10 +322,9 @@ public final class UTRecipesInfusion {
     /** §6: меч сохраняет режим, имя и зачарования. */
     @SuppressWarnings("unchecked")
     public static InfusionRecipe registerIchorIridiumBlade() {
-        ItemStack iridium = IC2Handles.item("crafting", "iridium");
-        if (iridium.isEmpty() || ConfigItems.itemKamiResource == null
+        if (ConfigItems.itemKamiResource == null
                 || ConfigItems.itemIchorSwordAdv == null) {
-            UTLog.warn("Ichor-Iridium Blade recipe skipped: IC2 iridium plate or ichor sword not found");
+            UTLog.warn("Ichor-Iridium Blade recipe skipped: ichor sword not found");
             return null;
         }
         InfusionRecipe recipe = new unboundtech.common.crafting.RecipeBlade(
@@ -262,10 +336,10 @@ public final class UTRecipesInfusion {
                 new ItemStack(ConfigItems.itemIchorSwordAdv),
                 new ItemStack[]{
                         new ItemStack(UTItems.colossusHeart),
-                        new ItemStack(UTItems.voidIridium),
-                        iridium,
+                        new ItemStack(UTItems.quantVoidPlate),
+                        new ItemStack(UTItems.ichorQuantCloth),
                         new ItemStack(ConfigItems.itemShard, 1, 5),
-                        new ItemStack(UTItems.voidIridium),
+                        new ItemStack(UTItems.quantVoidPlate),
                         kami(ItemKamiResource.ICHOR),
                 });
         ThaumcraftApi.getCraftingRecipes().add(recipe);
@@ -283,7 +357,7 @@ public final class UTRecipesInfusion {
                 new ItemStack[]{
                         new ItemStack(UTItems.voidIridium),
                         new ItemStack(ConfigItems.itemWandRod, 1, 2),
-                        new ItemStack(UTItems.thaumCarbonMesh),
+                        new ItemStack(UTItems.thaumNanoweave),
                         new ItemStack(UTItems.voidIridium),
                         new ItemStack(ConfigItems.itemShard, 1, 0),
                 });
@@ -370,11 +444,6 @@ public final class UTRecipesInfusion {
      * (ItemBaubleBlanks мета 2), нестабильность 5.
      */
     public static InfusionRecipe registerTeslaGirdle() {
-        ItemStack coil = IC2Handles.item("crafting", "coil");
-        if (coil.isEmpty()) {
-            UTLog.warn("Tesla Girdle recipe skipped: IC2 coil not found");
-            return null;
-        }
         // §6: ЛапПак или энергокристалл — подменять их инготом нельзя,
         // иначе рецепт теряет смысл (вердикт скептика)
         ItemStack battery = anyCharge(IC2Handles.item("lappack"));
@@ -393,9 +462,9 @@ public final class UTRecipesInfusion {
                         .add(Aspect.MECHANISM, 20).add(Aspect.AIR, 16),
                 new ItemStack(ConfigItems.itemBaubleBlanks, 1, 2),
                 new ItemStack[]{
-                        coil,
+                        new ItemStack(UTItems.visCoil),
                         new ItemStack(ConfigItems.itemShard, 1, 0),
-                        IC2Handles.withCount(coil, 1),
+                        new ItemStack(UTItems.visCoil),
                         new ItemStack(UTItems.temperedIngot),
                         battery,
                 });
@@ -444,14 +513,14 @@ public final class UTRecipesInfusion {
                                             ItemStack lead, net.minecraft.item.Item armour,
                                             ItemStack special) {
         ItemStack voidMetal = new ItemStack(ConfigItems.itemResource, 1, 16);
-        ItemStack mesh = new ItemStack(UTItems.thaumCarbonMesh);
+        ItemStack weave = new ItemStack(UTItems.thaumNanoweave);
         return armourInfusion(UTResearch.NANO_THAUM_ARMOR, result, 6,
                 new AspectList().add(Aspect.MAGIC, 32).add(Aspect.MECHANISM, 24)
                         .add(Aspect.ARMOR, 24).add(Aspect.ENERGY, 16).add(Aspect.METAL, 16),
                 nano,
-                anyCharge(new ItemStack(armour)), voidMetal, mesh,
+                anyCharge(new ItemStack(armour)), voidMetal, weave,
                 new ItemStack(UTItems.visCrystal),
-                special.copy(), voidMetal.copy(), mesh.copy(), lead.copy());
+                special.copy(), voidMetal.copy(), weave.copy(), lead.copy());
     }
 
     /** Квантовый костюм IC2: шлем, нагрудник, поножи, ботинки; null, если чего-то нет. */
@@ -498,11 +567,11 @@ public final class UTRecipesInfusion {
                             .add(Aspect.ARMOR, 32).add(Aspect.METAL, 24),
                     suit[i],
                     anyCharge(new ItemStack(voidArmour[i])),
-                    new ItemStack(UTItems.voidIridium),
+                    new ItemStack(UTItems.quantVoidPlate),
                     anyCharge(new ItemStack(nanoThaumPart(i))),
                     lead.copy(),
                     new ItemStack(ConfigItems.itemEldritchObject, 1, 0),
-                    new ItemStack(UTItems.voidIridium),
+                    new ItemStack(UTItems.quantVoidPlate),
                     new ItemStack(ConfigItems.itemResource, 1, 16),
                     lead.copy());
         }
@@ -526,9 +595,9 @@ public final class UTRecipesInfusion {
                     new AspectList().add(Aspect.MAGIC, 64).add(Aspect.AURA, 48)
                             .add(Aspect.ARMOR, 32).add(Aspect.GREED, 24),
                     suit[i],
-                    kami(ItemKamiResource.ICHORCLOTH), kami(ItemKamiResource.ICHORIUM),
+                    new ItemStack(UTItems.ichorQuantCloth), kami(ItemKamiResource.ICHORIUM),
                     kami(ItemKamiResource.NETHER_SHARD), lead.copy(),
-                    kami(ItemKamiResource.ICHORCLOTH), kami(ItemKamiResource.ICHORIUM),
+                    new ItemStack(UTItems.ichorQuantCloth), kami(ItemKamiResource.ICHORIUM),
                     kami(ItemKamiResource.ENDER_SHARD), anyCharge(new ItemStack(nanoThaumPart(i))));
         }
         return recipes;
@@ -544,9 +613,9 @@ public final class UTRecipesInfusion {
                     new AspectList().add(Aspect.MAGIC, 45).add(Aspect.AURA, 34)
                             .add(Aspect.ARMOR, 22).add(Aspect.GREED, 17),
                     anyCharge(new ItemStack(sources[i])),
-                    kami(ItemKamiResource.ICHORCLOTH), kami(ItemKamiResource.ICHORIUM),
+                    new ItemStack(UTItems.ichorQuantCloth), kami(ItemKamiResource.ICHORIUM),
                     kami(ItemKamiResource.NETHER_SHARD),
-                    kami(ItemKamiResource.ICHORCLOTH), kami(ItemKamiResource.ICHORIUM),
+                    new ItemStack(UTItems.ichorQuantCloth), kami(ItemKamiResource.ICHORIUM),
                     kami(ItemKamiResource.ENDER_SHARD));
         }
         return recipes;
@@ -588,18 +657,13 @@ public final class UTRecipesInfusion {
     }
 
     public static InfusionRecipe registerFocusCharge() {
-        ItemStack coil = IC2Handles.item("crafting", "coil");
-        if (coil.isEmpty()) {
-            UTLog.warn("Focus Charge recipe skipped: IC2 coil not found");
-            return null;
-        }
         return ThaumcraftApi.addInfusionCraftingRecipe(
                 UTResearch.FOCUS_CHARGE,
                 new ItemStack(UTItems.focusCharge),
                 3,
                 new AspectList().add(Aspect.MAGIC, 24).add(Aspect.ENERGY, 20)
                         .add(Aspect.MECHANISM, 16),
-                coil,
+                new ItemStack(UTItems.visCoil),
                 new ItemStack[]{
                         new ItemStack(ConfigItems.itemShard, 1, 4),
                         new ItemStack(UTItems.temperedIngot),

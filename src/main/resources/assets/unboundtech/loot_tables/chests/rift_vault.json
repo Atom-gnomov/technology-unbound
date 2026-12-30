@@ -49,6 +49,12 @@
             }
           ],
           "entryName": "crafting_4"
+        },
+        {
+          "type": "item",
+          "name": "unboundtech:quant_void_plate",
+          "weight": 1,
+          "entryName": "quant_void_plate"
         }
       ]
     },
