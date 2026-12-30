@@ -1268,7 +1268,8 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.OUTER_MIND.4"),
                         new ResearchPage("unboundtech.research_page.OUTER_MIND.5"),
                         new ResearchPage("unboundtech.research_page.OUTER_MIND.6"),
-                        new ResearchPage("unboundtech.research_page.OUTER_MIND.7"))
+                        new ResearchPage("unboundtech.research_page.OUTER_MIND.7"),
+                        new ResearchPage("unboundtech.research_page.OUTER_MIND.8"))
                 .registerResearchItem();
     }
 
@@ -1349,6 +1350,9 @@ public final class UTResearch {
     /** Знания Механистов даром не даются: поздние открытия приносят Искажение (решение владельца). */
     private static void registerWarp() {
         warp(VOID_IRIDIUM, 1);
+        warp(SINGULATOR, 1);
+        warp(NANO_THAUM_ARMOR, 1);
+        warp(MECHANIST_MORTAR, 1);
         warp(FLUX_MACHINEGUN, 1);
         warp(QUANT_VOID_PLATE, 1);
         warp(ICHOR_QUANT_CLOTH, 1);
@@ -1361,6 +1365,26 @@ public final class UTResearch {
         warp(UNTHINKABLE, 2);
         if (unboundtech.module.UTModule.RADIATION.isEnabled()) {
             warp(OUTER_MIND, 1);
+        }
+    }
+
+    /** Записи T4 и T5, в которые Внешний Разум дописал последнюю страницу. */
+    private static final String[] WHISPERS = {
+            VOID_IRIDIUM, SINGULATOR, NANO_THAUM_ARMOR, QUANT_VOID_PLATE, CARTRIDGE_PRESS,
+            TRANSMUTATION_TEMPLATES, FLUX_MACHINEGUN, MECHANIST_MORTAR, DISINTEGRATOR,
+            ASPECT_SYNTHESIZER, ICHOR_IRIDIUM_BLADE, IRIDIUM_WAND_ROD, QUANT_VOID_ARMOR,
+            QUANT_ICHOR_ARMOR, MACHINE_MUTATION};
+
+    /** Звать последним: аддоны тоже дописывают страницы, а эта должна замыкать запись. */
+    public static void registerWhispers() {
+        for (String key : WHISPERS) {
+            ResearchItem entry = thaumcraft.api.research.ResearchCategories.getResearch(key);
+            if (entry == null || entry.getPages() == null) {
+                continue;   // записи аддонов без самого аддона нет
+            }
+            ResearchPage[] pages = java.util.Arrays.copyOf(entry.getPages(), entry.getPages().length + 1);
+            pages[pages.length - 1] = new ResearchPage("unboundtech.research_page." + key + ".w");
+            entry.setPages(pages);
         }
     }
 

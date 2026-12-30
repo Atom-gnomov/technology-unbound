@@ -39,4 +39,33 @@ public class ResearchLayoutTest {
             }
         }
     }
+
+    /** Страница без строки в языковом файле показывает игроку голый ключ. */
+    @Test
+    public void everyPageHasText() throws Exception {
+        String source = read("src/main/java/unboundtech/research/UTResearch.java");
+        java.util.Set<String> keys = new java.util.TreeSet<>();
+        Matcher page = Pattern.compile("\"(unboundtech\\.research_page\\.\\w+\\.\\w+)\"").matcher(source);
+        while (page.find()) {
+            keys.add(page.group(1));
+        }
+        Matcher list = Pattern.compile("WHISPERS = \\{(.*?)\\}", Pattern.DOTALL).matcher(source);
+        assertTrue(list.find());
+        for (String name : list.group(1).trim().split("\\s*,\\s*")) {
+            Matcher value = Pattern.compile("String " + name + " =\\s*\"(\\w+)\"").matcher(source);
+            assertTrue(name, value.find());
+            keys.add("unboundtech.research_page." + value.group(1) + ".w");
+        }
+        assertTrue(keys.size() > 150);
+        for (String lang : new String[]{"ru_ru", "en_us"}) {
+            String text = "\n" + read("src/main/resources/assets/unboundtech/lang/" + lang + ".lang");
+            for (String key : keys) {
+                assertTrue(lang + ": нет " + key, text.contains("\n" + key + "="));
+            }
+        }
+    }
+
+    private static String read(String path) throws Exception {
+        return new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
+    }
 }

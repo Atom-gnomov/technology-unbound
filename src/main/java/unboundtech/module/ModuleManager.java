@@ -98,6 +98,7 @@ public final class ModuleManager {
         UTResearch.registerCrossing();
         unboundtech.common.UTRecipesGoggles.register();
         UTResearch.registerGoggles();
+        UTResearch.registerWhispers();
     }
 
     public static String enabledSummary() {
