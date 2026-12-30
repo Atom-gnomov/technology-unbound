@@ -1,0 +1,8 @@
+{
+  "parent": "block/outer_stairs",
+  "textures": {
+    "bottom": "unboundtech:blocks/scorched_stone_0",
+    "top": "unboundtech:blocks/scorched_stone_0",
+    "side": "unboundtech:blocks/scorched_stone_0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "unboundtech:blocks/dead_trunk_top",
+    "side": "unboundtech:blocks/dead_trunk"
+  }
+}

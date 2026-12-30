@@ -34,6 +34,10 @@ public class UnboundTech {
     public static final String NAME = "Unbound Technology";
     public static final String VERSION = "0.3.2";
 
+    static {
+        net.minecraftforge.fluids.FluidRegistry.enableUniversalBucket();   // Forge ждёт этого до preInit
+    }
+
     @Mod.Instance(MODID)
     public static UnboundTech instance;
 
@@ -56,6 +60,9 @@ public class UnboundTech {
         unboundtech.common.world.WorldGenRift rifts = new unboundtech.common.world.WorldGenRift();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(rifts, 200);
         MinecraftForge.TERRAIN_GEN_BUS.register(rifts);
+        MinecraftForge.TERRAIN_GEN_BUS.register(new unboundtech.common.world.WastesLayer.Hook());
+        net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(
+                new unboundtech.common.world.WorldGenRottingCrater(), 210);
         MinecraftForge.EVENT_BUS.register(rifts);   // осмотр для КПК идёт по тикам мира
         MinecraftForge.EVENT_BUS.register(new unboundtech.common.entities.ArtisanAlarm());
         unboundtech.common.rift.RiftLoot.register();

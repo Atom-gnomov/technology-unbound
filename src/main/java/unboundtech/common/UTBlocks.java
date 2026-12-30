@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
@@ -82,6 +83,23 @@ public final class UTBlocks {
      * Линию вписать забыли, и в игре их не было вовсе.
      */
     private static final List<Block> ALL = new ArrayList<>();
+
+    /** Гниющие Пустоши. */
+    public static Block ashenDirt;
+    public static Block scorchedStone;
+    public static Block ashLayer;
+    public static Block slagBlock;
+    public static Block ashBrick;
+    public static Block radCrust;
+    public static Block contaminatedWater;
+    public static Block deadGrass;
+    public static Block radBloom;
+    public static Block tendrilVine;
+    public static Block bloatcap;
+    public static Block deadTrunk;
+    public static Block scorchedStairs;
+    public static Block scorchedSlab;
+    public static Block scorchedSlabDouble;
 
     public static Block aethericEngine;
     public static Block fluxCondenser;
@@ -189,6 +207,21 @@ public final class UTBlocks {
         riftBelt = make(new BlockRiftBelt(), "rift_belt");
         riftVent = make(new BlockRiftTrap(TileRiftVent::new), "rift_vent");
         riftPress = make(new BlockRiftTrap(TileRiftPress::new), "rift_press");
+        ashenDirt = make(new unboundtech.common.blocks.wasteland.BlockAshenDirt(), "ashen_dirt");
+        scorchedStone = make(waste(Material.ROCK, SoundType.STONE, 1.5F, 10.0F), "scorched_stone");
+        ashLayer = make(new unboundtech.common.blocks.wasteland.BlockAshLayer(), "ash_layer");
+        slagBlock = make(waste(Material.ROCK, SoundType.METAL, 2.5F, 10.0F), "slag_block");
+        ashBrick = make(waste(Material.ROCK, SoundType.STONE, 2.0F, 10.0F), "ash_brick");
+        radCrust = make(new unboundtech.common.blocks.wasteland.BlockRadCrust(), "rad_crust");
+        contaminatedWater = make(new unboundtech.common.blocks.wasteland.BlockContaminatedWater(), "contaminated_water");
+        deadGrass = make(new unboundtech.common.blocks.wasteland.BlockWastePlant(true), "dead_grass");
+        radBloom = make(new unboundtech.common.blocks.wasteland.BlockWastePlant(false).setLightLevel(7.0F / 15.0F), "rad_bloom");
+        tendrilVine = make(new unboundtech.common.blocks.wasteland.BlockTendrilVine(), "tendril_vine");
+        bloatcap = make(new unboundtech.common.blocks.wasteland.BlockBloatcap(), "bloatcap");
+        deadTrunk = make(new unboundtech.common.blocks.wasteland.BlockDeadTrunk(), "dead_trunk");
+        scorchedStairs = make(new unboundtech.common.blocks.wasteland.BlockWasteStairs(scorchedStone.getDefaultState()), "scorched_stairs");
+        scorchedSlab = make(new unboundtech.common.blocks.wasteland.BlockScorchedSlab(), "scorched_slab");
+        scorchedSlabDouble = make(new unboundtech.common.blocks.wasteland.BlockScorchedSlab.Pair(), "scorched_slab_double");
         riftLeak = make(new BlockRiftTrap(unboundtech.common.tiles.TileRiftLeak::new), "rift_leak");
         riftLitter = make(new unboundtech.common.blocks.BlockRiftDebris(false), "rift_litter");
         riftHanging = make(new unboundtech.common.blocks.BlockRiftDebris(true), "rift_hanging");
@@ -256,8 +289,20 @@ public final class UTBlocks {
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
         for (Block block : all()) {
-            event.getRegistry().register(itemBlock(block));
+            if (!itemless(block)) {
+                event.getRegistry().register(itemBlock(block));
+            }
         }
+        net.minecraftforge.oredict.OreDictionary.registerOre("logWood", deadTrunk);
+    }
+
+    private static Block waste(Material material, SoundType sound, float hard, float tough) {
+        return new unboundtech.common.blocks.wasteland.BlockWaste(material, net.minecraft.block.material.MapColor.GRAY, sound, "pickaxe", hard, tough);
+    }
+
+    /** Жидкость носят в ведре, а двойная плита рассыпается на одинарные: своих предметов у них нет. */
+    public static boolean itemless(Block block) {
+        return block == contaminatedWater || block == scorchedSlabDouble;
     }
 
     private static Block make(Block block, String name) {
@@ -278,6 +323,9 @@ public final class UTBlocks {
                 : block == aspectSynthesizer ? new unboundtech.common.blocks.ItemBlockOnePerChunk(block,
                         unboundtech.common.tiles.TileAspectSynthesizer.class,
                         "unboundtech.synthesizer.one_per_chunk")
+                : block == ashLayer ? new net.minecraft.item.ItemSnow(block)
+                : block == scorchedSlab ? new net.minecraft.item.ItemSlab(block,
+                        (net.minecraft.block.BlockSlab) scorchedSlab, (net.minecraft.block.BlockSlab) scorchedSlabDouble)
                 : new ItemBlock(block);
         item.setRegistryName(block.getRegistryName());
         return item;

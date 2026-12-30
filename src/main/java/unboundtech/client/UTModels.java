@@ -126,6 +126,13 @@ public final class UTModels {
                 .registerEntityRenderingHandler(
                         unboundtech.common.entities.EntityRadSpit.class,
                         RenderRadSpit::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(unboundtech.common.entities.EntitySporeSac.class,
+                        manager -> new net.minecraft.client.renderer.entity.RenderSnowball<>(manager, UTItems.sporeSac,
+                                net.minecraft.client.Minecraft.getMinecraft().getRenderItem()));
+        ModelLoader.setCustomStateMapper(UTBlocks.contaminatedWater,
+                new net.minecraft.client.renderer.block.statemap.StateMap.Builder()
+                        .ignore(net.minecraftforge.fluids.BlockFluidBase.LEVEL).build());
         TESRAwakeningPedestal.register();
         TESRRiftPress.register();
         UTItems.colossusHeart.setTileEntityItemStackRenderer(new RenderColossusHeart());
@@ -146,6 +153,9 @@ public final class UTModels {
                 new RenderFluxMachinegun());
         UTItems.disintegrator.setTileEntityItemStackRenderer(new RenderDisintegrator());
         for (Block block : UTBlocks.all()) {
+            if (UTBlocks.itemless(block)) {
+                continue;
+            }
             Item item = Item.getItemFromBlock(block);
             if (block == UTBlocks.riftEmblem) {
                 for (unboundtech.common.rift.RiftKind kind : unboundtech.common.rift.RiftKind.values()) {

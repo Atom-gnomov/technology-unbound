@@ -56,6 +56,8 @@ public final class IC2Recipes {
         for (int i = 0; i < infusedOres.length; i++) {
             added += macerate(infusedOres[i], TCItems.shard(i, 3));
         }
+        added += macerateStack(new ItemStack(unboundtech.common.UTBlocks.slagBlock),
+                IC2Handles.item("dust", "small_iron"));
         // Осколок -> 2 пыли; синтетический даёт только кварц, иначе осколки
         // размножались бы без конца (ore_processing.md §3).
         for (int i = 0; i < 6; i++) {

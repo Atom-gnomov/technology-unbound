@@ -179,7 +179,9 @@ public final class Mutation {
         if (body.world.isRemote || !is(body)) {
             return;
         }
-        RadStorm.of(body.world).fallen(body.getUniqueID());
+        if (!RadStorm.of(body.world).fallen(body.getUniqueID())) {
+            Wastes.slain(body, event.getSource().getTrueSource());
+        }
         if (!body.isInLava()) {
             RadClouds.add(body.world, body.getPositionVector(), RadRules.CLOUD_RADIUS, RadRules.CLOUD);
         }
@@ -235,6 +237,12 @@ public final class Mutation {
                 this.body.extinguish();
             }
             if (this.body.ticksExisted % 20 != 0 || RadStorm.active(this.body.world)) {
+                return;
+            }
+            if (Wastes.at(this.body)) {   // там гроза не кончается, зато без игроков держать их незачем
+                if (this.body.world.getClosestPlayerToEntity(this.body, RadRules.WASTE_FORGET) == null) {
+                    this.body.setDead();
+                }
                 return;
             }
             if (this.body.getHealth() > 1.0F) {

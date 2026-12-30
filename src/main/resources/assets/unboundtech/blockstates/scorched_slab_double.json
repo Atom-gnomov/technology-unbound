@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "plain=true": {
+      "model": "unboundtech:scorched_stone_0"
+    },
+    "plain=false": {
+      "model": "unboundtech:scorched_stone_0"
+    }
+  }
+}

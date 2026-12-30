@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "unboundtech:ash_layer_2"
+    },
+    "layers=2": {
+      "model": "unboundtech:ash_layer_4"
+    },
+    "layers=3": {
+      "model": "unboundtech:ash_layer_6"
+    },
+    "layers=4": {
+      "model": "unboundtech:ash_layer_8"
+    },
+    "layers=5": {
+      "model": "unboundtech:ash_layer_10"
+    },
+    "layers=6": {
+      "model": "unboundtech:ash_layer_12"
+    },
+    "layers=7": {
+      "model": "unboundtech:ash_layer_14"
+    },
+    "layers=8": {
+      "model": "unboundtech:ash_layer_16"
+    }
+  }
+}

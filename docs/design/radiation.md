@@ -4,7 +4,7 @@
 |---|---|
 | **Тип** | погодное событие, мутация обычных мобов, предмет |
 | **Тир** | T1–T5, растёт вместе с исследованиями |
-| **Статус** | этапы 1 и 2 сделаны; биома с кратером и записей в книге ещё нет |
+| **Статус** | этапы 1–3 сделаны (биом — `rotting_wastes.md`); грязного алюментума и записей в книге ещё нет |
 | **Классы** | `common.radiation.*`, `common.entities.EntityRadTentacle`, `EntityRadSpit`, `common.items.ItemGlowingFlesh`, `client.RadView`, `client.LayerMutation` |
 | **Исходный дизайн** | репо порта: `docs/design/04_systems/radiation.md`, `05_objects/rad_*.md` |
 

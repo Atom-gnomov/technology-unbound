@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "unboundtech:dead_trunk"
+    },
+    "axis=z": {
+      "model": "unboundtech:dead_trunk",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "unboundtech:dead_trunk",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,6 +1,7 @@
 package unboundtech.common.tiles;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
@@ -15,8 +16,33 @@ public class TileRiftLeak extends TileEntity implements ITickable {
 
     private static final int EVERY = 20;
     private static final double REACH = 4.0;
+    /** Реактор Гниющего Кратера расколот целиком: бьёт вдвое дальше и держится до двух минут. */
+    private static final double SPLIT_REACH = 8.0;
+    private static final int SPLIT_CAP = 2_400;
     private static final int DOSE = 60;
     private static final int CAP = 400;
+
+    private boolean split;
+
+    public void split() {
+        this.split = true;
+        this.markDirty();
+    }
+
+    @Override
+    public void readFromNBT(NBTTagCompound tag) {
+        super.readFromNBT(tag);
+        this.split = tag.getBoolean("Split");
+    }
+
+    @Override
+    public NBTTagCompound writeToNBT(NBTTagCompound tag) {
+        super.writeToNBT(tag);
+        if (this.split) {
+            tag.setBoolean("Split", true);
+        }
+        return tag;
+    }
 
     @Override
     public void update() {
@@ -36,12 +62,13 @@ public class TileRiftLeak extends TileEntity implements ITickable {
         if (this.world.getTotalWorldTime() % EVERY != 0) {
             return;
         }
+        double reach = this.split ? SPLIT_REACH : REACH;
         for (EntityPlayer player : this.world.getEntitiesWithinAABB(EntityPlayer.class,
-                new AxisAlignedBB(this.pos).grow(REACH))) {
-            if (player.getDistanceSq(crack.x, crack.y, crack.z) <= REACH * REACH
+                new AxisAlignedBB(this.pos).grow(reach))) {
+            if (player.getDistanceSq(crack.x, crack.y, crack.z) <= reach * reach
                     && this.world.rayTraceBlocks(crack, player.getPositionEyes(1.0F), false, true, false)
                     == null) {
-                Radiation.expose(player, DOSE, CAP);
+                Radiation.expose(player, DOSE, this.split ? SPLIT_CAP : CAP);
             }
         }
     }

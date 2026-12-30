@@ -221,7 +221,7 @@ public class EntityRadTentacle extends EntityLiving implements IMob {
         if (this.getHealth() <= 0.0F) {
             return;
         }
-        this.lonely = RadStorm.active(this.world) ? 0 : this.lonely + 1;
+        this.lonely = RadStorm.active(this.world) || unboundtech.common.radiation.Wastes.at(this) ? 0 : this.lonely + 1;
         if (this.lonely > TentacleRules.LINGER && !this.sinking()) {
             this.dataManager.set(SINKING, true);
             this.playSound(UTSounds.tentacleGrow, 1.5F, 0.8F);

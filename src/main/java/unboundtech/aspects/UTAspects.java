@@ -78,6 +78,45 @@ public final class UTAspects {
                         .add(thaumcraft.api.aspects.Aspect.ENERGY, 3)
                         .add(thaumcraft.api.aspects.Aspect.LIGHT, 2));
         registered++;
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.ashenDirt), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.EARTH, 2)
+                .add(thaumcraft.api.aspects.Aspect.ENTROPY, 2));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.scorchedStone), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.EARTH, 3)
+                .add(thaumcraft.api.aspects.Aspect.FIRE, 2)
+                .add(thaumcraft.api.aspects.Aspect.ENTROPY, 2));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.ashLayer), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.ENTROPY, 2)
+                .add(thaumcraft.api.aspects.Aspect.FIRE, 1));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.slagBlock), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.METAL, 2)
+                .add(thaumcraft.api.aspects.Aspect.EARTH, 2)
+                .add(thaumcraft.api.aspects.Aspect.ENTROPY, 1));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.radCrust), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.POISON, 4)
+                .add(thaumcraft.api.aspects.Aspect.ENERGY, 3)
+                .add(thaumcraft.api.aspects.Aspect.ENTROPY, 2)
+                .add(thaumcraft.api.aspects.Aspect.LIGHT, 1));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.deadGrass), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.PLANT, 1)
+                .add(thaumcraft.api.aspects.Aspect.ENTROPY, 2));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.radBloom), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.PLANT, 1)
+                .add(thaumcraft.api.aspects.Aspect.POISON, 2)
+                .add(thaumcraft.api.aspects.Aspect.LIGHT, 1));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.tendrilVine), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.PLANT, 2)
+                .add(thaumcraft.api.aspects.Aspect.POISON, 2));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.bloatcap), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.PLANT, 3)
+                .add(thaumcraft.api.aspects.Aspect.POISON, 4)
+                .add(thaumcraft.api.aspects.Aspect.AIR, 1));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.deadTrunk), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.TREE, 3)
+                .add(thaumcraft.api.aspects.Aspect.ENTROPY, 2));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTItems.sporeSac), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.PLANT, 2).add(thaumcraft.api.aspects.Aspect.POISON, 4).add(thaumcraft.api.aspects.Aspect.AIR, 1));
+        registered += 11;
         UTLog.info("Object aspects derived by formula: {}", registered);
     }
 

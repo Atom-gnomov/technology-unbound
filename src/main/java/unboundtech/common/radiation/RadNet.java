@@ -27,6 +27,7 @@ public final class RadNet {
     public static void register() {
         NET.registerMessage(OnMark.class, Mark.class, 0, Side.CLIENT);
         NET.registerMessage(OnStorm.class, Storm.class, 1, Side.CLIENT);
+        NET.registerMessage(OnLand.class, Land.class, 2, Side.CLIENT);
     }
 
     static void mutated(Entity body) {
@@ -42,6 +43,53 @@ public final class RadNet {
         for (EntityPlayer player : world.playerEntities) {
             NET.sendTo(new Storm((int) storm.left(world), at != null && RadStorm.heard(player, at) ? at : null,
                     storm.waveLeft(), storm.rooted()), (EntityPlayerMP) player);
+        }
+    }
+
+    static void wastes(EntityPlayerMP player, int left, BlockPos crater) {
+        NET.sendTo(new Land(left, crater), player);
+    }
+
+    /** Игрок в Гниющих Пустошах: сколько мутантов до Щупальца и где Кратер. */
+    public static final class Land implements IMessage {
+        private int left;
+        private BlockPos crater;
+
+        public Land() {
+        }
+
+        private Land(int left, BlockPos crater) {
+            this.left = left;
+            this.crater = crater;
+        }
+
+        @Override
+        public void fromBytes(ByteBuf buf) {
+            this.left = buf.readUnsignedByte();
+            this.crater = buf.readBoolean() ? BlockPos.fromLong(buf.readLong()) : null;
+        }
+
+        @Override
+        public void toBytes(ByteBuf buf) {
+            buf.writeByte(this.left);
+            buf.writeBoolean(this.crater != null);
+            if (this.crater != null) {
+                buf.writeLong(this.crater.toLong());
+            }
+        }
+    }
+
+    public static final class OnLand implements IMessageHandler<Land, IMessage> {
+        @Override
+        public IMessage onMessage(Land message, MessageContext ctx) {
+            show(message);
+            return null;
+        }
+
+        @SideOnly(Side.CLIENT)
+        private static void show(Land message) {
+            Minecraft.getMinecraft().addScheduledTask(() ->
+                    unboundtech.client.RadView.wastes(message.left, message.crater));
         }
     }
 

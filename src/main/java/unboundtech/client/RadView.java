@@ -1,6 +1,7 @@
 package unboundtech.client;
 
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.multiplayer.WorldClient;
@@ -14,12 +15,14 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.MobEffects;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import net.minecraftforge.client.IRenderHandler;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -33,9 +36,11 @@ import net.minecraftforge.fml.relauncher.Side;
 import org.lwjgl.opengl.GL11;
 import unboundtech.UnboundTech;
 import unboundtech.common.UTSounds;
+import unboundtech.common.UTBlocks;
 import unboundtech.common.radiation.Mutation;
 import unboundtech.common.radiation.RadRules;
 import unboundtech.common.radiation.Radiation;
+import unboundtech.common.world.BiomeRottingWastes;
 
 /** Рад-гроза на экране: жёлтое небо, зелёный дождь, треск счётчика и столб над очагом. */
 @Mod.EventBusSubscriber(modid = UnboundTech.MODID, value = Side.CLIENT)
@@ -43,6 +48,7 @@ public final class RadView {
 
     private static final ResourceLocation RAIN =
             new ResourceLocation(UnboundTech.MODID, "textures/environment/rad_rain.png");
+    private static final ResourceLocation PLAIN = new ResourceLocation("textures/environment/rain.png");
     private static final float[] BEAM = {0.45F, 1.0F, 0.2F};
     private static final Random RANDOM = new Random();
 
@@ -54,6 +60,12 @@ public final class RadView {
     private static float shown;
     private static float before;
     private static int clock;
+    /** Насколько игрок в Гниющих Пустошах, от 0 до 1. */
+    private static float waste;
+    private static float wasteBefore;
+    private static float wasteGoal;
+    private static int need = -1;
+    private static BlockPos crater;
     private static boolean layered;
 
     private RadView() {
@@ -64,6 +76,34 @@ public final class RadView {
         focus = at;
         wave = mutants;
         rooted = tentacle;
+    }
+
+    public static void wastes(int mutants, BlockPos at) {
+        need = mutants;
+        crater = at;
+    }
+
+    public static boolean goggles() {
+        return RiftLight.goggles();
+    }
+
+    private static boolean wasteland(World world, BlockPos at) {
+        return world.getBiome(at) == BiomeRottingWastes.ONE;
+    }
+
+    private static float wasteland(float partialTicks) {
+        return wasteBefore + (waste - wasteBefore) * partialTicks;
+    }
+
+    /** Доля Пустошей вокруг: у края небо желтеет постепенно, а не по черте биома. */
+    private static float share(Minecraft mc) {
+        int found = 0;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                found += wasteland(mc.world, new BlockPos(mc.player.posX + dx * 8, 64.0, mc.player.posZ + dz * 8)) ? 1 : 0;
+            }
+        }
+        return Math.min(1.0F, found / 18.0F);
     }
 
     public static void mark(int id) {
@@ -85,6 +125,10 @@ public final class RadView {
             focus = null;
             shown = 0.0F;
             before = 0.0F;
+            waste = 0.0F;
+            wasteBefore = 0.0F;
+            wasteGoal = 0.0F;
+            need = -1;
         }
     }
 
@@ -106,18 +150,33 @@ public final class RadView {
         left = Math.max(0, left - 1);
         before = shown;
         shown += MathHelper.clamp(RadRules.strength(left) - shown, -0.02F, 0.02F);
-        boolean on = shown > 0.01F;
+        if (clock % 10 == 0) {
+            wasteGoal = share(mc);
+        }
+        wasteBefore = waste;
+        waste += MathHelper.clamp(wasteGoal - waste, -0.02F, 0.02F);
+        float power = Math.max(shown, waste);
+        boolean on = power > 0.01F;
         mc.world.provider.setWeatherRenderer(swap(mc.world.provider.getWeatherRenderer(), Rain.ONE, on));
         mc.world.provider.setSkyRenderer(swap(mc.world.provider.getSkyRenderer(), Sky.ONE,
-                on && mc.world.getRainStrength(1.0F) > 0.95F));
+                shown > 0.01F && mc.world.getRainStrength(1.0F) > 0.95F || waste > 0.5F));
         if (on) {
             boolean open = Radiation.open(mc.player);
-            if (RANDOM.nextFloat() < shown * (open ? 0.45F : 0.09F)) {
+            if (RANDOM.nextFloat() < power * (open ? 0.45F : 0.09F)) {
                 mc.world.playSound(mc.player.posX, mc.player.posY, mc.player.posZ, UTSounds.geigerClick,
                         SoundCategory.WEATHER, open ? 0.55F : 0.12F, 0.9F + RANDOM.nextFloat() * 0.25F, false);
             }
+            if (waste > 0.5F && open && mc.world.getRainStrength(1.0F) < 0.2F && RANDOM.nextInt(9) == 0) {
+                mc.world.playSound(mc.player.posX + RANDOM.nextInt(9) - 4, mc.player.posY, mc.player.posZ
+                        + RANDOM.nextInt(9) - 4, SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.12F, 0.9F, false);
+            }
             splash(mc);
         }
+    }
+
+    /** Льёт ли над этим столбцом зелёный дождь. */
+    private static boolean pours(World world, BlockPos at) {
+        return shown > 0.01F || wasteland(world, at);
     }
 
     /** Ставит наш обработчик на свободное место и снимает только свой. */
@@ -135,7 +194,13 @@ public final class RadView {
         for (int i = 0; i < 5; i++) {
             BlockPos at = mc.world.getPrecipitationHeight(new BlockPos(mc.player.posX + RANDOM.nextInt(17) - 8, 0,
                     mc.player.posZ + RANDOM.nextInt(17) - 8));
-            if (Math.abs(at.getY() - mc.player.posY) < 10.0) {
+            if (i < 2 && wasteland(mc.world, at)) {   // пепел сыплется и без дождя
+                mc.world.spawnParticle(EnumParticleTypes.FALLING_DUST, at.getX() + RANDOM.nextDouble(),
+                        Math.max(at.getY() + 1.0, mc.player.posY + 1.0 + RANDOM.nextDouble() * 7.0),
+                        at.getZ() + RANDOM.nextDouble(), 0.0, 0.0, 0.0,
+                        Block.getStateId(UTBlocks.ashLayer.getDefaultState()));
+            }
+            if (Math.abs(at.getY() - mc.player.posY) < 10.0 && pours(mc.world, at)) {
                 mc.world.spawnParticle(EnumParticleTypes.REDSTONE, at.getX() + RANDOM.nextDouble(), at.getY() + 0.1,
                         at.getZ() + RANDOM.nextDouble(), 0.4, 0.9, 0.15);
             }
@@ -145,22 +210,35 @@ public final class RadView {
     @SubscribeEvent
     public static void onFogColour(EntityViewRenderEvent.FogColors event) {
         float power = strength((float) event.getRenderPartialTicks()) * 0.85F;
-        if (power <= 0.0F || event.getState().getMaterial().isLiquid() || blind(event.getEntity())) {
+        if (power <= 0.0F && waste <= 0.0F || event.getState().getMaterial().isLiquid() || blind(event.getEntity())) {
             return;
         }
         float day = Minecraft.getMinecraft().world.getSunBrightness((float) event.getRenderPartialTicks());
         event.setRed(blend(event.getRed(), 0.70F * day, power));
         event.setGreen(blend(event.getGreen(), 0.66F * day, power));
         event.setBlue(blend(event.getBlue(), 0.26F * day, power));
+        haze(event, day);
+    }
+
+    /** Над Пустошами муть серее грозовой и не темнеет до черноты даже ночью. */
+    private static void haze(EntityViewRenderEvent.FogColors event, float day) {
+        float power = wasteland((float) event.getRenderPartialTicks());
+        float light = Math.max(day, 0.4F);
+        event.setRed(blend(event.getRed(), 0.60F * light, power));
+        event.setGreen(blend(event.getGreen(), 0.57F * light, power));
+        event.setBlue(blend(event.getBlue(), 0.33F * light, power));
     }
 
     @SubscribeEvent
     public static void onFog(EntityViewRenderEvent.RenderFogEvent event) {
         float power = strength((float) event.getRenderPartialTicks());
-        if (power > 0.0F && !event.getState().getMaterial().isLiquid() && !blind(event.getEntity())) {
+        float thick = wasteland((float) event.getRenderPartialTicks());
+        if ((power > 0.0F || thick > 0.0F) && !event.getState().getMaterial().isLiquid() && !blind(event.getEntity())) {
             float far = event.getFarPlaneDistance();
-            GlStateManager.setFogStart(far * blend(event.getFogMode() < 0 ? 0.0F : 0.75F, 0.05F, power));
-            GlStateManager.setFogEnd(far * blend(1.0F, 0.8F, power));
+            float start = far * blend(event.getFogMode() < 0 ? 0.0F : 0.75F, 0.05F, power);
+            float end = far * blend(1.0F, 0.8F, power);
+            GlStateManager.setFogStart(blend(start, Math.min(start, 6.0F), thick));
+            GlStateManager.setFogEnd(blend(end, Math.min(end, 56.0F), thick));
         }
     }
 
@@ -199,11 +277,15 @@ public final class RadView {
     @SubscribeEvent
     public static void onOverlay(RenderGameOverlayEvent.Post event) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (event.getType() != RenderGameOverlayEvent.ElementType.HOTBAR || left <= 0 || !RiftLight.goggles()) {
+        if (event.getType() != RenderGameOverlayEvent.ElementType.HOTBAR || left <= 0 && (waste < 0.3F || need < 0)
+                || !RiftLight.goggles()) {
             return;
         }
         String time = String.format("%d:%02d", left / 1200, left / 20 % 60);
-        String line = focus == null ? I18n.format("unboundtech.gui.radstorm", time)
+        String line = left <= 0 ? crater == null ? I18n.format("unboundtech.gui.wastes", need)
+                : I18n.format("unboundtech.gui.wastes.crater", need,
+                        (int) Math.hypot(mc.player.posX - crater.getX(), mc.player.posZ - crater.getZ()))
+                : focus == null ? I18n.format("unboundtech.gui.radstorm", time)
                 : I18n.format(rooted ? "unboundtech.gui.radstorm.tentacle" : "unboundtech.gui.radstorm.focus",
                         time, (int) Math.sqrt(mc.player.getDistanceSqToCenter(focus)), wave);
         ScaledResolution screen = event.getResolution();
@@ -225,8 +307,9 @@ public final class RadView {
 
         @Override
         public void render(float partialTicks, WorldClient world, Minecraft mc) {
-            float power = strength(partialTicks) * 0.85F;
-            float day = world.getSunBrightness(partialTicks);
+            float thick = wasteland(partialTicks);
+            float power = Math.max(strength(partialTicks) * 0.85F, thick);
+            float day = Math.max(world.getSunBrightness(partialTicks), 0.4F * thick);
             Vec3d plain = world.getSkyColor(mc.getRenderViewEntity(), partialTicks);
             GlStateManager.disableTexture2D();
             GlStateManager.color(blend((float) plain.x, 0.52F * day, power),
@@ -258,9 +341,16 @@ public final class RadView {
 
         @Override
         public void render(float partialTicks, WorldClient world, Minecraft mc) {
-            float power = Math.min(world.getRainStrength(partialTicks), 1.0F);
+            float rain = Math.min(world.getRainStrength(partialTicks), 1.0F);
+            this.pass(partialTicks, world, mc, true, rain);
+            if (rain > 0.0F && shown <= 0.01F) {   // за краем Пустошей идёт обычный дождь
+                this.pass(partialTicks, world, mc, false, rain);
+            }
+        }
+
+        private void pass(float partialTicks, WorldClient world, Minecraft mc, boolean green, float rain) {
             Entity eye = mc.getRenderViewEntity();
-            if (power <= 0.0F || eye == null) {
+            if (eye == null) {
                 return;
             }
             mc.entityRenderer.enableLightmap();
@@ -275,7 +365,7 @@ public final class RadView {
                     GlStateManager.DestFactor.ZERO);
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            mc.getTextureManager().bindTexture(RAIN);
+            mc.getTextureManager().bindTexture(green ? RAIN : PLAIN);
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder buffer = tessellator.getBuffer();
             buffer.setTranslation(-(eye.lastTickPosX + (eye.posX - eye.lastTickPosX) * partialTicks),
@@ -286,6 +376,11 @@ public final class RadView {
             for (int z = ez - reach; z <= ez + reach; z++) {
                 for (int x = ex - reach; x <= ex + reach; x++) {
                     at.setPos(x, 0, z);
+                    if (pours(world, at) != green || !green && !(world.getBiome(at).canRain()
+                            && world.getBiome(at).getTemperature(at) >= 0.15F)) {
+                        continue;
+                    }
+                    float power = green && wasteland(world, at) ? 1.0F : rain;
                     int roof = world.getPrecipitationHeight(at).getY();
                     int low = Math.max(ey - reach, roof);
                     int high = Math.max(ey + reach, roof);

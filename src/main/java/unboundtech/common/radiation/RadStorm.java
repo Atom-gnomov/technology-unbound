@@ -67,7 +67,7 @@ public final class RadStorm extends WorldSavedData {
     private static final String NAME = "unboundtech_radstorm";
     private static final int DAY = 24_000;
     /** Столбцов на поиск одного посева; полный обход зоны каждые пять секунд был бы дорог. */
-    private static final int CROP_TRIES = 300;
+    static final int CROP_TRIES = 300;
 
     private long end;
     private long focusAt;
@@ -138,6 +138,9 @@ public final class RadStorm extends WorldSavedData {
         RadClouds.tick(world);
         if (world.getTotalWorldTime() % 20 == 0 && possible(world)) {
             of(world).tick(world);
+            if (world.getTotalWorldTime() % RadRules.DOSE_EVERY == 0) {
+                Wastes.tick(world);
+            }
         }
     }
 
@@ -243,28 +246,39 @@ public final class RadStorm extends WorldSavedData {
     /** Волна перебита: на её месте вырастает щупальце, если рядом нет другого. */
     private boolean grow(WorldServer world) {
         BlockPos at = this.focus;
-        if (at == null || world.getDifficulty() == EnumDifficulty.PEACEFUL) {
+        EntityRadTentacle tentacle = at == null ? null
+                : plant(world, at, this.ordered ? this.tier : RadTier.near(world, at));
+        if (tentacle == null) {
             return false;
+        }
+        this.root = tentacle.getUniqueID();
+        return true;
+    }
+
+    /** Вырастить щупальце; ничего, если рядом стоит другое. */
+    @Nullable
+    static EntityRadTentacle plant(WorldServer world, BlockPos at, int tier) {
+        if (world.getDifficulty() == EnumDifficulty.PEACEFUL) {
+            return null;
         }
         for (Entity entity : world.loadedEntityList) {
             if (entity instanceof EntityRadTentacle && entity.isEntityAlive()
                     && entity.getDistanceSq(at) <= TentacleRules.APART * TentacleRules.APART) {
-                return false;
+                return null;
             }
         }
         EntityRadTentacle tentacle = new EntityRadTentacle(world);
         tentacle.setLocationAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
-        tentacle.plant(this.ordered ? this.tier : RadTier.near(world, at));
+        tentacle.plant(tier);
         if (!world.spawnEntity(tentacle)) {
-            return false;
+            return null;
         }
-        this.root = tentacle.getUniqueID();
         for (EntityPlayer player : world.playerEntities) {
             if (heard(player, at)) {
                 player.sendMessage(paint(new TextComponentTranslation("unboundtech.radstorm.tentacle")));
             }
         }
-        return true;
+        return tentacle;
     }
 
     /** Щупальца больше нет; чужое, не из этого очага, грозу не касается. */
@@ -335,10 +349,13 @@ public final class RadStorm extends WorldSavedData {
         return this.running() ? Math.max(0, this.end - world.getTotalWorldTime()) : 0;
     }
 
-    void fallen(UUID id) {
-        if (this.wave.remove(id)) {
-            this.markDirty();
+    /** Был ли павший из волны этой грозы. */
+    boolean fallen(UUID id) {
+        if (!this.wave.remove(id)) {
+            return false;
         }
+        this.markDirty();
+        return true;
     }
 
     // ---------------------------------------------------------------- вода с неба
@@ -373,7 +390,7 @@ public final class RadStorm extends WorldSavedData {
     }
 
     /** Посев под открытым небом гибнет без урожая; грядка остаётся. */
-    private static boolean wither(World world, int x, int z, boolean loud) {
+    static boolean wither(World world, int x, int z, boolean loud) {
         BlockPos at = new BlockPos(x, 0, z);
         if (!world.isBlockLoaded(at)) {
             return false;
@@ -445,7 +462,7 @@ public final class RadStorm extends WorldSavedData {
 
     /** Твёрдое место под открытым небом или ничего. */
     @Nullable
-    private static BlockPos ground(World world, int x, int z) {
+    static BlockPos ground(World world, int x, int z) {
         BlockPos at = new BlockPos(x, 0, z);
         if (!world.isBlockLoaded(at)) {
             return null;

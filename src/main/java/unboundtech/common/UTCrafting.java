@@ -157,6 +157,18 @@ public final class UTCrafting {
         mechanistFuse = shapedStack(event, "mechanist_fuse", new ItemStack(UTItems.mechanistFuse),
                 "P", "S", "P", 'P', "plateCopper", 'S', new ItemStack(UTItems.chargedSpark));
 
+        // Пепел и камень Гниющих Пустошей в дело (`rotting_wastes.md`).
+        shapelessStack(event, "ash_brick", new ItemStack(UTBlocks.ashBrick, 8),
+                new ItemStack(UTBlocks.ashLayer), new ItemStack(UTBlocks.ashLayer),
+                new ItemStack(UTBlocks.ashLayer), new ItemStack(UTBlocks.ashLayer),
+                "gravel", "gravel", "gravel", "gravel", new ItemStack(Items.WATER_BUCKET));
+        shapedStack(event, "scorched_stairs", new ItemStack(UTBlocks.scorchedStairs, 4),
+                "S  ", "SS ", "SSS", 'S', new ItemStack(UTBlocks.scorchedStone));
+        shapedStack(event, "scorched_slab", new ItemStack(UTBlocks.scorchedSlab, 6),
+                "SSS", 'S', new ItemStack(UTBlocks.scorchedStone));
+        shapelessStack(event, "dead_planks", new ItemStack(net.minecraft.init.Blocks.PLANKS, 4),
+                new ItemStack(UTBlocks.deadTrunk));
+
         // --- Электрочернильница: чернильница ТК + слиток + RE-батарея (§6).
         // Сетка в карточке не задана — значит бесформенный рецепт. ---
         scribingTools = registerScribingTools(event);

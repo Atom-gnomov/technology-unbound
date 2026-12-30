@@ -193,6 +193,7 @@ public final class UTItems {
     public static Item mechanistPda;
     public static Item archiveKey;
     public static Item glowingFlesh;
+    public static Item sporeSac;
     public static Item ringFrame;
     public static Item ringDrive;
     public static Item ringStride;
@@ -324,6 +325,7 @@ public final class UTItems {
         archiveKey = make(new ItemUTResource("unboundtech.tooltip.archive_key")
                 .setMaxStackSize(1), ARCHIVE_KEY);
         glowingFlesh = make(new unboundtech.common.items.ItemGlowingFlesh(), "glowing_flesh");
+        sporeSac = make(new unboundtech.common.items.ItemSporeSac(), "spore_sac");
         ringFrame = make(new ItemSchemaRing(ItemSchemaRing.Variant.FRAME), RING_FRAME);
         ringDrive = make(new ItemSchemaRing(ItemSchemaRing.Variant.DRIVE), RING_DRIVE);
         ringStride = make(new ItemSchemaRing(ItemSchemaRing.Variant.STRIDE), RING_STRIDE);
@@ -514,7 +516,7 @@ public final class UTItems {
                 voidIridium, iridiumWandCap, iridiumWandRod, visEdge, cartridgeBelt,
                 disintegrator, ichorIridiumBlade,
                 resonanceAmulet, teslaGirdle,
-                focusCharge, chargedSpark, mechanistPda, colossusHeart, mechanistShunt, mechanistFuse, archiveKey, glowingFlesh, ringFrame, ringDrive, ringStride, ringBrace,
+                focusCharge, chargedSpark, mechanistPda, colossusHeart, mechanistShunt, mechanistFuse, archiveKey, glowingFlesh, sporeSac, ringFrame, ringDrive, ringStride, ringBrace,
         };
     }
 }

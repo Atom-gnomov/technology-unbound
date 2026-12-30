@@ -11,6 +11,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.WorldServer;
+import unboundtech.common.world.WastesMap;
+import unboundtech.common.world.WorldGenRottingCrater;
 import unboundtech.module.UTModule;
 
 /** Для хозяина сервера: {@code /radstorm start [тир]}, {@code stop}, {@code info}. */
@@ -39,6 +41,15 @@ public final class CommandRadStorm extends CommandBase {
             throw new CommandException("unboundtech.command.radstorm.impossible");
         }
         RadStorm storm = RadStorm.of(world);
+        if ("wastes".equals(what)) {
+            WastesMap.Spot spot = WorldGenRottingCrater.nearest(world, sender.getPosition());
+            if (spot == null) {
+                throw new CommandException("unboundtech.command.radstorm.nowastes");
+            }
+            sender.sendMessage(new TextComponentTranslation("unboundtech.command.radstorm.wastes",
+                    spot.x, spot.z, spot.radius));
+            return;
+        }
         if ("start".equals(what)) {
             if (args.length > 1) {
                 storm.order(world, parseInt(args[1], 1, 5));
@@ -63,7 +74,7 @@ public final class CommandRadStorm extends CommandBase {
     @Override
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
                                           @Nullable BlockPos target) {
-        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "start", "stop", "info")
+        return args.length == 1 ? getListOfStringsMatchingLastWord(args, "start", "stop", "info", "wastes")
                 : Collections.emptyList();
     }
 }

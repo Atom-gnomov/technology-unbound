@@ -30,6 +30,25 @@ public final class RadRules {
     public static final int CLOUD = 300;
     public static final float RISE = 0.25F;
 
+    /** Споровый мешок и лопнувший Пузырник. */
+    public static final int SPORES = 200;
+
+    /** Корка: облучает на столько блоков во все стороны, крыша не спасает. */
+    public static final int CRUST_RADIUS = 2;
+    /** За секунду; сама секунда из этого и уйдёт. */
+    public static final int CRUST_DOSE = 40;
+    public static final int CRUST_CAP = 600;
+    public static final int CRUST_CLOUD = 100;
+    public static final int TENDRIL = 100;
+
+    /** Гниющие Пустоши: столько мутантов держится вокруг игрока и на таком расстоянии их считают. */
+    public static final int WASTE_CROWD = 12;
+    public static final int WASTE_SIGHT = 64;
+    /** Щупальце растёт, когда на столько блоков вокруг никого не осталось. */
+    public static final int WASTE_HUNT = 32;
+    /** Дальше этого от игроков мутант Пустошей пропадает. */
+    public static final int WASTE_FORGET = 96;
+
     private static final int[] WAVE = {4, 6, 8, 10, 12};
 
     private RadRules() {

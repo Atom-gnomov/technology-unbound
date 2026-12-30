@@ -27,6 +27,9 @@ public final class UTConfig {
     private static final String CAT_RIFT = "rift";
     private static final String CAT_RADIATION = "radiation";
 
+    /** Сторона квадрата, в котором не больше одного пятна Гниющих Пустошей; 0 выключает биом. */
+    public static int wastesSpacing;
+
     /** Разлом Механистов: появляется ли, сторона участка в чанках, высота ворот, отдых пьедестала. */
     public static boolean riftEnabled;
     public static int riftSection;
@@ -167,6 +170,12 @@ public final class UTConfig {
                 "Share of storms with a focus: a pack of mutated mobs to clear.", 0.0D, 1.0D).getDouble();
         stormRestDays = Math.max(0, config.get(CAT_RADIATION, "rest_days", 1,
                 "Game days of rest after a storm.", 0, 1000).getInt(1));
+
+        int spacing = config.get(CAT_RADIATION, "wastes_spacing", 2400,
+                "Rotting Wastes: at most one patch per square of this many blocks, never close to the world "
+                        + "origin or in the sea. Only new terrain is affected. 0 disables the biome.",
+                0, 20000).getInt(2400);
+        wastesSpacing = spacing <= 0 ? 0 : Math.max(1024, spacing);
 
         if (outdated || config.hasChanged()) {
             config.save();

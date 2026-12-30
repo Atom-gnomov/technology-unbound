@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "half=bottom,plain=true": {
+      "model": "unboundtech:scorched_slab"
+    },
+    "half=bottom,plain=false": {
+      "model": "unboundtech:scorched_slab"
+    },
+    "half=top,plain=true": {
+      "model": "unboundtech:scorched_slab_top"
+    },
+    "half=top,plain=false": {
+      "model": "unboundtech:scorched_slab_top"
+    }
+  }
+}
