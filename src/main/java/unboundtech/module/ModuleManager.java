@@ -95,6 +95,10 @@ public final class ModuleManager {
             UTResearch.registerMetsLore();
             unboundtech.common.UTRecipesAddons.registerMets();
         }
+        if (UTModule.SRP.isEnabled()) {
+            unboundtech.compat.srp.SRPAspects.register();
+            UTResearch.registerParasites();
+        }
         UTResearch.registerCrossing();
         unboundtech.common.UTRecipesGoggles.register();
         UTResearch.registerGoggles();

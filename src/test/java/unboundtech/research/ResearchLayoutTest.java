@@ -56,7 +56,15 @@ public class ResearchLayoutTest {
             assertTrue(name, value.find());
             keys.add("unboundtech.research_page." + value.group(1) + ".w");
         }
-        assertTrue(keys.size() > 150);
+        Matcher records = Pattern.compile(
+                "record\\((\\w+), new AspectList.*?new ItemStack\\([\\w.]+\\), (\\d)\\)",
+                Pattern.DOTALL).matcher(source);
+        while (records.find()) {
+            for (int i = 1; i <= Integer.parseInt(records.group(2)); i++) {
+                keys.add("unboundtech.research_page." + records.group(1) + "." + i);
+            }
+        }
+        assertTrue(keys.size() > 165);
         for (String lang : new String[]{"ru_ru", "en_us"}) {
             String text = "\n" + read("src/main/resources/assets/unboundtech/lang/" + lang + ".lang");
             for (String key : keys) {

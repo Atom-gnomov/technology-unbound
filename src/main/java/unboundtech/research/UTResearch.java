@@ -121,6 +121,12 @@ public final class UTResearch {
     public static final String UNTHINKABLE = "UNTHINKABLE";
     /** Продолжение «Что, если?»: откуда взялись Гниющие Пустоши. */
     public static final String OUTER_MIND = "OUTER_MIND";
+    public static final String WALL_WATCH = "WALL_WATCH";
+    public static final String WALL_INVENTORY = "WALL_INVENTORY";
+    public static final String WALL_ATTEMPTS = "WALL_ATTEMPTS";
+    public static final String SRP_ARRIVAL = "SRP_ARRIVAL";
+    public static final String SRP_ADAPTATION = "SRP_ADAPTATION";
+    public static final String SRP_SIGNAL = "SRP_SIGNAL";
 
     /** Пустотный Иридий: гейт вкладки «Синтез» (T4). */
     public static final String VOID_IRIDIUM = "VOID_IRIDIUM";
@@ -1158,6 +1164,7 @@ public final class UTResearch {
         registerUnthinkable();
         if (unboundtech.module.UTModule.RADIATION.isEnabled()) {
             registerOuterMind();
+            registerBehindTheWall();
         }
         registerWarp();
         UTLog.info("Tier T3 research registered (overclocker, condenser, splitter,"
@@ -1273,6 +1280,65 @@ public final class UTResearch {
                 .registerResearchItem();
     }
 
+    /**
+     * То, что за Внешними Землями (карточка docs/design/parasites_lore.md). Эти
+     * записи есть всегда и паразитов не называют: без SRP книга не должна обещать
+     * того, чего в игре нет.
+     */
+    private static void registerBehindTheWall() {
+        // Alienis 14, Cognitio 10, Vacuos 10, Tutamen 8 = 42.
+        record(WALL_WATCH, new AspectList().add(Aspect.ELDRITCH, 14).add(Aspect.MIND, 10)
+                        .add(Aspect.VOID, 10).add(Aspect.ARMOR, 8),
+                -5, 9, new ItemStack(net.minecraft.init.Items.ENDER_EYE), 4)
+                .setParents("OUTER_MIND")
+                .registerResearchItem();
+        // Cognitio 10, Alienis 8, Permutatio 8, Ordo 6 = 32.
+        record(WALL_INVENTORY, new AspectList().add(Aspect.MIND, 10).add(Aspect.ELDRITCH, 8)
+                        .add(Aspect.EXCHANGE, 8).add(Aspect.ORDER, 6),
+                -7, 9, new ItemStack(net.minecraft.init.Items.WRITABLE_BOOK), 3)
+                .setParents("WALL_WATCH")
+                .registerResearchItem();
+        // Alienis 12, Tutamen 10, Machina 10, Ignis 8 = 40.
+        record(WALL_ATTEMPTS, new AspectList().add(Aspect.ELDRITCH, 12).add(Aspect.ARMOR, 10)
+                        .add(Aspect.MECHANISM, 10).add(Aspect.FIRE, 8),
+                -3, 9, new ItemStack(net.minecraft.init.Items.FLINT_AND_STEEL), 4)
+                .setParents("WALL_WATCH")
+                .registerResearchItem();
+    }
+
+    /** Записи о самих паразитах. Только с модом SRP, от них ничего не зависит. */
+    public static void registerParasites() {
+        // Открывается осмотром любого паразита таумометром.
+        record(SRP_ARRIVAL, new AspectList().add(Aspect.ELDRITCH, 10).add(Aspect.FLESH, 8)
+                        .add(Aspect.EXCHANGE, 6),
+                -7, 5, new ItemStack(net.minecraft.init.Items.ROTTEN_FLESH), 3)
+                .setHidden()
+                .setEntityTriggers(unboundtech.compat.srp.SRPAspects.entities())
+                .registerResearchItem();
+        record(SRP_ADAPTATION, new AspectList().add(Aspect.ELDRITCH, 10).add(Aspect.ARMOR, 10)
+                        .add(Aspect.WEAPON, 8),
+                -9, 5, new ItemStack(net.minecraft.init.Items.SHIELD), 2)
+                .setParents("SRP_ARRIVAL")
+                .registerResearchItem();
+        record(SRP_SIGNAL, new AspectList().add(Aspect.ELDRITCH, 12).add(Aspect.MIND, 8)
+                        .add(Aspect.ENERGY, 8),
+                -9, 7, new ItemStack(net.minecraft.init.Blocks.NOTEBLOCK), 2)
+                .setParents("SRP_ARRIVAL")
+                .registerResearchItem();
+        warp(SRP_ARRIVAL, 1);
+    }
+
+    /** Второстепенная запись из одних страниц текста во вкладке запретных знаний. */
+    private static ResearchItem record(String key, AspectList cost, int x, int y,
+                                       ItemStack icon, int count) {
+        ResearchPage[] pages = new ResearchPage[count];
+        for (int i = 0; i < count; i++) {
+            pages[i] = new ResearchPage("unboundtech.research_page." + key + "." + (i + 1));
+        }
+        return new ResearchItem(key, "ELDRITCH", cost, x, y, 2, icon)
+                .setRound().setSecondary().setConcealed().setPages(pages);
+    }
+
     private static void registerRadiation() {
         // Venenum 6, Perditio 5, Potentia 4 = 15 (T1).
         lore(new ResearchItem(
@@ -1365,6 +1431,7 @@ public final class UTResearch {
         warp(UNTHINKABLE, 2);
         if (unboundtech.module.UTModule.RADIATION.isEnabled()) {
             warp(OUTER_MIND, 1);
+        warp(WALL_WATCH, 1);
         }
     }
 

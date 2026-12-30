@@ -13,6 +13,7 @@ public final class CompatIds {
     public static final String IC2 = "ic2";
     public static final String METS = "mets";
     public static final String ASP = "advanced_solar_panels";
+    public static final String SRP = "srparasites";
 
     private CompatIds() {
     }

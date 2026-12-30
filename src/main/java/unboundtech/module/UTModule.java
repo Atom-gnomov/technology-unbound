@@ -9,8 +9,6 @@ import unboundtech.config.UTConfig;
  * Контент-модули мода. Модуль активен, если: включён в конфиге И его
  * мод-компаньон загружен (для core-модулей компаньоны — обязательные
  * зависимости, так что решает только конфиг).
- *
- * SRP заморожен решением v5 §7 — модуля для него НЕТ намеренно.
  */
 public enum UTModule {
 
@@ -22,7 +20,8 @@ public enum UTModule {
     DUNGEON(null),
     RADIATION(null),
     METS(CompatIds.METS),
-    ASP(CompatIds.ASP);
+    ASP(CompatIds.ASP),
+    SRP(CompatIds.SRP);
 
     private final String requiredMod;
 
