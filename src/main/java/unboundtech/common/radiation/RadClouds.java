@@ -11,6 +11,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+import unboundtech.module.UTModule;
 
 /** Облака радиации. Живут секунды, поэтому перезапуск сервера их просто рассеивает. */
 public final class RadClouds {
@@ -21,8 +22,10 @@ public final class RadClouds {
     }
 
     public static void add(World world, Vec3d at, int radius, int ticks) {
-        LIVE.computeIfAbsent(world, w -> new ArrayList<>())
-                .add(new Cloud(at, radius, world.getTotalWorldTime() + ticks));
+        if (UTModule.RADIATION.isEnabled()) {   // без модуля их некому развеять
+            LIVE.computeIfAbsent(world, w -> new ArrayList<>())
+                    .add(new Cloud(at, radius, world.getTotalWorldTime() + ticks));
+        }
     }
 
     static void tick(WorldServer world) {

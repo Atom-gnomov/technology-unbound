@@ -58,6 +58,7 @@ public final class UTCrafting {
     public static IRecipe cartridgeIlluminating;
     public static IRecipe cartridgeVis;
     public static IRecipe cartridgeFlux;
+    public static IRecipe dirtyAlumentum;
     public static IRecipe cartridgeBall;
     public static IRecipe cartridgeSpark;
     public static IRecipe mechanistFuse;
@@ -156,6 +157,10 @@ public final class UTCrafting {
         // Запасной предохранитель, если страж свой не отдал (`rift_halls.md` §4).
         mechanistFuse = shapedStack(event, "mechanist_fuse", new ItemStack(UTItems.mechanistFuse),
                 "P", "S", "P", 'P', "plateCopper", 'S', new ItemStack(UTItems.chargedSpark));
+
+        dirtyAlumentum = shapelessStack(event, "dirty_alumentum", new ItemStack(UTItems.dirtyAlumentum),
+                new ItemStack(thaumcraft.common.config.ConfigItems.itemResource, 1,
+                        thaumcraft.common.items.ItemResource.META_ALUMENTUM), new ItemStack(UTItems.glowingFlesh));
 
         // Пепел и камень Гниющих Пустошей в дело (`rotting_wastes.md`).
         shapelessStack(event, "ash_brick", new ItemStack(UTBlocks.ashBrick, 8),

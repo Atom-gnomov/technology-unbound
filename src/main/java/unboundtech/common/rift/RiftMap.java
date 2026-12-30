@@ -25,6 +25,7 @@ import net.minecraft.world.storage.WorldSavedData;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.util.Constants;
 import unboundtech.UTLog;
+import unboundtech.common.world.WorldGenRottingCrater;
 import unboundtech.config.UTConfig;
 
 /**
@@ -286,7 +287,8 @@ public final class RiftMap extends WorldSavedData {
                 this.tried.put(plot, i);
                 return false;
             }
-            if (rift != null && !(this.alone(rift) && untouched(world, rift, current))) {
+            if (rift != null && !(this.alone(rift) && !WorldGenRottingCrater.claims(world, rift.minX(), rift.minZ(),
+                    rift.maxX(), rift.maxZ()) && untouched(world, rift, current))) {
                 rift = null;
             }
         }

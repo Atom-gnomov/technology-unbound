@@ -52,6 +52,7 @@ import unboundtech.common.radiation.RadTier;
 import unboundtech.common.radiation.Radiation;
 import unboundtech.common.radiation.TentacleLoot;
 import unboundtech.common.radiation.TentacleRules;
+import unboundtech.common.radiation.RadLore;
 import unboundtech.common.radiation.Weariness;
 
 /** Рад-Щупальце: вырастает на месте перебитой волны и с места не сходит (`docs/design/radiation.md` §5). */
@@ -430,6 +431,7 @@ public class EntityRadTentacle extends EntityLiving implements IMob {
         }
         for (EntityPlayer player : credited) {
             Weariness.add(player);
+            RadLore.tentacle(player);
             if (TentacleRules.share(killed) <= 0.0F) {
                 TextComponentTranslation line = new TextComponentTranslation("unboundtech.tentacle.barren");
                 line.getStyle().setColor(TextFormatting.YELLOW);

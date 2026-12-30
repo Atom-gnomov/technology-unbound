@@ -90,5 +90,9 @@ public final class UTEntities {
                 new ResourceLocation(UnboundTech.MODID, "spore_sac"),
                 unboundtech.common.entities.EntitySporeSac.class, "unboundtech.spore_sac", 15, UnboundTech.instance,
                 64, 10, true);
+        EntityRegistry.registerModEntity(
+                new ResourceLocation(UnboundTech.MODID, "decay_bolt"),
+                unboundtech.common.entities.EntityDecayBolt.class, "unboundtech.decay_bolt", 16, UnboundTech.instance,
+                64, 10, true);
     }
 }

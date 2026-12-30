@@ -110,6 +110,13 @@ public final class UTResearch {
 
     /** Фокус Заряда: жезл как переносная розетка. */
     public static final String FOCUS_CHARGE = "FOCUS_CHARGE";
+    /** Радиация (`docs/design/radiation.md`): записи открывает {@link unboundtech.common.radiation.RadLore}. */
+    public static final String LORE_RAD_STORM = "LORE_RAD_STORM";
+    public static final String LORE_RAD_FAUNA = "LORE_RAD_FAUNA";
+    public static final String LORE_RAD_TENTACLE = "LORE_RAD_TENTACLE";
+    public static final String LORE_ROTTING_WASTES = "LORE_ROTTING_WASTES";
+    public static final String DIRTY_ALUMENTUM = "DIRTY_ALUMENTUM";
+    public static final String FOCUS_DECAY = "FOCUS_DECAY";
 
     /** Пустотный Иридий: гейт вкладки «Синтез» (T4). */
     public static final String VOID_IRIDIUM = "VOID_IRIDIUM";
@@ -1139,6 +1146,9 @@ public final class UTResearch {
                                         unboundtech.common.UTRecipesT3.vaultGolemPort)))
                 .registerResearchItem();
 
+        if (unboundtech.module.UTModule.RADIATION.isEnabled()) {
+            registerRadiation();
+        }
         registerWarp();
         UTLog.info("Tier T3 research registered (overclocker, condenser, splitter,"
                 + " crucible, bus, vault)");
@@ -1195,6 +1205,80 @@ public final class UTResearch {
             }
         }
         return kept.toArray(new ResearchPage[0]);
+    }
+
+    private static void registerRadiation() {
+        // Venenum 6, Perditio 5, Potentia 4 = 15 (T1).
+        lore(new ResearchItem(
+                LORE_RAD_STORM, CATEGORY,
+                new AspectList().add(Aspect.POISON, 6).add(Aspect.ENTROPY, 5)
+                        .add(Aspect.ENERGY, 4),
+                -4, 5, 1,
+                new ItemStack(net.minecraft.init.Items.WATER_BUCKET)), 3);
+        // Bestia 10, Venenum 10, Perditio 8 = 28.
+        lore(new ResearchItem(
+                LORE_RAD_FAUNA, CATEGORY,
+                new AspectList().add(Aspect.BEAST, 10).add(Aspect.POISON, 10)
+                        .add(Aspect.ENTROPY, 8),
+                -2, 6, 1,
+                new ItemStack(unboundtech.common.UTItems.glowingFlesh))
+                .setParents(LORE_RAD_STORM), 2);
+        // Herba 9, Venenum 8, Corpus 6 = 23.
+        lore(new ResearchItem(
+                LORE_RAD_TENTACLE, CATEGORY,
+                new AspectList().add(Aspect.PLANT, 9).add(Aspect.POISON, 8)
+                        .add(Aspect.FLESH, 6),
+                -3, 8, 1,
+                new ItemStack(unboundtech.common.UTBlocks.tendrilVine))
+                .setParents(LORE_RAD_FAUNA), 2);
+        // Perditio 10, Venenum 8, Terra 6 = 24.
+        lore(new ResearchItem(
+                LORE_ROTTING_WASTES, CATEGORY,
+                new AspectList().add(Aspect.ENTROPY, 10).add(Aspect.POISON, 8)
+                        .add(Aspect.EARTH, 6),
+                -5, 7, 1,
+                new ItemStack(unboundtech.common.UTBlocks.radBloom))
+                .setParents(LORE_RAD_STORM), 3);
+        // Ignis 10, Venenum 8, Potentia 6 = 24 (T2).
+        new ResearchItem(
+                DIRTY_ALUMENTUM, CATEGORY,
+                new AspectList().add(Aspect.FIRE, 10).add(Aspect.POISON, 8)
+                        .add(Aspect.ENERGY, 6),
+                0, 5, 2,
+                new ItemStack(unboundtech.common.UTItems.dirtyAlumentum))
+                .setConcealed()
+                .setParents(ALUMENTUM_FUEL, LORE_RAD_FAUNA)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.DIRTY_ALUMENTUM.1"),
+                        unboundtech.common.UTCrafting.dirtyAlumentum == null ? null
+                                : new ResearchPage(unboundtech.common.UTCrafting.dirtyAlumentum),
+                        new ResearchPage("unboundtech.research_page.DIRTY_ALUMENTUM.2")))
+                .registerResearchItem();
+        // Venenum 14, Perditio 14, Praecantatio 12, Telum 8 = 48 (T4).
+        new ResearchItem(
+                FOCUS_DECAY, CATEGORY,
+                new AspectList().add(Aspect.POISON, 14).add(Aspect.ENTROPY, 14)
+                        .add(Aspect.MAGIC, 12).add(Aspect.WEAPON, 8),
+                -1, 8, 3,
+                new ItemStack(unboundtech.common.UTItems.focusDecay))
+                .setConcealed()
+                .setParents(LORE_RAD_FAUNA)
+                .setParentsHidden(FLUX_ARQUEBUS)
+                .setPages(pages(
+                        new ResearchPage("unboundtech.research_page.FOCUS_DECAY.1"),
+                        unboundtech.common.UTRecipesT3.focusDecay == null ? null
+                                : new ResearchPage(unboundtech.common.UTRecipesT3.focusDecay),
+                        new ResearchPage("unboundtech.research_page.FOCUS_DECAY.2")))
+                .registerResearchItem();
+        warp(FOCUS_DECAY, 1);
+    }
+
+    private static void lore(ResearchItem item, int count) {
+        ResearchPage[] pages = new ResearchPage[count];
+        for (int i = 0; i < count; i++) {
+            pages[i] = new ResearchPage("unboundtech.research_page." + item.key + "." + (i + 1));
+        }
+        item.setRound().setSecondary().setHidden().setPages(pages).registerResearchItem();
     }
 
     /** Знания Механистов даром не даются: поздние открытия приносят Искажение (решение владельца). */

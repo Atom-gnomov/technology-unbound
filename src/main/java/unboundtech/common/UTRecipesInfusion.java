@@ -671,4 +671,25 @@ public final class UTRecipesInfusion {
                         new ItemStack(UTItems.temperedIngot),
                 });
     }
+
+    public static InfusionRecipe registerFocusDecay() {
+        if (!unboundtech.module.UTModule.RADIATION.isEnabled()) {
+            return null;   // без радиации не из чего и незачем
+        }
+        return ThaumcraftApi.addInfusionCraftingRecipe(
+                UTResearch.FOCUS_DECAY,
+                new ItemStack(UTItems.focusDecay),
+                6,
+                new AspectList().add(Aspect.ENTROPY, 32).add(Aspect.POISON, 24)
+                        .add(Aspect.MAGIC, 24).add(Aspect.ENERGY, 16),
+                new ItemStack(UTItems.visCrystal),
+                new ItemStack[]{
+                        new ItemStack(UTItems.glowingFlesh),
+                        new ItemStack(ConfigItems.itemShard, 1, 5),
+                        new ItemStack(UTBlocks.radCrust),
+                        new ItemStack(UTItems.glowingFlesh),
+                        new ItemStack(ConfigItems.itemShard, 1, 5),
+                        new ItemStack(UTItems.thaumCarbonMesh),
+                });
+    }
 }

@@ -42,6 +42,7 @@ public final class UTRecipesT3 {
     public static ShapedArcaneRecipe fluxRevolver;
     public static ShapedArcaneRecipe mechanistPda;
     public static thaumcraft.api.crafting.InfusionRecipe focusCharge;
+    public static thaumcraft.api.crafting.InfusionRecipe focusDecay;
     public static thaumcraft.api.crafting.InfusionRecipe fluxArquebus;
     public static thaumcraft.api.crafting.InfusionRecipe fluxMachinegun;
     public static thaumcraft.api.crafting.InfusionRecipe mechanistMortar;
@@ -87,6 +88,7 @@ public final class UTRecipesT3 {
         mechanistPda = registerMechanistPda();
         registerRings();
         focusCharge = UTRecipesInfusion.registerFocusCharge();
+        focusDecay = UTRecipesInfusion.registerFocusDecay();
         fluxArquebus = UTRecipesInfusion.registerFluxArquebus();
         fluxMachinegun = UTRecipesInfusion.registerFluxMachinegun();
         mechanistMortar = UTRecipesInfusion.registerMechanistMortar();

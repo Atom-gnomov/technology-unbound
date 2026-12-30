@@ -101,9 +101,9 @@ public final class UTAspects {
                 .add(thaumcraft.api.aspects.Aspect.PLANT, 1)
                 .add(thaumcraft.api.aspects.Aspect.ENTROPY, 2));
         ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.radBloom), new AspectList()
-                .add(thaumcraft.api.aspects.Aspect.PLANT, 1)
-                .add(thaumcraft.api.aspects.Aspect.POISON, 2)
-                .add(thaumcraft.api.aspects.Aspect.LIGHT, 1));
+                .add(thaumcraft.api.aspects.Aspect.PLANT, 3)
+                .add(thaumcraft.api.aspects.Aspect.POISON, 3)
+                .add(thaumcraft.api.aspects.Aspect.LIGHT, 2));
         ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.tendrilVine), new AspectList()
                 .add(thaumcraft.api.aspects.Aspect.PLANT, 2)
                 .add(thaumcraft.api.aspects.Aspect.POISON, 2));
@@ -116,7 +116,14 @@ public final class UTAspects {
                 .add(thaumcraft.api.aspects.Aspect.ENTROPY, 2));
         ThaumcraftApi.registerObjectTag(new ItemStack(UTItems.sporeSac), new AspectList()
                 .add(thaumcraft.api.aspects.Aspect.PLANT, 2).add(thaumcraft.api.aspects.Aspect.POISON, 4).add(thaumcraft.api.aspects.Aspect.AIR, 1));
-        registered += 11;
+        // Сумма частей по той же формуле: алюментум и светящаяся плоть.
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTItems.dirtyAlumentum), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.FIRE, 6).add(thaumcraft.api.aspects.Aspect.ENERGY, 5)
+                .add(thaumcraft.api.aspects.Aspect.POISON, 3).add(thaumcraft.api.aspects.Aspect.ENTROPY, 2));
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTItems.focusDecay), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.POISON, 9).add(thaumcraft.api.aspects.Aspect.ENTROPY, 8)
+                .add(thaumcraft.api.aspects.Aspect.MAGIC, 7).add(thaumcraft.api.aspects.Aspect.ENERGY, 4));
+        registered += 13;
         UTLog.info("Object aspects derived by formula: {}", registered);
     }
 

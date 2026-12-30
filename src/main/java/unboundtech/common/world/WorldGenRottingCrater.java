@@ -50,6 +50,40 @@ public class WorldGenRottingCrater implements IWorldGenerator {
                 == BiomeRottingWastes.ONE ? spot : null;
     }
 
+    /** Кратер этого пятна, если он там есть: старые земли, Разлом и отключённые постройки его не пускают. */
+    @Nullable
+    public static WastesMap.Spot crater(World world, int x, int z) {
+        WastesMap.Spot spot = world.getWorldInfo().isMapFeaturesEnabled() ? spot(world, x, z) : null;
+        if (spot == null || crowded(world, spot)) {
+            return null;
+        }
+        BlockPos middle = new BlockPos(spot.x, 64, spot.z);
+        return world.isBlockLoaded(middle) && world.getBiome(middle) != BiomeRottingWastes.ONE ? null : spot;
+    }
+
+    private static boolean crowded(World world, WastesMap.Spot spot) {
+        if (world.provider.getDimension() == 0) {
+            for (Rift rift : RiftMap.of(world).all()) {
+                if (rift.touches(spot.x - RIM, spot.z - RIM, spot.x + RIM, spot.z + RIM)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Место под Кратер занято заранее: Разлом сюда не ставят. */
+    public static boolean claims(World world, int minX, int minZ, int maxX, int maxZ) {
+        for (int[] at : new int[][]{{minX, minZ}, {maxX, minZ}, {minX, maxZ}, {maxX, maxZ}}) {
+            WastesMap.Spot spot = spot(world, at[0], at[1]);
+            if (spot != null && spot.x + RIM >= minX && spot.x - RIM <= maxX
+                    && spot.z + RIM >= minZ && spot.z - RIM <= maxZ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Ближайшее пятно для команды; ищет в квадратах вокруг. */
     @Nullable
     public static WastesMap.Spot nearest(World world, BlockPos from) {
@@ -86,12 +120,8 @@ public class WorldGenRottingCrater implements IWorldGenerator {
             return;
         }
         WastesMap.Spot spot = spot(world, fromX, fromZ);
-        if (world.provider.getDimension() == 0) {
-            for (Rift rift : RiftMap.of(world).all()) {
-                if (rift.touches(spot.x - RIM, spot.z - RIM, spot.x + RIM, spot.z + RIM)) {
-                    return;
-                }
-            }
+        if (crowded(world, spot)) {
+            return;
         }
         for (int x = fromX; x < fromX + 16; x++) {
             for (int z = fromZ; z < fromZ + 16; z++) {

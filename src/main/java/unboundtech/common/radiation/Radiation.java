@@ -12,6 +12,7 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import thaumcraft.api.entities.ITaintedMob;
+import unboundtech.module.UTModule;
 
 /**
  * Облучение. Эффект и урон берём у IC2 через его API: второй радиации в сборке
@@ -39,7 +40,7 @@ public final class Radiation {
 
     /** Добавить дозу; полный костюм не пропускает ничего. */
     public static void expose(EntityLivingBase body, int add, int cap) {
-        if (Info.POTION_RADIATION == null || !harms(body) || shielded(body)) {
+        if (!UTModule.RADIATION.isEnabled() || Info.POTION_RADIATION == null || !harms(body) || shielded(body)) {
             return;
         }
         PotionEffect now = body.getActivePotionEffect(Info.POTION_RADIATION);

@@ -41,6 +41,7 @@ import unboundtech.common.radiation.Mutation;
 import unboundtech.common.radiation.RadRules;
 import unboundtech.common.radiation.Radiation;
 import unboundtech.common.world.BiomeRottingWastes;
+import unboundtech.module.UTModule;
 
 /** Рад-гроза на экране: жёлтое небо, зелёный дождь, треск счётчика и столб над очагом. */
 @Mod.EventBusSubscriber(modid = UnboundTech.MODID, value = Side.CLIENT)
@@ -49,6 +50,7 @@ public final class RadView {
     private static final ResourceLocation RAIN =
             new ResourceLocation(UnboundTech.MODID, "textures/environment/rad_rain.png");
     private static final ResourceLocation PLAIN = new ResourceLocation("textures/environment/rain.png");
+    private static final ResourceLocation SNOW = new ResourceLocation("textures/environment/snow.png");
     private static final float[] BEAM = {0.45F, 1.0F, 0.2F};
     private static final Random RANDOM = new Random();
 
@@ -88,7 +90,7 @@ public final class RadView {
     }
 
     private static boolean wasteland(World world, BlockPos at) {
-        return world.getBiome(at) == BiomeRottingWastes.ONE;
+        return UTModule.RADIATION.isEnabled() && world.getBiome(at) == BiomeRottingWastes.ONE;
     }
 
     private static float wasteland(float partialTicks) {
@@ -342,13 +344,16 @@ public final class RadView {
         @Override
         public void render(float partialTicks, WorldClient world, Minecraft mc) {
             float rain = Math.min(world.getRainStrength(partialTicks), 1.0F);
-            this.pass(partialTicks, world, mc, true, rain);
+            this.pass(partialTicks, world, mc, RAIN, rain);
             if (rain > 0.0F && shown <= 0.01F) {   // за краем Пустошей идёт обычный дождь
-                this.pass(partialTicks, world, mc, false, rain);
+                this.pass(partialTicks, world, mc, PLAIN, rain);
+                this.pass(partialTicks, world, mc, SNOW, rain);
             }
         }
 
-        private void pass(float partialTicks, WorldClient world, Minecraft mc, boolean green, float rain) {
+        private void pass(float partialTicks, WorldClient world, Minecraft mc, ResourceLocation what, float rain) {
+            boolean green = what == RAIN;
+            boolean snow = what == SNOW;
             Entity eye = mc.getRenderViewEntity();
             if (eye == null) {
                 return;
@@ -365,7 +370,7 @@ public final class RadView {
                     GlStateManager.DestFactor.ZERO);
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            mc.getTextureManager().bindTexture(green ? RAIN : PLAIN);
+            mc.getTextureManager().bindTexture(what);
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder buffer = tessellator.getBuffer();
             buffer.setTranslation(-(eye.lastTickPosX + (eye.posX - eye.lastTickPosX) * partialTicks),
@@ -377,11 +382,15 @@ public final class RadView {
                 for (int x = ex - reach; x <= ex + reach; x++) {
                     at.setPos(x, 0, z);
                     if (pours(world, at) != green || !green && !(world.getBiome(at).canRain()
-                            && world.getBiome(at).getTemperature(at) >= 0.15F)) {
+                            || world.getBiome(at).getEnableSnow())) {
                         continue;
                     }
                     float power = green && wasteland(world, at) ? 1.0F : rain;
                     int roof = world.getPrecipitationHeight(at).getY();
+                    at.setPos(x, Math.max(roof, ey - reach), z);
+                    if (!green && snow != world.getBiome(at).getTemperature(at) < 0.15F) {
+                        continue;   // холодно бывает и на вершине горы
+                    }
                     int low = Math.max(ey - reach, roof);
                     int high = Math.max(ey + reach, roof);
                     if (low == high) {
@@ -390,10 +399,13 @@ public final class RadView {
                     this.random.setSeed((long) (x * x * 3121 + x * 45238971 ^ z * z * 418711 + z * 13761));
                     double fall = -((clock + x * x * 3121 + x * 45238971 + z * z * 418711 + z * 13761 & 31)
                             + (double) partialTicks) / 32.0 * (3.0 + this.random.nextDouble());
+                    if (snow) {
+                        fall = -((clock & 511) + (double) partialTicks) / 512.0 + this.random.nextDouble();
+                    }
                     double dx = x + 0.5 - eye.posX;
                     double dz = z + 0.5 - eye.posZ;
                     double far = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
-                    float alpha = (float) ((1.0 - far * far / (reach * reach)) * 0.5 + 0.5) * power;
+                    float alpha = (float) ((1.0 - far * far / (reach * reach)) * 0.5 + (snow ? 0.3 : 0.5)) * power;
                     double sideX = -dz / far * 0.5;
                     double sideZ = dx / far * 0.5;
                     at.setPos(x, Math.max(roof, ey), z);

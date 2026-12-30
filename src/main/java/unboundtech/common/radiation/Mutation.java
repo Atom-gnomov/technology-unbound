@@ -28,6 +28,7 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.monster.EntityCreeper;
 import net.minecraft.entity.passive.AbstractHorse;
 import net.minecraft.entity.passive.EntitySheep;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
@@ -178,6 +179,9 @@ public final class Mutation {
         EntityLivingBase body = event.getEntityLiving();
         if (body.world.isRemote || !is(body)) {
             return;
+        }
+        if (event.getSource().getTrueSource() instanceof EntityPlayer) {
+            RadLore.mutant((EntityPlayer) event.getSource().getTrueSource());
         }
         if (!RadStorm.of(body.world).fallen(body.getUniqueID())) {
             Wastes.slain(body, event.getSource().getTrueSource());

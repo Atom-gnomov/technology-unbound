@@ -136,11 +136,14 @@ public final class RadStorm extends WorldSavedData {
         }
         WorldServer world = (WorldServer) event.world;
         RadClouds.tick(world);
+        if (world.getTotalWorldTime() % 20 == 0) {
+            DirtyFire.tick(world);
+        }
         if (world.getTotalWorldTime() % 20 == 0 && possible(world)) {
             of(world).tick(world);
-            if (world.getTotalWorldTime() % RadRules.DOSE_EVERY == 0) {
-                Wastes.tick(world);
-            }
+        }
+        if (world.getTotalWorldTime() % RadRules.DOSE_EVERY == 0 && world.provider.hasSkyLight()) {
+            Wastes.tick(world);   // биом бывает и в чужих мирах с обычным рельефом
         }
     }
 
@@ -342,6 +345,7 @@ public final class RadStorm extends WorldSavedData {
         this.restUntil = world.getTotalWorldTime() + UTConfig.stormRestDays * (long) DAY;
         this.markDirty();
         tell(world, new TextComponentTranslation("unboundtech.radstorm.over"));
+        world.playerEntities.stream().filter(EntityPlayer::isEntityAlive).forEach(RadLore::storm);
         RadNet.storm(world, this);
     }
 

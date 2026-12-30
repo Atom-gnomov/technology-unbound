@@ -67,6 +67,7 @@ public final class Wastes {
             blight(world, player);
             populate(world, player);
             greet(player);
+            RadLore.wastes(player);
             show(world, player);
         }
     }
@@ -146,7 +147,7 @@ public final class Wastes {
         BlockPos at = new BlockPos(player);
         int need = Math.max(RadRules.wave(RadTier.near(world, at)) - player.getEntityData().getInteger(KILLS),
                 beside(world, at, null));
-        WastesMap.Spot spot = WorldGenRottingCrater.spot(world, at.getX(), at.getZ());
+        WastesMap.Spot spot = WorldGenRottingCrater.crater(world, at.getX(), at.getZ());
         RadNet.wastes((EntityPlayerMP) player, need, spot == null ? null : new BlockPos(spot.x, 58, spot.z));
     }
 

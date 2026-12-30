@@ -38,6 +38,8 @@ public final class RadRules {
     /** За секунду; сама секунда из этого и уйдёт. */
     public static final int CRUST_DOSE = 40;
     public static final int CRUST_CAP = 600;
+    /** Горящий грязный алюментум; доза и потолок у него те же, что у корки. */
+    public static final int FUME_RADIUS = 3;
     public static final int CRUST_CLOUD = 100;
     public static final int TENDRIL = 100;
 

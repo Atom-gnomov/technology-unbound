@@ -57,7 +57,7 @@ public class ItemFocusCharge extends ItemFocusBasic {
 
     @Override
     public int getActivationCooldown(ItemStack stack) {
-        return 10;
+        return 500;   // миллисекунды: те самые 10 тиков
     }
 
     @Override

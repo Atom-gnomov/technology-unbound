@@ -125,7 +125,11 @@ public final class UTModels {
         net.minecraftforge.fml.client.registry.RenderingRegistry
                 .registerEntityRenderingHandler(
                         unboundtech.common.entities.EntityRadSpit.class,
-                        RenderRadSpit::new);
+                        manager -> new RenderRadSpit<>(manager, 1.3F));
+        net.minecraftforge.fml.client.registry.RenderingRegistry
+                .registerEntityRenderingHandler(
+                        unboundtech.common.entities.EntityDecayBolt.class,
+                        manager -> new RenderRadSpit<>(manager, 0.8F));
         net.minecraftforge.fml.client.registry.RenderingRegistry
                 .registerEntityRenderingHandler(unboundtech.common.entities.EntitySporeSac.class,
                         manager -> new net.minecraft.client.renderer.entity.RenderSnowball<>(manager, UTItems.sporeSac,
