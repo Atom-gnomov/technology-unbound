@@ -138,6 +138,7 @@ public final class UTModels {
                 new net.minecraft.client.renderer.block.statemap.StateMap.Builder()
                         .ignore(net.minecraftforge.fluids.BlockFluidBase.LEVEL).build());
         TESRAwakeningPedestal.register();
+        TESRTemplateBench.register();
         TESRRiftPress.register();
         UTItems.colossusHeart.setTileEntityItemStackRenderer(new RenderColossusHeart());
         RenderMechanistMortar.register();
@@ -189,6 +190,11 @@ public final class UTModels {
             }
             for (int kind = 1; item instanceof unboundtech.common.items.ItemSixAspects
                     && kind < unboundtech.common.items.ItemSixAspects.KINDS; kind++) {
+                ModelLoader.setCustomModelResourceLocation(item, kind, new ModelResourceLocation(
+                        item.getRegistryName() + "_" + kind, "inventory"));
+            }
+            for (int kind = 1; item == UTItems.transmutationSheet
+                    && kind < unboundtech.common.Transmutation.values().length; kind++) {
                 ModelLoader.setCustomModelResourceLocation(item, kind, new ModelResourceLocation(
                         item.getRegistryName() + "_" + kind, "inventory"));
             }

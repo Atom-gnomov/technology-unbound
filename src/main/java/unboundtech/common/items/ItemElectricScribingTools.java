@@ -104,6 +104,17 @@ public class ItemElectricScribingTools extends Item implements IScribeTools, IEl
         // видеть — consumeInkFromPlayer берёт лишь стеки с damage < maxDamage.
     }
 
+    /** На верстаке чернильница только записывает чертёж и возвращается вместе с зарядом. */
+    @Override
+    public boolean hasContainerItem(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public ItemStack getContainerItem(ItemStack stack) {
+        return stack.copy();
+    }
+
     // ================= IElectricItem =================
 
     @Override

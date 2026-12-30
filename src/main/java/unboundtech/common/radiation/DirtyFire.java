@@ -25,6 +25,11 @@ import unboundtech.compat.ic2.IC2Machines;
  */
 final class DirtyFire {
 
+    /** Сколько ещё гореть грязному куску; лежит в данных самой печи. */
+    private static final String LEFT = "UTDirtyFire";
+    /** Осмотр раз в 20 тиков, с запасом на пропущенный. */
+    private static final int FRESH_TICKS = 100;
+
     private DirtyFire() {
     }
 
@@ -54,10 +59,28 @@ final class DirtyFire {
 
     private static boolean burns(TileEntity tile) {
         if (tile instanceof IInventory && ((IInventory) tile).getFieldCount() >= 2) {   // ванильная печь и её родня
-            return ((IInventory) tile).getField(0) > 0
-                    && ((IInventory) tile).getField(1) == ItemDirtyAlumentum.BURN;
+            return smoulders(tile, ((IInventory) tile).getField(0), ((IInventory) tile).getField(1));
         }
         return IC2Machines.burns(tile, ItemDirtyAlumentum.BURN);
+    }
+
+    /**
+     * Ванильная печь не сохраняет, чем растоплена: после загрузки она судит по
+     * тому, что лежит в ячейке топлива. Поэтому розжиг запоминаем сами и верим
+     * записи, пока остаток только убывает.
+     */
+    private static boolean smoulders(TileEntity tile, int left, int whole) {
+        boolean lit = left > ItemDirtyAlumentum.BURN - FRESH_TICKS && whole == ItemDirtyAlumentum.BURN;
+        if (!lit && !tile.getTileData().hasKey(LEFT)) {
+            return false;
+        }
+        if (!lit && (left <= 0 || left > tile.getTileData().getInteger(LEFT))) {
+            tile.getTileData().removeTag(LEFT);
+            return false;
+        }
+        tile.getTileData().setInteger(LEFT, left);
+        tile.markDirty();
+        return true;
     }
 
     /** Кто смотрит через гогглы, видит, докуда фонит. */

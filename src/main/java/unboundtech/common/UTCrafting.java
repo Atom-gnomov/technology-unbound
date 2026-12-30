@@ -63,6 +63,8 @@ public final class UTCrafting {
     public static IRecipe cartridgeSpark;
     public static IRecipe mechanistFuse;
 
+    public static final java.util.List<IRecipe> GOGGLES = new java.util.ArrayList<>();
+
     private UTCrafting() {
     }
 
@@ -158,9 +160,11 @@ public final class UTCrafting {
         mechanistFuse = shapedStack(event, "mechanist_fuse", new ItemStack(UTItems.mechanistFuse),
                 "P", "S", "P", 'P', "plateCopper", 'S', new ItemStack(UTItems.chargedSpark));
 
-        dirtyAlumentum = shapelessStack(event, "dirty_alumentum", new ItemStack(UTItems.dirtyAlumentum),
-                new ItemStack(thaumcraft.common.config.ConfigItems.itemResource, 1,
-                        thaumcraft.common.items.ItemResource.META_ALUMENTUM), new ItemStack(UTItems.glowingFlesh));
+        if (unboundtech.module.UTModule.RADIATION.isEnabled()) {
+            dirtyAlumentum = shapelessStack(event, "dirty_alumentum", new ItemStack(UTItems.dirtyAlumentum),
+                    new ItemStack(thaumcraft.common.config.ConfigItems.itemResource, 1,
+                            thaumcraft.common.items.ItemResource.META_ALUMENTUM), new ItemStack(UTItems.glowingFlesh));
+        }
 
         // Пепел и камень Гниющих Пустошей в дело (`rotting_wastes.md`).
         shapelessStack(event, "ash_brick", new ItemStack(UTBlocks.ashBrick, 8),
@@ -173,6 +177,16 @@ public final class UTCrafting {
                 "SSS", 'S', new ItemStack(UTBlocks.scorchedStone));
         shapelessStack(event, "dead_planks", new ItemStack(net.minecraft.init.Blocks.PLANKS, 4),
                 new ItemStack(UTBlocks.deadTrunk));
+
+        // Очки откровения в простой шлем (`goggles_in_helmet.md`).
+        if (ConfigItems.itemGoggles != null) {
+            for (net.minecraft.item.Item plain : unboundtech.common.crafting.GogglesInside.PLAIN) {
+                IRecipe recipe = new unboundtech.common.crafting.GogglesInside.Plain(group(), plain)
+                        .setRegistryName(UnboundTech.MODID, "goggles_in_" + plain.getRegistryName().getPath());
+                event.getRegistry().register(recipe);
+                GOGGLES.add(recipe);
+            }
+        }
 
         // --- Электрочернильница: чернильница ТК + слиток + RE-батарея (§6).
         // Сетка в карточке не задана — значит бесформенный рецепт. ---

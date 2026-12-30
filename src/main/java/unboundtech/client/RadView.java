@@ -147,6 +147,7 @@ public final class RadView {
         if (!layered) {
             layered = true;
             LayerMutation.attach();
+            LayerGoggles.attach();
         }
         clock++;
         left = Math.max(0, left - 1);

@@ -8,7 +8,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import unboundtech.UnboundTech;
 import unboundtech.common.graft.Graft;
 
-/** Подпись скрещённой вещи: у чужого предмета своей строки для неё нет. */
+/** Подпись скрещённой вещи и шлема с очками: у чужого предмета своей строки для этого нет. */
 @Mod.EventBusSubscriber(value = Side.CLIENT, modid = UnboundTech.MODID)
 public final class GraftTooltip {
 
@@ -17,6 +17,9 @@ public final class GraftTooltip {
 
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
+        if (unboundtech.common.crafting.GogglesInside.foreign(event.getItemStack())) {
+            event.getToolTip().add("§5" + I18n.format("unboundtech.tooltip.goggles_inside"));
+        }
         Graft graft = Graft.of(event.getItemStack());
         if (graft == null) {
             return;

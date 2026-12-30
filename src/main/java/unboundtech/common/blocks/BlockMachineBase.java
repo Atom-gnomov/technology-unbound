@@ -52,7 +52,11 @@ public abstract class BlockMachineBase extends BlockContainer implements IWrench
     private final int tier;
 
     protected BlockMachineBase(int tier) {
-        super(Material.IRON);
+        this(tier, Material.IRON);
+    }
+
+    protected BlockMachineBase(int tier, Material material) {
+        super(material);
         this.tier = tier;
         this.setHardness(3.0f);
         this.setResistance(15.0f);

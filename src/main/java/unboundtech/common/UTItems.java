@@ -195,6 +195,8 @@ public final class UTItems {
     public static Item glowingFlesh;
     public static Item sporeSac;
     public static Item dirtyAlumentum;
+    /** Только с ASP; иначе null. */
+    public static Item transmutationSheet;
     public static Item focusDecay;
     public static Item ringFrame;
     public static Item ringDrive;
@@ -248,6 +250,9 @@ public final class UTItems {
         temperedHoe = make(new ItemTemperedTools.Hoe(TOOL_MATERIAL), TEMPERED_HOE);
 
         electricScribingTools = make(new ItemElectricScribingTools(), ELECTRIC_SCRIBING);
+        if (unboundtech.module.UTModule.ASP.isEnabled()) {
+            transmutationSheet = make(new unboundtech.common.items.ItemTransmutationSheet(), "transmutation_sheet");
+        }
         fluxCharge = make(new ItemFluxCharge(), FLUX_CHARGE);
         thaumicOverclocker = make(new ItemThaumicOverclocker(), THAUMIC_OVERCLOCKER);
         quantVoidHelmet = make(new ItemQuantVoidArmor(QUANT_HYBRID,
@@ -506,7 +511,7 @@ public final class UTItems {
 
     /** Все предметы мода — для регистрации и для моделей на клиенте. */
     public static Item[] all() {
-        return new Item[]{
+        Item[] items = {
                 temperedIngot, thaumCarbonMesh, visCrystal,
                 visCoil, crystalDust, syntheticShard, thaumNanoweave, quantVoidPlate, ichorQuantCloth,
                 temperedHelmet, temperedChestplate, temperedLeggings, temperedBoots,
@@ -522,5 +527,7 @@ public final class UTItems {
                 resonanceAmulet, teslaGirdle,
                 focusCharge, chargedSpark, mechanistPda, colossusHeart, mechanistShunt, mechanistFuse, archiveKey, glowingFlesh, sporeSac, dirtyAlumentum, focusDecay, ringFrame, ringDrive, ringStride, ringBrace,
         };
+        return transmutationSheet == null ? items
+                : org.apache.commons.lang3.ArrayUtils.add(items, transmutationSheet);
     }
 }

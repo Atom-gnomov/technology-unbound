@@ -106,6 +106,8 @@ public final class UTBlocks {
     public static Block resonantSplitter;
     public static Block phialStation;
     public static Block essentiaBurner;
+    /** Только с ASP; иначе null. */
+    public static Block templateBench;
     public static Block inductionCrucible;
     public static Block busNode;
     public static Block singulator;
@@ -175,6 +177,11 @@ public final class UTBlocks {
         fluxCondenser = make(new BlockFluxCondenser(), FLUX_CONDENSER);
         phialStation = make(new unboundtech.common.blocks.BlockPhialStation(), "phial_station");
         essentiaBurner = make(new unboundtech.common.blocks.BlockEssentiaBurner(), "essentia_burner");
+        if (unboundtech.module.UTModule.ASP.isEnabled()) {   // без преобразователя стол бессмыслен
+            templateBench = make(new unboundtech.common.blocks.BlockTemplateBench(), "template_bench");
+            GameRegistry.registerTileEntity(unboundtech.common.tiles.TileTemplateBench.class,
+                    new ResourceLocation(UnboundTech.MODID, "template_bench"));
+        }
         resonantSplitter = make(new BlockResonantSplitter(), RESONANT_SPLITTER);
         inductionCrucible = make(new BlockInductionCrucible(), INDUCTION_CRUCIBLE);
         busNode = make(new BlockBusNode(), BUS_NODE);

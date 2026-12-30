@@ -33,6 +33,21 @@ public final class UTAspects {
     private UTAspects() {
     }
 
+    /** `template_bench.md` §7: лист подсказывает, о каком материале он. */
+    public static void registerTemplates() {
+        ThaumcraftApi.registerObjectTag(new ItemStack(UTBlocks.templateBench), new AspectList()
+                .add(thaumcraft.api.aspects.Aspect.METAL, 6).add(thaumcraft.api.aspects.Aspect.MIND, 4)
+                .add(thaumcraft.api.aspects.Aspect.TREE, 3).add(thaumcraft.api.aspects.Aspect.ORDER, 2));
+        thaumcraft.api.aspects.Aspect[] subjects = {thaumcraft.api.aspects.Aspect.EXCHANGE,
+                thaumcraft.api.aspects.Aspect.MAGIC, thaumcraft.api.aspects.Aspect.ENERGY,
+                thaumcraft.api.aspects.Aspect.VOID};
+        for (int kind = 0; kind < subjects.length; kind++) {
+            ThaumcraftApi.registerObjectTag(new ItemStack(UTItems.transmutationSheet, 1, kind), new AspectList()
+                    .add(thaumcraft.api.aspects.Aspect.MIND, 3).add(thaumcraft.api.aspects.Aspect.TREE, 2)
+                    .add(subjects[kind], 1));
+        }
+    }
+
     public static void register() {
         int registered = 0;
         registered += registerTemperedTier();

@@ -33,6 +33,7 @@ public final class UTGuiFactory {
         SCREENS.put(TileEssentiaVaultController.class, GuiVaultController::new);
         SCREENS.put(unboundtech.common.tiles.TilePhialStation.class, GuiPhialStation::new);
         SCREENS.put(unboundtech.common.tiles.TileEssentiaBurner.class, GuiEssentiaBurner::new);
+        SCREENS.put(unboundtech.common.tiles.TileTemplateBench.class, GuiTemplateBench::new);
         SCREENS.put(TileSingulator.class, GuiSingulator::new);
         SCREENS.put(TileCartridgeLine.class, GuiCartridgeLine::new);
         SCREENS.put(TileMechanistMortar.class, GuiMechanistMortar::new);

@@ -67,6 +67,22 @@ public final class UTRecipesT2 {
                 'B', battery);
     }
 
+    public static thaumcraft.api.crafting.ShapedArcaneRecipe templateBench;
+
+    /** `template_bench.md` §6; чернильница после крафта остаётся на верстаке. */
+    public static void registerTemplateBench() {
+        templateBench = thaumcraft.api.ThaumcraftApi.addArcaneCraftingRecipe(
+                UTResearch.TRANSMUTATION_TEMPLATES, new ItemStack(UTBlocks.templateBench),
+                new thaumcraft.api.aspects.AspectList().add(thaumcraft.api.aspects.Aspect.ORDER, 20)
+                        .add(thaumcraft.api.aspects.Aspect.AIR, 10)
+                        .add(thaumcraft.api.aspects.Aspect.EARTH, 10),
+                "BPB", "TIT",
+                'B', new ItemStack(net.minecraft.init.Items.BOOK),
+                'P', new ItemStack(net.minecraft.init.Items.PAPER),
+                'T', new ItemStack(UTItems.temperedIngot),
+                'I', UTRecipesInfusion.anyCharge(new ItemStack(UTItems.electricScribingTools)));
+    }
+
     /** `essentia_burner.md` §6: Ignis 8, Ordo 4, Perditio 3. */
     private static thaumcraft.api.crafting.ShapedArcaneRecipe registerEssentiaBurner() {
         ItemStack generator = unboundtech.compat.ic2.IC2Handles.item("te", "generator");

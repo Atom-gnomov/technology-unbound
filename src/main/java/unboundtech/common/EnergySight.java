@@ -51,7 +51,8 @@ public final class EnergySight {
     public static boolean goggles(EntityPlayer player) {
         ItemStack head = player.getItemStackFromSlot(EntityEquipmentSlot.HEAD);
         return head.getItem() instanceof IGoggles
-                && ((IGoggles) head.getItem()).showIngamePopups(head, player);
+                ? ((IGoggles) head.getItem()).showIngamePopups(head, player)
+                : unboundtech.common.crafting.GogglesInside.has(head);
     }
 
     private static Reading read(World world, BlockPos pos) {

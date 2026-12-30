@@ -161,6 +161,8 @@ public final class UTResearch {
     public static final String ESSENTIA_VAULT = "ESSENTIA_VAULT";
     /** Модуль asp: солнечная алхимия (саннариум в тигле). */
     public static final String SOLAR_SUNNARIUM = "SOLAR_SUNNARIUM";
+    public static final String GOGGLES_IN_HELMET = "GOGGLES_IN_HELMET";
+    public static final String TRANSMUTATION_TEMPLATES = "TRANSMUTATION_TEMPLATES";
     /** Модуль mets: техно-материалы под таумометром. */
     public static final String TECHNO_MATERIALS = "TECHNO_MATERIALS";
 
@@ -1322,6 +1324,47 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.SOLAR_SUNNARIUM.2"))
                 .registerResearchItem();
         UTLog.info("Research {} registered (asp module)", SOLAR_SUNNARIUM);
+    }
+
+    /** Очки в чужих шлемах: простой верстак, магический верстак, наполнение. */
+    public static void registerGoggles() {
+        java.util.List<ResearchPage> pages = new java.util.ArrayList<>();
+        pages.add(new ResearchPage("unboundtech.research_page.GOGGLES_IN_HELMET.1"));
+        if (!unboundtech.common.UTCrafting.GOGGLES.isEmpty()) {
+            pages.add(new ResearchPage(unboundtech.common.UTCrafting.GOGGLES
+                    .toArray(new net.minecraft.item.crafting.IRecipe[0])));
+        }
+        pages.add(new ResearchPage(unboundtech.common.UTRecipesGoggles.tempered));
+        pages.add(new ResearchPage("unboundtech.research_page.GOGGLES_IN_HELMET.2"));
+        for (thaumcraft.api.crafting.InfusionRecipe recipe : unboundtech.common.UTRecipesGoggles.INFUSED) {
+            pages.add(new ResearchPage(recipe));
+        }
+        new ResearchItem(
+                GOGGLES_IN_HELMET, CATEGORY,
+                new AspectList().add(Aspect.SENSES, 12).add(Aspect.ARMOR, 8)
+                        .add(Aspect.MECHANISM, 8).add(Aspect.MAGIC, 6),
+                3, -5, 2,
+                unboundtech.common.crafting.GogglesInside.put(new ItemStack(unboundtech.common.UTItems.temperedHelmet)))
+                .setParents(TEMPERED_ARMOR)
+                .setParentsHidden("GOGGLES")
+                .setPages(pages.toArray(new ResearchPage[0]))
+                .registerResearchItem();
+    }
+
+    /** Стол Шаблонов: после рецепта, страница держит его объект. */
+    public static void registerTemplates() {
+        new ResearchItem(
+                TRANSMUTATION_TEMPLATES, CATEGORY,
+                new AspectList().add(Aspect.MIND, 14).add(Aspect.EXCHANGE, 12)
+                        .add(Aspect.MECHANISM, 10).add(Aspect.ORDER, 6),
+                1, -5, 3,
+                new ItemStack(unboundtech.common.UTBlocks.templateBench))
+                .setParents(ELECTRIC_SCRIBING, SOLAR_SUNNARIUM)
+                .setPages(
+                        new ResearchPage("unboundtech.research_page.TRANSMUTATION_TEMPLATES.1"),
+                        new ResearchPage("unboundtech.research_page.TRANSMUTATION_TEMPLATES.2"),
+                        new ResearchPage(unboundtech.common.UTRecipesT2.templateBench))
+                .registerResearchItem();
     }
 
     /** После обоих аддон-модулей: страницы собираются из того, что нашлось. */

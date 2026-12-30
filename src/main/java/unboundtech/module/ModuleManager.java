@@ -84,6 +84,10 @@ public final class ModuleManager {
         if (UTModule.ASP.isEnabled()) {
             ASPAspects.register();
             UTResearch.registerAspLore();
+            unboundtech.common.Transmutation.register();
+            unboundtech.common.UTRecipesT2.registerTemplateBench();
+            UTResearch.registerTemplates();
+            UTAspects.registerTemplates();
             unboundtech.common.UTRecipesAddons.registerAsp();
         }
         if (UTModule.METS.isEnabled()) {
@@ -92,6 +96,8 @@ public final class ModuleManager {
             unboundtech.common.UTRecipesAddons.registerMets();
         }
         UTResearch.registerCrossing();
+        unboundtech.common.UTRecipesGoggles.register();
+        UTResearch.registerGoggles();
     }
 
     public static String enabledSummary() {
