@@ -119,6 +119,8 @@ public final class UTResearch {
     public static final String FOCUS_DECAY = "FOCUS_DECAY";
     /** «Что, если?»: расчёт бомбы Механистов, лежит во вкладке древних знаний порта. */
     public static final String UNTHINKABLE = "UNTHINKABLE";
+    /** Продолжение «Что, если?»: откуда взялись Гниющие Пустоши. */
+    public static final String OUTER_MIND = "OUTER_MIND";
 
     /** Пустотный Иридий: гейт вкладки «Синтез» (T4). */
     public static final String VOID_IRIDIUM = "VOID_IRIDIUM";
@@ -1154,6 +1156,9 @@ public final class UTResearch {
             registerRadiation();
         }
         registerUnthinkable();
+        if (unboundtech.module.UTModule.RADIATION.isEnabled()) {
+            registerOuterMind();
+        }
         registerWarp();
         UTLog.info("Tier T3 research registered (overclocker, condenser, splitter,"
                 + " crucible, bus, vault)");
@@ -1237,6 +1242,33 @@ public final class UTResearch {
                         new ResearchPage("unboundtech.research_page.UNTHINKABLE.4"),
                         new ResearchPage("unboundtech.research_page.UNTHINKABLE.5"),
                         new ResearchPage("unboundtech.research_page.UNTHINKABLE.6"))
+                .registerResearchItem();
+    }
+
+    /**
+     * Война механистов с Внешним Разумом (просьба владельца от 2026-12-30): каждая
+     * Гниющая Пустошь была порталом. Только при модуле радиации: без него нет Пустошей.
+     */
+    private static void registerOuterMind() {
+        // Alienis 14, Cognitio 14, Machina 12, Spiritus 10, Venenum 6 = 56.
+        new ResearchItem(
+                OUTER_MIND, "ELDRITCH",
+                new AspectList().add(Aspect.ELDRITCH, 14).add(Aspect.MIND, 14)
+                        .add(Aspect.MECHANISM, 12).add(Aspect.SOUL, 10)
+                        .add(Aspect.POISON, 6),
+                -5, 7, 3,
+                new ItemStack(unboundtech.common.UTBlocks.radBloom))
+                .setConcealed()
+                .setParents("UNTHINKABLE")
+                .setParentsHidden(LORE_ROTTING_WASTES, TECHNO_SPIRITS)
+                .setPages(
+                        new ResearchPage("unboundtech.research_page.OUTER_MIND.1"),
+                        new ResearchPage("unboundtech.research_page.OUTER_MIND.2"),
+                        new ResearchPage("unboundtech.research_page.OUTER_MIND.3"),
+                        new ResearchPage("unboundtech.research_page.OUTER_MIND.4"),
+                        new ResearchPage("unboundtech.research_page.OUTER_MIND.5"),
+                        new ResearchPage("unboundtech.research_page.OUTER_MIND.6"),
+                        new ResearchPage("unboundtech.research_page.OUTER_MIND.7"))
                 .registerResearchItem();
     }
 
@@ -1327,6 +1359,9 @@ public final class UTResearch {
         warp(QUANT_VOID_ARMOR, 3);
         warp(DISINTEGRATOR, 3);
         warp(UNTHINKABLE, 2);
+        if (unboundtech.module.UTModule.RADIATION.isEnabled()) {
+            warp(OUTER_MIND, 1);
+        }
     }
 
     private static void warp(String key, int amount) {
