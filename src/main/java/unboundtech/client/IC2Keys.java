@@ -16,11 +16,24 @@ public final class IC2Keys {
 
     /** Клавиша ускорения: с ней срабатывает высокий прыжок квантовых ботинок. */
     public static String boost() {
+        return named(BOOST);
+    }
+
+    public static String alt() {
+        return named("ALT Key");
+    }
+
+    /** Клавиша смены режима: ею переключают ПНВ. */
+    public static String mode() {
+        return named("Mode Switch Key");
+    }
+
+    private static String named(String description) {
         for (KeyBinding key : Minecraft.getMinecraft().gameSettings.keyBindings) {
-            if (BOOST.equals(key.getKeyDescription())) {
+            if (description.equals(key.getKeyDescription())) {
                 return key.getDisplayName();
             }
         }
-        return BOOST;
+        return description;
     }
 }

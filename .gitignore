@@ -36,3 +36,7 @@ tools/__pycache__/
 
 # Эскизы: рендеры с текстурами TC4/IC2, рисует tools/concepts/scenes.py
 /tools/concepts/out/
+# Механистское исполнение IC2: tools/gen_mechanist_kit.py
+src/main/resources/assets/unboundtech/textures/items/mech/
+src/main/resources/assets/unboundtech/textures/models/armor/mech_*.png
+src/main/resources/assets/unboundtech/textures/blocks/mech_*.png

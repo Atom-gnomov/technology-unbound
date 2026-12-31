@@ -148,6 +148,7 @@ public final class RadView {
             layered = true;
             LayerMutation.attach();
             LayerGoggles.attach();
+            LayerMechArmor.attach();
         }
         clock++;
         left = Math.max(0, left - 1);

@@ -72,6 +72,10 @@ public final class UTCrafting {
     public static void register(RegistryEvent.Register<IRecipe> event) {
         String ingot = UTItems.ORE_INGOT;
         Object stick = Items.STICK;
+        mechBack(event, unboundtech.common.UTBlocks.mechReinforcedStone, "resource", "reinforced_stone");
+        mechBack(event, unboundtech.common.UTBlocks.mechReinforcedGlass, "glass", "reinforced");
+        mechBack(event, unboundtech.common.UTBlocks.mechMachineCasing, "resource", "machine");
+        mechBack(event, unboundtech.common.UTBlocks.mechAdvancedCasing, "resource", "advanced_machine");
 
         // --- Броня: стандартная раскладка, 5 / 8 / 7 / 4 слитка (§6) ---
         helmet = shaped(event, UTItems.TEMPERED_HELMET, UTItems.temperedHelmet,
@@ -208,6 +212,15 @@ public final class UTCrafting {
         shapeless.setRegistryName(unboundtech.UnboundTech.MODID, name);
         event.getRegistry().register(shapeless);
         return shapeless;
+    }
+
+    /** Механистский блок разбирается в обычный: так корпуса годятся в крафтах. */
+    private static void mechBack(RegistryEvent.Register<IRecipe> event, net.minecraft.block.Block mech,
+                                 String name, String variant) {
+        ItemStack plain = IC2Handles.item(name, variant);
+        if (!plain.isEmpty()) {
+            shapelessStack(event, mech.getRegistryName().getPath() + "_plain", plain, new ItemStack(mech));
+        }
     }
 
     private static IRecipe registerVaultCasing(RegistryEvent.Register<IRecipe> event) {

@@ -67,6 +67,7 @@ public class UnboundTech {
         MinecraftForge.EVENT_BUS.register(new unboundtech.common.entities.ArtisanAlarm());
         unboundtech.common.rift.RiftLoot.register();
         unboundtech.common.UTMigrations.register();
+        MinecraftForge.EVENT_BUS.register(new unboundtech.common.mech.MechDrops());
         MinecraftForge.EVENT_BUS.register(this);
     }
 

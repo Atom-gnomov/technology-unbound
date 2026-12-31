@@ -213,12 +213,18 @@ public abstract class ItemThaumElectricArmor extends ItemArmor implements IElect
     @Override
     public void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
         if (this.armorType == EntityEquipmentSlot.HEAD && !world.isRemote
-                && player.ticksExisted % NIGHT_VISION_PERIOD == 0 && this.powered(stack)) {
+                && player.ticksExisted % NIGHT_VISION_PERIOD == 0 && this.powered(stack)
+                && this.nightVisionOn(stack)) {
             if (!player.capabilities.isCreativeMode) {
                 ElectricItem.manager.discharge(stack, NIGHT_VISION_PERIOD, Integer.MAX_VALUE, true, false, false);
             }
             player.addPotionEffect(new PotionEffect(MobEffects.NIGHT_VISION, 300, 0, true, false));
         }
+    }
+
+    /** Включено ли ночное зрение шлема; выключатель есть не у всех. */
+    protected boolean nightVisionOn(ItemStack stack) {
+        return true;
     }
 
     // ---- зачарования ----

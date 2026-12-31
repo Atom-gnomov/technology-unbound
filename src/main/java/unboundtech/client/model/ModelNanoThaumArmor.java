@@ -25,7 +25,7 @@ import unboundtech.client.JetFlames;
 /**
  * Нано-Таум: самурайский доспех из таумия поверх нано-костюма.
  *
- * Под током ПНВ опускается на глаза, без тока откинут на лоб. Флаг за спиной
+ * ПНВ опускается на глаза, когда он включён и есть заряд, иначе откинут на лоб. Флаг за спиной
  * свёрнут, на бегу и верхом мачта выдвигается и он разворачивается. Из сопел
  * ранца в полёте бьют струи. В ножнах видна рукоять, пока сабля не в руке.
  *
@@ -102,6 +102,7 @@ public class ModelNanoThaumArmor extends ModelQuantumArmour {
     private int burns;
     private boolean engine;
     private boolean sheathed;
+    private boolean nightVision;
     @Nullable
     private Flag flag;
     private boolean glint;
@@ -116,10 +117,11 @@ public class ModelNanoThaumArmor extends ModelQuantumArmour {
      * @param banner    метка флага на нагруднике или {@code null}
      */
     public void prepare(EntityEquipmentSlot armourSlot, boolean hasPower, boolean lampsOn,
-                        boolean hasEngine, boolean sabre, int jetBurns,
+                        boolean nightVisionOn, boolean hasEngine, boolean sabre, int jetBurns,
                         @Nullable NBTTagCompound banner) {
         this.prepare(armourSlot, hasPower, lampsOn);
         this.burns = jetBurns;
+        this.nightVision = nightVisionOn;
         this.engine = hasEngine;
         this.sheathed = sabre;
         this.flag = banner == null ? null
@@ -130,6 +132,7 @@ public class ModelNanoThaumArmor extends ModelQuantumArmour {
 
     @Override
     protected void moved(Entity entity, Motion m, float dt) {
+        m.goggles = approach(m.goggles, this.powered && this.nightVision ? 1.0F : 0.0F, dt * 0.09F);
         Entity body = entity.isRiding() ? entity.getRidingEntity() : entity;
         double speed = Math.hypot(body.posX - body.prevPosX, body.posZ - body.prevPosZ);
         boolean runs = body == entity ? entity.isSprinting() : speed > GALLOP;
@@ -189,7 +192,8 @@ public class ModelNanoThaumArmor extends ModelQuantumArmour {
     private void pose(BakedMesh.Bone bone) {
         float e = smooth(this.openness());
         GlStateManager.translate(bone.dock[0], bone.dock[1], bone.dock[2]);
-        float rx = lerp(bone.dock[3], bone.fly[3], e);
+        float rx = lerp(bone.dock[3], bone.fly[3],
+                bone.name.equals("nvg") ? smooth(this.motion.goggles) : e);
         float ry = 0.0F;
         float rz = 0.0F;
         float side = bone.name.endsWith("_l") ? 1.0F : -1.0F;
@@ -365,7 +369,7 @@ public class ModelNanoThaumArmor extends ModelQuantumArmour {
         float e = this.openness();
         if (this.slot == 0) {
             this.enterPart(0, 1.0F, scale);
-            halo(0.0, 28.4, -8.6, 9.0F, 0.26F, 0.95F, 0.33F, 0.26F * smooth(e));
+            halo(0.0, 28.4, -8.6, 9.0F, 0.26F, 0.95F, 0.33F, 0.26F * smooth(this.motion.goggles));
             this.leavePart();
         }
     }

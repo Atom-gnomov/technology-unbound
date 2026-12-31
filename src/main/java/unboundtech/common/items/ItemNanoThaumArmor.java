@@ -1,5 +1,8 @@
 package unboundtech.common.items;
 
+import net.minecraft.init.MobEffects;
+import net.minecraft.util.text.TextComponentTranslation;
+import ic2.core.IC2;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.model.ModelBiped;
@@ -33,6 +36,11 @@ public class ItemNanoThaumArmor extends ItemThaumElectricArmor {
     /** Ниже этой доли заряда лампы мигают (§8.3). */
     private static final double LOW_CHARGE = 0.2;
     private static final int BLINK_TICKS = 8;
+
+    /** Метка шлема: ПНВ выключен и поднят на лоб. Без метки включён. */
+    private static final String NV_OFF = "UTNvOff";
+    private static final String NV_WAIT = "UTNvWait";
+    private static final int NV_PAUSE = 10;
 
     /** Метка поножей: сабля лежит в инвентаре, но не в руке. Чужой клиент инвентаря не видит. */
     private static final String SABRE = "UTSabre";
@@ -108,6 +116,9 @@ public class ItemNanoThaumArmor extends ItemThaumElectricArmor {
 
     @Override
     public void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
+        if (this.armorType == EntityEquipmentSlot.HEAD && !world.isRemote) {
+            switchNightVision(player, stack);
+        }
         super.onArmorTick(world, player, stack);
         if (this.armorType == EntityEquipmentSlot.LEGS && !world.isRemote
                 && player.ticksExisted % SABRE_PERIOD == 0) {
@@ -119,6 +130,34 @@ public class ItemNanoThaumArmor extends ItemThaumElectricArmor {
                 stack.getTagCompound().removeTag(SABRE);
             }
         }
+    }
+
+    @Override
+    protected boolean nightVisionOn(ItemStack stack) {
+        return ArmorSwitch.isOn(stack, NV_OFF);
+    }
+
+    /** Те же клавиши, что у ПНВ нано-шлема IC2: Alt и клавиша смены режима. */
+    private static void switchNightVision(EntityPlayer player, ItemStack stack) {
+        NBTTagCompound tag = stack.hasTagCompound() ? stack.getTagCompound() : null;
+        byte wait = tag == null ? 0 : tag.getByte(NV_WAIT);
+        if (wait > 0) {
+            tag.setByte(NV_WAIT, (byte) (wait - 1));
+            return;
+        }
+        if (!IC2.keyboard.isAltKeyDown(player) || !IC2.keyboard.isModeSwitchKeyDown(player)) {
+            return;
+        }
+        boolean turnOn = !ArmorSwitch.isOn(stack, NV_OFF);
+        if (turnOn) {
+            tag.removeTag(NV_OFF);
+        } else {
+            stack.setTagInfo(NV_OFF, new NBTTagByte((byte) 1));
+            player.removePotionEffect(MobEffects.NIGHT_VISION);   // иначе горит ещё четверть минуты
+        }
+        stack.setTagInfo(NV_WAIT, new NBTTagByte((byte) NV_PAUSE));
+        player.sendStatusMessage(new TextComponentTranslation(
+                "unboundtech.message.nv_" + (turnOn ? "on" : "off")), true);
     }
 
     // ---- облик ----
@@ -139,6 +178,7 @@ public class ItemNanoThaumArmor extends ItemThaumElectricArmor {
         NBTTagCompound tag = stack.getTagCompound();
         ((unboundtech.client.model.ModelNanoThaumArmor) this.model).prepare(slot, this.powered(stack),
                 this.lit(stack, entity),
+                this.nightVisionOn(stack),
                 ArmorSwitch.isOn(stack, ArmorSwitch.JETPACK_OFF),
                 entity instanceof EntityPlayer && tag != null && tag.hasKey(SABRE) && !inHand(entity),
                 tag == null ? 0 : tag.getByte(ItemNanoThaumChestplate.BURNS),
@@ -153,6 +193,11 @@ public class ItemNanoThaumArmor extends ItemThaumElectricArmor {
         this.addEmptyWarning(stack, lines);
         lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.nano_thaum.absorb"));
         lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.nano_thaum." + this.armorType.getName()));
+        if (this.armorType == EntityEquipmentSlot.HEAD) {
+            lines.add(TextFormatting.GRAY + net.minecraft.client.resources.I18n.format(
+                    "unboundtech.tooltip.nano_thaum.nv", unboundtech.client.IC2Keys.alt(),
+                    unboundtech.client.IC2Keys.mode()));
+        }
         lines.add(TextFormatting.GRAY + I18n.translateToLocal("unboundtech.tooltip.nano_thaum.set"));
         lines.add(TextFormatting.DARK_PURPLE + I18n.translateToLocal("tc.visdiscount") + ": " + VIS_PENALTY + "%");
         super.addInformation(stack, world, lines, flag);

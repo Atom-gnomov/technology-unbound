@@ -159,12 +159,24 @@ public final class UTBlocks {
     public static Block photonLight;
 
     /** Вкладка креатива мода; иконка — Эфирный Двигатель. */
+    public static Block mechReinforcedStone;
+    public static Block mechReinforcedGlass;
+    public static Block mechMachineCasing;
+    public static Block mechAdvancedCasing;
+
     public static final CreativeTabs TAB = new CreativeTabs(UnboundTech.MODID) {
         @Override
         public ItemStack createIcon() {
             return aethericEngine == null
                     ? new ItemStack(net.minecraft.init.Items.REDSTONE)
                     : new ItemStack(aethericEngine);
+        }
+
+        @Override
+        @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+        public void displayAllRelevantItems(net.minecraft.util.NonNullList<ItemStack> list) {
+            super.displayAllRelevantItems(list);
+            unboundtech.common.mech.MechKit.addAll(list);
         }
     };
 
@@ -253,6 +265,15 @@ public final class UTBlocks {
                 .setRegistryName(UnboundTech.MODID, "thaum_generator")
                 .setTranslationKey(UnboundTech.MODID + "." + AETHERIC_ENGINE);
         event.getRegistry().register(oldGenerator);
+        mechReinforcedStone = make(new unboundtech.common.blocks.BlockMech(Material.ROCK,
+                SoundType.STONE, 80.0F, 180.0F, false), "mech_reinforced_stone");
+        mechReinforcedGlass = make(new unboundtech.common.blocks.BlockMech(Material.GLASS,
+                SoundType.GLASS, 5.0F, 108.0F, true), "mech_reinforced_glass");
+        mechMachineCasing = make(new unboundtech.common.blocks.BlockMech(Material.ROCK,
+                SoundType.METAL, 5.0F, 10.0F, false), "mech_machine_casing");
+        mechAdvancedCasing = make(new unboundtech.common.blocks.BlockMech(Material.ROCK,
+                SoundType.METAL, 8.0F, 10.0F, false), "mech_advanced_casing");
+        mechReinforcedStone.setHarvestLevel("pickaxe", 2);
         event.getRegistry().registerAll(all());
 
         GameRegistry.registerTileEntity(TileAethericEngine.class,

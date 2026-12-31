@@ -44,6 +44,8 @@ abstract class ModelQuantumArmour extends ModelBiped {
         float last = Float.NaN;
         /** Раскрытие: 0 — без заряда, 1 — под током. У каждого предмета модель своя. */
         float open;
+        /** ПНВ: 0 — поднят на лоб, 1 — на глазах. */
+        float goggles;
         /** Бежит. */
         float walk;
         /** В воздухе дольше прыжка. */
