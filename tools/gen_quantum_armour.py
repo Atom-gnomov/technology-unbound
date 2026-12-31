@@ -1,8 +1,8 @@
 """Запекает эскизы Квант-Гибридной брони в игровые модели.
 
-Облик утверждён по картинкам (tools/concepts/scenes.py «Ходячий узел»,
-tools/concepts/ichor.py «Механический змей»), поэтому форма и материалы берутся
-оттуда, а здесь разложены по частям тела в нейтральной позе. Выход на каждую
+Облик Пустотной утверждён по картинке (tools/concepts/scenes.py «Ходячий узел»),
+поэтому форма и материалы берутся оттуда, а здесь разложены по частям тела в
+нейтральной позе. Ихорную тем же способом печёт gen_ichor_armour.py. Выход на каждую
 броню: сетка quant_*.bin и два атласа, основа и свечение. Атласы сделаны из
 текстур ТК4 и IC2, в репозиторий не идут (.gitignore).
 
@@ -37,12 +37,16 @@ def bloom(t,g):
     col=np.where(g[...,None]>0,np.clip(t*1.12+b*.45+14,0,255),b/np.maximum(b.max(2,keepdims=True),1)*255)
     return col,a
 
+HOLE=(1,0,1)   # такого цвета в рисунках нет
 def save(rig,name,size=512):
     """Раскладывает грани по атласу и пишет сетку (big-endian, читает BakedMesh)."""
-    faces={}
+    faces={}; holes=False
     for _,_,_,_,_,b in rig.bones:
+        for i,(o,u,v,n,t,g,al) in enumerate(b.f):   # nan в рисунке — сквозная дыра
+            gone=np.isnan(t[...,0])
+            if gone.any(): t=np.where(gone[...,None],HOLE,t); g=np.where(gone,0,g); b.f[i]=(o,u,v,n,t,g,al); holes=True
         for o,u,v,n,t,g,al in b.f: faces.setdefault((t.shape,np.round(t).astype("uint8").tobytes(),np.round(g,2).tobytes(),al),(t,g,al))
-    base=np.zeros((size,size,3),"uint8"); glow=np.zeros((size,size,4),"uint8"); at={}; x=y=row=0
+    base=np.zeros((size,size,3),"uint8"); glow=np.zeros((size,size,4),"uint8"); solid=np.full((size,size),255,"uint8"); at={}; x=y=row=0
     # мягкое пятно для ореолов и полоска для нитей
     yy,xx=np.mgrid[0:32,0:32]; d=np.clip(1-np.hypot(xx-15.5,yy-15.5)/15.5,0,1); glow[size-32:,size-32:,:3]=255; glow[size-32:,size-32:,3]=(d**2*255).astype("uint8")
     glow[size-32:size-28,size-40:size-32]=255
@@ -53,6 +57,7 @@ def save(rig,name,size=512):
         at[key]=(x,y,w,h); gg=np.clip(g,0,1)[...,None]
         base[y:y+h,x:x+w]=np.clip(t*(1-gg*.78),0,255); col,a=bloom(t,g) if al==1 else (t,np.full(g.shape,al))
         glow[y:y+h,x:x+w,:3]=np.clip(col,0,255); glow[y:y+h,x:x+w,3]=a*255
+        if holes: gone=(np.round(t)==HOLE).all(2); solid[y:y+h,x:x+w][gone]=0; glow[y:y+h,x:x+w,3][gone]=0
         x+=w; row=max(row,h)
     os.makedirs(MESH,exist_ok=True); quads=0
     with open(os.path.join(MESH,name+".bin"),"wb") as f:
@@ -68,7 +73,7 @@ def save(rig,name,size=512):
                     groups[0].append(rec)
                     if g.any(): groups[1].append(rec)
             for G in groups: f.write(struct.pack(">i",len(G))+b"".join(G)); quads+=len(G)
-    Image.fromarray(base).save(os.path.join(OUT,name+".png")); Image.fromarray(glow).save(os.path.join(OUT,name+"_glow.png"))
+    Image.fromarray(np.dstack([base,solid]) if holes else base).save(os.path.join(OUT,name+".png")); Image.fromarray(glow).save(os.path.join(OUT,name+"_glow.png"))
     print(name,"деталей",len(rig.bones),"граней",quads,"атлас занят до строки",y+row)
 
 # ================= «Ходячий узел» =================
@@ -152,53 +157,9 @@ def sketch(r,out,title,sub):
         im=sc.render(yaw,W,H,cy=18.5); sheet.paste(im if isinstance(im,Image.Image) else Image.fromarray(np.uint8(np.clip(im,0,255))),(W*n,92)); d.text((W*n+16,H+62),cap,font=R.ImageFont.truetype("arial.ttf",18),fill=(200,196,210))
     sheet.save(out)
 
-# ================= «Механический змей» =================
-def ichor():
-    r=Rig(); s=r.bone; K,Y,X,Go,Gd,F=I.plate,I.grey,I.ink,I.gold,I.goldD,I.flat; QG,QB,ICH=I.QG,I.QB,I.ICH; vein,skin=I.vein,I.skin
-    # шлем: лицо настоящей квантовой брони, поверх визор и лоб
-    b=s("helmet",HEAD,P_HEAD); m=lambda x: [(i+1,j+1,c,g) for i,j,c,g in skin(x,8,8,8)]
-    b.box((0,28,0),(9.4,9.4,9.4),K,marks={"f":m(8),"l":m(0),"r":m(16),"b":m(24)},bevel=False)
-    b.box((0,28.3,-5.0),(7.0,1.9,.9),F(I.QBD),bevel=False); b.box((0,28.3,-5.35),(6.2,1.0,.5),F(QB),glow=.95,bevel=False)
-    b.box((0,30.6,-5.0),(8.0,1.8,1.0),K); b.box((0,25.4,-5.0),(3.6,2.6,1.1),Y); b.box((0,33.0,-.6),(2.0,1.4,7.6),Go); b.box((0,31.4,-5.4),(1.3,1.3,.7),F(QG),rot=(0,0,45),glow=.95,bevel=False)
-    for k in(-1,1): b.box((k*5.0,28.2,.4),(1.0,4.4,4.0),Y); b.box((k*5.6,28.2,.4),(.6,2.0,2.0),F(ICH),glow=.8,bevel=False)
-    # корпус
-    b=s("torso",CHEST,P_BODY); m=lambda x: [(i+1,j,c,g) for i,j,c,g in skin(x,20,8,12)]
-    b.box((0,18,0),(9.0,12.4,5.0),K,marks={"f":m(20),"b":m(32)},bevel=False); b.box((0,20.6,-2.9),(3.2,3.2,.8),Go,rot=(0,0,45)); b.box((0,20.6,-3.3),(2.0,2.0,.7),F(QG),glow=.9,rot=(0,0,45),bevel=False)
-    for y in(22.5,20.3,18.1): b.box((0,y,3.0),(3.0,1.4,1.2),Y,marks={"b":[(2,1,QG,.95),(3,1,QG,.95)]})
-    b2=s("belt",LEGS,P_BODY); b2.box((0,12.4,0),(9.7,1.6,5.9),Go); b2.box((0,12.4,-3.05),(2.4,2.0,.8),K); b2.box((0,12.4,-3.5),(1.2,1.0,.4),F(QB),glow=.95,bevel=False)
-    for k in(-1,1):
-        b.box((k*2.9,21.4,-2.8),(2.9,3.4,.8),K,rot=(0,0,-7*k),marks={"f":vein(3.4,1 if k<0 else 4,QB)}); b.box((k*2.6,17.0,-2.75),(2.7,3.2,.7),Y,rot=(0,0,6*k),marks={"f":vein(3.2,2,ICH,k)}); b.box((k*4.0,14.4,-2.4),(1.0,3.6,1.0),Go,bevel=False)
-        a=s("arm",CHEST,arm(k)); a.box((6*k,18,0),(4.65,12.2,4.7),I.suit,bevel=False,seed=k)
-        for i,(x,y,w,mat) in enumerate(((6.6,25.1,4.8,K),(7.6,23.1,4.4,Y),(8.2,21.2,3.8,K))): a.box((k*x,y,0),(w,1.5,6.3-.3*i),mat,rot=(0,0,-(12+7*i)*k),marks={q:[(j,1,QG,.95) for j in(3,4)] for q in "fb"} if i==0 else None,seed=i)
-        a.box((k*7.2,24.1,0),(4.0,.55,5.6),F(QB),rot=(0,0,-15*k),glow=.85,bevel=False)
-        for y,h in((18.6,3.0),(14.6,4.8)):
-            m2=vein(h,3,ICH,k)+vein(h,7,QB,2); a.box((6.15*k,y,0),(5.0,h,5.2),K if y<16 else Y,marks={q:m2 for q in "fblr"},seed=k)
-        a.box((6.15*k,12.2,0),(5.4,1.1,5.7),Go); a.box((6.15*k,16.6,-2.8),(2.0,1.2,.5),F(QG),glow=.9,bevel=False)
-        g=s("thigh",LEGS,leg(k)); g.box((2.0*k,7.6,0),(4.55,9.4,4.6),I.suit,bevel=False,seed=k+5); m2=vein(4.6,2 if k<0 else 6,ICH,k)+vein(4.6,5 if k<0 else 3,QB,1); g.box((2.15*k,9.0,-.1),(4.7,4.6,5.0),K,marks={q:m2 for q in "fblr"},seed=k+3)
-        g=s("boot",FEET,leg(k)); g.box((2.05*k,3.2,0),(4.7,6.2,4.8),I.suit,bevel=False,seed=k+7); m2=vein(3.6,2 if k<0 else 6,ICH,k)+vein(3.6,5 if k<0 else 3,QB,1); g.box((2.15*k,3.7,-.1),(4.9,3.6,5.2),K,marks={q:m2 for q in "fblr"},seed=k+3)
-        g.box((2.15*k,6.2,-2.8),(3.4,2.4,1.0),Y); g.box((2.15*k,6.2,-3.3),(1.4,1.0,.5),F(QG),glow=.9,bevel=False)
-        g.box((2.15*k,1.0,-.7),(5.0,2.1,6.4),K,marks={q:[(x,2,QB if x%5 else (225,240,255),.9) for x in range(1,12)] for q in "lr"}); g.box((2.15*k,2.0,-.7),(5.2,.6,6.6),Go,bevel=False)
-    # змей: детали вокруг нуля, вперёд — это -z; по пути их расставляет ModelQuantIchorArmour
-    for n in range(2):
-        b=s("vertebra%d"%n,CHEST,P_FREE); b.box((0,0,-1.64),(1.8,1.8,3.7),I.lava,glow=.7,bevel=False); b.box((0,0,-.9),(3,3,1.8),K if n==0 else Y,seed=n); b.box((0,0,-2.05),(3.42,3.42,.6),Go if n==0 else Gd,seed=n)
-        b.box((0,1.55,-.9),(.45,.35,1.3),F(QB),glow=.95,bevel=False)
-        for e in(-1,1): b.box((e*1.55,0,-.9),(.3,.4,1.2),F(QG if n else QB),glow=.9,bevel=False)
-        if n==0: b.box((0,1.95,-.9),(.8,.8,.8),F(QG),rot=(45,45,0),glow=1,bevel=False)
-    b=s("tail",CHEST,P_FREE); b.box((0,0,.5),(1.9,1.9,1.6),K); b.box((0,0,1.6),(1.5,1.5,.6),X)
-    for k in(-1,1): b.box((k*.42,0,2.6),(.42,.42,1.6),Go,bevel=False)
-    def B(b,x,y,z,w,hh,dd,mat,tilt=0,**kw): b.box((x,y,-z),(w,hh,dd),mat,rot=(tilt,0,0),**kw)
-    h=s("skull",CHEST,P_FREE); B(h,0,.2,1.0,4.4,3.6,3.2,Y); B(h,0,1.3,3.0,5.2,2.2,6.2,K); B(h,0,2.6,2.2,3.2,.9,4.4,Go); B(h,0,1.4,6.4,3.6,1.6,1.6,K,tilt=8); B(h,0,.0,3.4,3.8,1.0,5.0,I.lava,glow=.85,bevel=False)
-    j=s("jaw",CHEST,P_FREE,((0,-1.2,-.4),(0,0,0))); B(j,0,-.4,2.4,4.4,1.1,5.4,Y); B(j,0,-1.1,2.2,3.0,.6,4.2,Go)
-    for k in(-1,1):
-        B(h,k*2.65,1.5,3.6,.5,1.0,3.6,F(QB),glow=.9,bevel=False); B(h,k*2.7,2.2,3.6,.6,.5,4.2,X,bevel=False); B(h,k*1.1,1.6,7.25,1.0,.6,.3,F(QG),glow=1,bevel=False); B(h,k*2.5,-.5,.9,.7,2.6,.7,Go,tilt=-20,bevel=False)
-        B(h,k*1.35,-.4,6.0,.55,1.5,.55,Go,bevel=False); B(h,k*1.35,-1.2,6.0,.35,.8,.35,F(I.HOT),glow=.9,bevel=False); B(h,k*1.5,3.7,.2,.5,1.0,3.6,K,tilt=24); B(j,k*1.1,.5,4.6,.45,.9,.45,Go,bevel=False)
-        hood=s("hood_"+("r" if k<0 else "l"),CHEST,P_FREE)
-        for i in range(3): w=3.4-.5*i; f=[(x,y,QB if y%4<2 else QG,.8) for x in(1,round(w*2)-2) for y in range(2,7)]; hood.box((k*(2.2+w/2),-.4-1.1*i,.9+.9*i),(w,4.6-.7*i,.6),K if i%2==0 else Y,rot=(12,-20*k,-12*k),marks={"f":f,"b":f})
-    save(r,"quant_ichor"); return r
-
 ITEMS=os.path.join(R.G.ROOT,"textures","items"); SLOTS=("helmet","chestplate","leggings","boots")
 def posed(r,on=True,keep=lambda bone: True,place=None):
-    """Сцена из деталей брони: в позе с зарядом или без; place ставит змеиные детали."""
+    """Сцена из деталей брони: в позе с зарядом или без; place заменяет позу детали по имени."""
     sc=R.Scene()
     for bone in r.bones:
         nm,slot,part,dock,fly,b=bone
@@ -210,4 +171,4 @@ def posed(r,on=True,keep=lambda bone: True,place=None):
     return sc
 
 if __name__=="__main__":
-    v=void(); i=ichor(); sketch(v,os.path.join(HERE,"concepts","out","void_quant.png"),"1б. Ходячий узел с квантом","Пустотный иридий, дорожки от рун к контактам, катушки на руках, окна в пустоту. Всё в свете узла")
+    v=void(); sketch(v,os.path.join(HERE,"concepts","out","void_quant.png"),"1б. Ходячий узел с квантом","Пустотный иридий, дорожки от рун к контактам, катушки на руках, окна в пустоту. Всё в свете узла")

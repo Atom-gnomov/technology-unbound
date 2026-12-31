@@ -1,57 +1,48 @@
 package unboundtech.client.model;
 
-import java.nio.FloatBuffer;
-import net.minecraft.client.renderer.GLAllocation;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import org.lwjgl.opengl.GL11;
 
 /**
- * Квант-Ихорная броня, облик «Механический змей»: на квантовый доспех намотан
- * змей из плит кванта, внутри бежит ихор, хвост кончается штекером.
+ * Квант-Ихорная броня, облик «Превращение»: стоя это закрытая ряса с
+ * капюшоном, в полёте полы расходятся, капюшон падает на спину, а наружу
+ * выходят белые латы кванта, крылья и пламя.
  *
- * Стоя змей обвивает ноги и смотрит через плечо туда же, куда носитель. На
- * бегу кольца поднимаются к поясу, чтобы не мешать ногам. В воздухе змей
- * кусает свой штекер и крутится кольцом за спиной. Без заряда голова
- * свисает с плеча и огни погашены.
- *
- * Детали змея в сетке стоят вокруг нуля и смотрят в -z; по кривой их
- * расставляет {@link #layBody}.
+ * Форму, обе позы, размеры и порядок движения задаёт
+ * {@code tools/gen_ichor_armour.py}; здесь их чтение и то, что зависит от
+ * носителя: полы идут за ногами, крылья машут.
  */
 @SideOnly(Side.CLIENT)
 public class ModelQuantIchorArmour extends ModelQuantumArmour {
 
-    /** Сколько позвонков; точек на одну больше. */
-    private static final int LINKS = 30;
-    /** Длина и толщина позвонка в сетке. */
-    private static final double LINK_LENGTH = 3.28;
-    private static final double LINK_WIDTH = 3.0;
-    /** Точек в черновой кривой, из которой берутся равные шаги. */
-    private static final int DRAFT = 96;
-    /** Доля пути, занятая кольцами вокруг ног; остальное идёт по спине к плечу. */
-    private static final double COILS = 0.62;
-    private static final double RING = 13.4;
-    private static final double RING_Y = 20.0;
-    private static final double RING_Z = 7.4;
+    private static final float DEGREES = 180.0F / (float) Math.PI;
+    /** Мельче этого деталь ещё не показалась. */
+    private static final float HIDDEN = 0.05F;
+    private static final int FEATHERS = 9;
+    /** Сколько тиков в воздухе считаются обычным прыжком. */
+    private static final int FALL = 16;
+    /** Высота бедра, вокруг которого качаются полы. */
+    private static final float HIP = 12.0F;
 
-    /** Путь по спине через правое плечо: под током и без него. */
-    private static final double[][] AWAKE = {{5.6, 13.4, 5.2}, {1.2, 16.4, 6.8}, {-3.8, 20.6, 7.0},
-            {-6.6, 26.2, 6.6}, {-7.6, 32.0, 4.4}, {-7.4, 36.0, 1.0}, {-6.8, 37.2, -2.6}};
-    private static final double[][] ASLEEP = {{5.6, 13.4, 5.2}, {1.2, 16.4, 6.8}, {-3.8, 21.0, 6.9},
-            {-6.8, 26.0, 5.6}, {-7.6, 28.6, 1.6}, {-7.4, 27.2, -3.4}, {-6.8, 23.4, -6.2}};
+    /** Что записано в имени детали после черты. */
+    private static final class Fold {
+        String name;
+        final float[] dock = new float[3];
+        final float[] fly = new float[3];
+        final float[] when = new float[2];
+        /** −1 у правой стороны, 1 у левой. */
+        int side;
+    }
 
-    private final double[][] points = new double[LINKS + 1][3];
-    private final double[][] ups = new double[LINKS + 1][3];
-    private final FloatBuffer matrix = GLAllocation.createDirectFloatBuffer(16);
-    private double linkLength;
-
-    private final BakedMesh.Bone[] vertebra = new BakedMesh.Bone[2];
-    private BakedMesh.Bone tail;
-    private BakedMesh.Bone skull;
-    private BakedMesh.Bone jaw;
-    private final BakedMesh.Bone[] hood = new BakedMesh.Bone[2];
+    private final Map<BakedMesh.Bone, Fold> folds = new HashMap<>();
+    /** Доля раскрытия текущей детали и её размер. */
+    private float share;
+    private final float[] size = new float[3];
 
     public ModelQuantIchorArmour() {
         super("quant_ichor");
@@ -59,280 +50,178 @@ public class ModelQuantIchorArmour extends ModelQuantumArmour {
 
     @Override
     protected void meshLoaded() {
-        this.vertebra[0] = this.mesh().bone("vertebra0");
-        this.vertebra[1] = this.mesh().bone("vertebra1");
-        this.tail = this.mesh().bone("tail");
-        this.skull = this.mesh().bone("skull");
-        this.jaw = this.mesh().bone("jaw");
-        this.hood[0] = this.mesh().bone("hood_r");
-        this.hood[1] = this.mesh().bone("hood_l");
+        for (BakedMesh.Bone bone : this.mesh().bones) {
+            String[] parts = bone.name.split("\\|");
+            Fold fold = new Fold();
+            fold.name = parts[0];
+            fold.side = parts[0].endsWith("r") ? -1 : 1;
+            read(parts[1], fold.dock);
+            read(parts[2], fold.fly);
+            read(parts[3], fold.when);
+            this.folds.put(bone, fold);
+        }
+    }
+
+    private static void read(String text, float[] out) {
+        String[] numbers = text.split(",");
+        for (int i = 0; i < out.length; i++) {
+            out[i] = Float.parseFloat(numbers[i]);
+        }
+    }
+
+    @Override
+    protected void moved(Entity entity, Motion m, float dt) {
+        // Прыжок с пары блоков — ещё не полёт, ряса из-за него не распахивается.
+        boolean flying = entity instanceof EntityPlayer
+                && ((EntityPlayer) entity).capabilities.isFlying;
+        boolean up = m.air > 0.5F && (flying || m.airTicks > FALL) && !this.isRiding;
+        m.unfold = approach(m.unfold, up ? 1.0F : 0.0F, dt * 0.055F);
+    }
+
+    /** Доля пути детали с учётом её очереди; заодно считает размер. */
+    private float measure(Fold fold) {
+        this.share = smooth((this.motion.unfold - fold.when[0]) / (fold.when[1] - fold.when[0]));
+        for (int i = 0; i < 3; i++) {
+            this.size[i] = lerp(fold.dock[i], fold.fly[i], this.share);
+        }
+        return this.share;
     }
 
     @Override
     protected void drawPass(int pass, float scale) {
-        if (pass != BakedMesh.SOLID) {
-            GlStateManager.color(1.0F, 1.0F, 1.0F,
-                    this.openness() * (0.92F + 0.08F * wave(this.time * 0.10F)));
-        }
         for (BakedMesh.Bone bone : this.mesh().bones) {
-            if (bone.slot == this.slot && bone.part < 7 && bone.has(pass)) {
-                this.enterPart(bone.part, 1.0F, scale);
-                bone.draw(pass);
-                this.leavePart();
+            if (bone.slot != this.slot || !bone.has(pass)) {
+                continue;
             }
-        }
-        if (this.slot == 1) {
-            if (pass == BakedMesh.SOLID) {
-                this.layBody();
+            Fold fold = this.folds.get(bone);
+            float t = this.measure(fold);
+            if (Math.min(this.size[0], Math.min(this.size[1], this.size[2])) < HIDDEN) {
+                continue;
             }
-            this.enterRoot(scale);
-            this.drawSnake(pass);
+            if (pass != BakedMesh.SOLID) {
+                // Перья загораются, пока раскрываются; остальное чуть дышит.
+                boolean feather = fold.name.startsWith("wing");
+                float beat = 0.92F + 0.08F * wave(this.time * 0.10F + bone.dock[1]);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, beat * (feather ? t : 1.0F));
+            }
+            this.enterPart(bone.part, this.follow(fold, t), scale);
+            this.pose(bone, fold, t);
+            bone.draw(pass);
             this.leavePart();
         }
     }
 
-    // ================= змей =================
-
-    private static double turn(double degrees) {
-        return Math.toRadians(degrees);
+    /** Упавший капюшон лежит на спине и за головой не ходит; наплечник отстаёт от руки. */
+    private float follow(Fold fold, float t) {
+        return fold.name.equals("hood") ? 1.0F - t
+                : fold.name.startsWith("shoulder") || fold.name.startsWith("pipes")
+                ? lerp(1.0F, 0.45F, smooth(this.motion.unfold)) : 1.0F;
     }
 
-    /** Раскладывает точки тела и их «верх» для текущего мига. */
-    private void layBody() {
-        float e = smooth(this.openness());
-        float air = smooth(this.motion.air) * e;
-        float walk = smooth(this.motion.walk) * e * (1.0F - air);
-        boolean seated = this.isRiding;
-        double[][] draft = new double[DRAFT + 1][];
-        for (int i = 0; i <= DRAFT; i++) {
-            draft[i] = this.wrapped(i / (double) DRAFT, e, seated ? 1.0F : walk);
+    private void pose(BakedMesh.Bone bone, Fold fold, float t) {
+        float rx = lerp(bone.dock[3], bone.fly[3], t);
+        float ry = lerp(bone.dock[4], bone.fly[4], t);
+        float rz = lerp(bone.dock[5], bone.fly[5], t);
+        float swing = this.swing(fold);
+        if (swing != 0.0F) {
+            // Пола поднимается от бедра вместе с ногой, а не от своего края на поясе.
+            GlStateManager.translate(0.0F, HIP, 0.0F);
+            GlStateManager.rotate(swing, 1.0F, 0.0F, 0.0F);
+            GlStateManager.translate(0.0F, -HIP, 0.0F);
         }
-        double[] at = new double[DRAFT + 1];
-        for (int i = 1; i <= DRAFT; i++) {
-            at[i] = at[i - 1] + distance(draft[i - 1], draft[i]);
+        GlStateManager.translate(lerp(bone.dock[0], bone.fly[0], t),
+                lerp(bone.dock[1], bone.fly[1], t), lerp(bone.dock[2], bone.fly[2], t));
+        if (fold.name.startsWith("front")) {
+            // Пояс в приседе уходит назад дальше ног, иначе колени торчали бы сквозь полу.
+            GlStateManager.translate(0.0F, 0.0F, -0.06F * this.stoop());
+            rx += 1.3F * this.stoop();
+            rz += fold.side * t * 2.5F * wave(this.time * 0.13F + fold.side);
+        } else if (fold.name.startsWith("side")) {
+            rx += this.stoop();
+            rz += fold.side * (Math.abs(swing) * 0.24F
+                    + t * 2.5F * wave(this.time * 0.13F + fold.side));
+        } else if (fold.name.startsWith("back")) {
+            rx += this.stoop() - t * (4.0F + 5.0F * wave(this.time * 0.17F + bone.dock[0]));
+        } else if (fold.name.startsWith("wing")) {
+            // Крыло машет целиком: вокруг оси у лопатки, концы запаздывают.
+            boolean arm = fold.name.startsWith("wingbone");
+            int index = arm ? 0 : fold.name.charAt(4) - '0';
+            float lag = 0.30F * index / FEATHERS;
+            float beat = wave(this.time * 0.16F - lag);
+            GlStateManager.rotate(-fold.side * t * (10.0F + 14.0F * beat), 0.0F, 1.0F, 0.0F);
+            rz += fold.side * (t * 4.0F * wave(this.time * 0.16F - lag - 0.8F)
+                    + this.motion.hurt * t * 6.0F * wave(this.time * 2.2F + index));
+        } else if (fold.name.startsWith("jet")) {
+            this.size[1] *= 0.86F + 0.22F * Math.abs(wave(this.time * 0.9F + fold.side));
         }
-        double spin = Math.toRadians(this.time * 4.0);
-        int seg = 0;
-        for (int i = 0; i <= LINKS; i++) {
-            double want = at[DRAFT] * i / LINKS;
-            while (seg < DRAFT - 1 && at[seg + 1] < want) {
-                seg++;
-            }
-            double t = (want - at[seg]) / Math.max(1.0E-6, at[seg + 1] - at[seg]);
-            double[] p = this.points[i];
-            double[] up = this.ups[i];
-            for (int c = 0; c < 3; c++) {
-                p[c] = draft[seg][c] + (draft[seg + 1][c] - draft[seg][c]) * t;
-            }
-            // «Верх» смотрит от оси тела, на спине назад.
-            double back = smooth((float) (p[1] - 13.0) / 6.0F);
-            up[0] = p[0] * (1.0 - back);
-            up[1] = 0.25 * back;
-            up[2] = p[2] * (1.0 - back) + 6.0 * back;
-            if (air > 0.0F) {
-                double a = turn(118.0) + turn(328.0) * i / LINKS + spin;
-                double r = RING + 0.35 * Math.sin(this.time * 0.2 + i * 0.6);
-                double rx = Math.cos(a);
-                double ry = Math.sin(a);
-                p[0] += (r * rx - p[0]) * air;
-                p[1] += (RING_Y + r * ry - p[1]) * air;
-                p[2] += (RING_Z + 0.6 * Math.sin(2.0 * a) - p[2]) * air;
-                up[0] += (6.0 * rx - up[0]) * air;
-                up[1] += (6.0 * ry - up[1]) * air;
-                up[2] += -up[2] * air;
-            }
+        GlStateManager.rotate(rz, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotate(ry, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(rx, 1.0F, 0.0F, 0.0F);
+        GlStateManager.scale(this.size[0], this.size[1], this.size[2]);
+    }
+
+    /** Насколько ноги поднимают эту полу: перёд идёт за вынесенной ногой, спина за отставленной. */
+    private float swing(Fold fold) {
+        float own = this.leg(fold.side);
+        float other = this.leg(-fold.side);
+        if (fold.name.startsWith("front")) {
+            return Math.max(0.0F, Math.max(own, other * 0.6F));
+        } else if (fold.name.startsWith("side")) {
+            return own * 0.5F;
+        } else if (fold.name.startsWith("back")) {
+            return Math.min(0.0F, Math.min(own, other * (fold.name.equals("backm") ? 1.0F : 0.6F)));
         }
-        this.linkLength = 0.0;
-        for (int i = 0; i < LINKS; i++) {
-            this.linkLength += distance(this.points[i], this.points[i + 1]) / LINKS;
-        }
+        return 0.0F;
     }
 
-    /** Точка пути вокруг тела, s от хвоста к голове; уже с наклоном корпуса. */
-    private double[] wrapped(double s, float e, float walk) {
-        double[] p;
-        double ripple = e * Math.sin(this.time * 0.09 - s * 16.0);
-        if (s < COILS) {
-            p = this.coil(s / COILS, walk);
-            p[1] += 0.25 * ripple;
-        } else {
-            double u = (s - COILS) / (1.0 - COILS) * AWAKE.length;
-            double[] start = this.coil(1.0, walk);
-            int seg = Math.min(AWAKE.length - 1, (int) u);
-            p = new double[3];
-            for (int c = 0; c < 3; c++) {
-                p[c] = spline(this.via(seg - 2, c, e, start), this.via(seg - 1, c, e, start),
-                        this.via(seg, c, e, start), this.via(seg + 1, c, e, start), u - seg);
-            }
-            double free = smooth((float) (u - 3.0) / 3.0F);
-            p[0] += free * 0.55 * e * Math.sin(this.time * 0.05);
-            p[1] += free * 0.40 * e * Math.sin(this.time * 0.08);
-            p[0] += 0.18 * ripple;
-        }
-        return this.bend(p);
+    /** На сколько градусов нога вынесена вперёд; назад — меньше нуля. */
+    private float leg(int side) {
+        return -(side < 0 ? this.bipedRightLeg : this.bipedLeftLeg).rotateAngleX * DEGREES;
     }
 
-    private double via(int index, int axis, float e, double[] start) {
-        if (index < 0) {
-            return start[axis];
-        }
-        int i = Math.min(index, AWAKE.length - 1);
-        return ASLEEP[i][axis] + (AWAKE[i][axis] - ASLEEP[i][axis]) * e;
+    /** Корпус в приседе наклонён, а ткань висит отвесно. */
+    private float stoop() {
+        return this.bipedBody.rotateAngleX * DEGREES;
     }
 
-    /** Кольца: стоя вокруг голеней и бёдер, на бегу одним широким витком у пояса. */
-    private double[] coil(double u, float walk) {
-        double a = turn(lerp(120.0F + 640.0F * (float) u, 380.0F + 380.0F * (float) u, walk));
-        double wide = 10.8 - 4.6 * smooth((float) (u - 0.75) * 4.0F);
-        double r = lerp(5.9F + 0.9F * (float) u, (float) wide, walk);
-        double y = lerp(1.9F + 9.6F * (float) u, 12.6F + 1.4F * (float) u, walk)
-                + walk * 1.1 * Math.sin(a * 2.0 + this.time * 0.22) * (1.0 - u);
-        return new double[]{r * Math.cos(a), y, r * 0.95 * Math.sin(a)};
-    }
-
-    private static double spline(double a, double b, double c, double d, double t) {
-        return 0.5 * (2.0 * b + (c - a) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t * t
-                + (3.0 * b - a - 3.0 * c + d) * t * t * t);
-    }
-
-    /** Кто присел или замахнулся, тот гнётся в поясе: верх змея идёт с торсом, низ с ногами. */
-    private double[] bend(double[] p) {
-        double[] top = this.toRoot(1, 1.0F, p[0], p[1], p[2]);
-        double w = smooth((float) (p[1] - 10.0) / 5.0F);
-        double lift = 12.0 - this.bipedRightLeg.rotationPointY;
-        double shift = this.bipedRightLeg.rotationPointZ;
-        return new double[]{p[0] + (top[0] - p[0]) * w,
-                p[1] + lift + (top[1] - p[1] - lift) * w,
-                p[2] + shift + (top[2] - p[2] - shift) * w};
-    }
-
-    private static double distance(double[] a, double[] b) {
-        double x = a[0] - b[0];
-        double y = a[1] - b[1];
-        double z = a[2] - b[2];
-        return Math.sqrt(x * x + y * y + z * z);
-    }
-
-    private void drawSnake(int pass) {
-        float e = this.openness();
-        for (int i = 0; i < LINKS; i++) {
-            double s = i / (double) LINKS;
-            double width = (1.35 + 1.65 * Math.min(1.0, s * 2.8)) * (s > 0.93 ? 0.92 : 1.0);
-            if (pass != BakedMesh.SOLID) {
-                // Ихор гонит волной от хвоста к голове.
-                float pulse = 0.74F + 0.26F * wave(this.time * 0.28F - i * 0.75F);
-                GlStateManager.color(1.0F, 1.0F, 1.0F, e * pulse);
-            }
-            double[] p = this.points[i];
-            double[] q = this.points[i + 1];
-            this.place(p, new double[]{q[0] - p[0], q[1] - p[1], q[2] - p[2]}, this.ups[i],
-                    width / LINK_WIDTH, this.linkLength / LINK_LENGTH, pass, this.vertebra[i & 1]);
-            if (i == 0) {
-                this.place(p, new double[]{q[0] - p[0], q[1] - p[1], q[2] - p[2]}, this.ups[i],
-                        0.9, 0.9, pass, this.tail);
-            }
-        }
-        if (pass != BakedMesh.SOLID) {
-            GlStateManager.color(1.0F, 1.0F, 1.0F, e);
-        }
-        this.drawHead(pass, e);
-    }
-
-    /** Голова смотрит туда же, куда носитель; в кольце держит в пасти хвост. */
-    private void drawHead(int pass, float e) {
-        float air = smooth(this.motion.air) * smooth(e);
-        double[] neck = this.points[LINKS];
-        double[] prev = this.points[LINKS - 1];
-        double yaw = this.bipedHead.rotateAngleY + 0.12 * Math.sin(this.time * 0.045);
-        double pitch = this.bipedHead.rotateAngleX + 0.10 * Math.sin(this.time * 0.07);
-        double[] look = {-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)};
-        double[] along = {neck[0] - prev[0], neck[1] - prev[1], neck[2] - prev[2]};
-        double length = Math.max(1.0E-6, Math.sqrt(along[0] * along[0] + along[1] * along[1] + along[2] * along[2]));
-        double free = smooth(e) * (1.0 - air);   // спит или в кольце — голова продолжает тело
-        double[] ahead = new double[3];
-        double[] up = new double[3];
-        for (int c = 0; c < 3; c++) {
-            ahead[c] = along[c] / length + (look[c] - along[c] / length) * free;
-            up[c] = this.ups[LINKS][c] / 6.0 * (1.0 - free) + (c == 1 ? free : 0.0);
-        }
-        this.place(neck, ahead, up, 1.0, 1.0, pass, this.skull);
-        this.open(neck, ahead, up);
-        // Капюшон раздувается от тревоги, пасть щёлкает вместе с ударом хозяина.
-        float flare = 6.0F * wave(this.time * 0.06F) + 26.0F * this.motion.hurt;
-        for (int side = 0; side < 2; side++) {
-            GlStateManager.pushMatrix();
-            GlStateManager.rotate((side == 0 ? -1 : 1) * flare * e, 0.0F, 1.0F, 0.0F);
-            this.hood[side].draw(pass);
-            GlStateManager.popMatrix();
-        }
-        float bite = MathHelper.sin(this.swingProgress * (float) Math.PI);
-        float gape = e * (4.0F + 3.0F * wave(this.time * 0.05F) + 34.0F * bite
-                + 20.0F * this.motion.hurt) + 26.0F * air;
-        GlStateManager.translate(this.jaw.dock[0], this.jaw.dock[1], this.jaw.dock[2]);
-        GlStateManager.rotate(-gape, 1.0F, 0.0F, 0.0F);
-        this.jaw.draw(pass);
-        GlStateManager.popMatrix();
-    }
-
-    private void place(double[] at, double[] ahead, double[] up, double width, double length,
-                       int pass, BakedMesh.Bone bone) {
-        if (!bone.has(pass)) {
-            return;
-        }
-        this.open(at, ahead, up);
-        GlStateManager.scale(width, width, length);
-        bone.draw(pass);
-        GlStateManager.popMatrix();
-    }
-
-    /** Кладёт матрицу: -z вдоль тела, y по «верху»; снять {@code popMatrix}. */
-    private void open(double[] at, double[] ahead, double[] up) {
-        double[] z = unit(-ahead[0], -ahead[1], -ahead[2]);
-        double[] x = unit(up[1] * z[2] - up[2] * z[1], up[2] * z[0] - up[0] * z[2],
-                up[0] * z[1] - up[1] * z[0]);
-        this.matrix.clear();
-        this.matrix.put((float) x[0]).put((float) x[1]).put((float) x[2]).put(0.0F);
-        this.matrix.put((float) (z[1] * x[2] - z[2] * x[1])).put((float) (z[2] * x[0] - z[0] * x[2]))
-                .put((float) (z[0] * x[1] - z[1] * x[0])).put(0.0F);
-        this.matrix.put((float) z[0]).put((float) z[1]).put((float) z[2]).put(0.0F);
-        this.matrix.put((float) at[0]).put((float) at[1]).put((float) at[2]).put(1.0F);
-        this.matrix.flip();
-        GlStateManager.pushMatrix();
-        GL11.glMultMatrix(this.matrix);
-    }
-
-    private static double[] unit(double x, double y, double z) {
-        double length = Math.sqrt(x * x + y * y + z * z);
-        return length < 1.0E-6 ? new double[]{1.0, 0.0, 0.0}
-                : new double[]{x / length, y / length, z / length};
-    }
-
-    /** Ореолы: самоцвет на груди, глаза змея, искры тока по замкнутому кольцу. */
+    /** Ореолы: визор или глаза маски, камень на груди, концы перьев, пламя. */
     @Override
     protected void drawLight(float scale) {
-        float e = this.openness();
+        float f = smooth(this.motion.unfold);
         float beat = 0.8F + 0.2F * wave(this.time * 0.10F);
         if (this.slot == 0) {
             this.enterPart(0, 1.0F, scale);
-            halo(0.0, 28.3, -5.8, 9.0F, 0.25F, 0.5F, 1.0F, 0.40F * e * beat);
+            halo(0.0, 28.3, -6.4, 8.5F, 0.25F, 0.5F, 1.0F, 0.34F * beat);
             this.leavePart();
-        }
-        if (this.slot != 1) {
-            return;
-        }
-        this.enterPart(1, 1.0F, scale);
-        halo(0.0, 20.6, -3.9, 8.0F, 0.3F, 1.0F, 0.35F, 0.42F * e * beat);
-        this.leavePart();
-        this.enterRoot(scale);
-        double[] head = this.points[LINKS];
-        halo(head[0], head[1] + 1.0, head[2], 11.0F, 1.0F, 0.65F, 0.2F, 0.35F * e);
-        float air = smooth(this.motion.air) * e;
-        if (air > 0.05F) {
-            for (int i = 0; i < 6; i++) {
-                double[] p = this.points[(int) (this.time * 0.7F + i * LINKS / 6.0F) % LINKS];
-                halo(p[0], p[1], p[2], 6.5F, 1.0F, 0.85F, 0.45F, 0.6F * air);
+        } else if (this.slot == 1) {
+            this.enterPart(1, 1.0F, scale);
+            halo(0.0, 20.8, -5.6, 6.0F + 5.0F * f, lerp(0.3F, 1.0F, f), lerp(1.0F, 0.78F, f),
+                    lerp(0.4F, 0.3F, f), 0.38F * beat);
+            this.leavePart();
+            this.wingLight(scale);
+        } else if (this.slot == 3 && f > 0.4F) {
+            for (int side = -1; side <= 1; side += 2) {
+                this.enterPart(side < 0 ? 4 : 5, 1.0F, scale);
+                halo(2.2 * side, -2.0, 0.6, 9.0F, 1.0F, 0.72F, 0.25F, 0.55F * f * beat);
+                this.leavePart();
             }
         }
-        this.leavePart();
+    }
+
+    private void wingLight(float scale) {
+        for (BakedMesh.Bone bone : this.mesh().bones) {
+            Fold fold = this.folds.get(bone);
+            if (!fold.name.startsWith("wing") || fold.name.startsWith("wingbone")) {
+                continue;
+            }
+            float t = this.measure(fold);
+            if (t > 0.05F) {
+                float length = 19.0F - 9.0F * (fold.name.charAt(4) - '0') / (FEATHERS - 1.0F);
+                this.enterPart(bone.part, 1.0F, scale);
+                this.pose(bone, fold, t);
+                halo(length * 0.92F, 0.0, 0.0, 5.5F, 1.0F, 0.80F, 0.35F, 0.30F * t);
+                this.leavePart();
+            }
+        }
     }
 }

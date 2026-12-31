@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.util.math.MathHelper;
@@ -56,6 +57,8 @@ abstract class ModelQuantumArmour extends ModelBiped {
         float spin;
         float idleSpin;
         int airTicks;
+        /** Квант-Ихор: 0 — закрытая ряса, 1 — раскрытые латы и крылья. */
+        float unfold;
         private int seenTick;
         /** Нано-Таум: тяга ранца, поднятый флаг, ветер в лицо. */
         float jet;
@@ -218,6 +221,9 @@ abstract class ModelQuantumArmour extends ModelBiped {
             if (entity.ticksExisted != m.seenTick) {
                 m.seenTick = entity.ticksExisted;
                 m.airTicks = entity.onGround || entity.isInWater() || entity.isRiding()
+                        || entity instanceof EntityArmorStand
+                        || entity instanceof EntityLivingBase
+                        && ((EntityLivingBase) entity).isOnLadder()
                         ? 0 : m.airTicks + 1;
             }
             boolean flying = m.airTicks > 8 || entity instanceof EntityPlayer

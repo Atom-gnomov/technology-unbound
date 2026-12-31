@@ -26,7 +26,7 @@ Thumbs.db
 # из установленных jar-ов при сборке
 # и в публичный репозиторий не попадают.
 src/main/resources/assets/unboundtech/textures/models/armor/nano_thaum_armor*.png
-# то же для Квант-Гибридной брони: tools/gen_quantum_armour.py
+# то же для Квант-Гибридной брони: tools/gen_quantum_armour.py и gen_ichor_armour.py
 src/main/resources/assets/unboundtech/textures/models/armor/quant_*.png
 tools/__pycache__/
 

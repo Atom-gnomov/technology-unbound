@@ -20,7 +20,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * Квант-Ихорный путь (§4.2), облик «Механический змей»: заряд не кончается,
+ * Квант-Ихорный путь (§4.2), облик «Превращение»: заряд не кончается,
  * нагрудник даёт полёт, полный комплект защищает от Искажения
  * ({@code UTQuantArmorHandler}).
  *
