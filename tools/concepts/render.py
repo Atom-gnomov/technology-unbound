@@ -70,6 +70,10 @@ class Scene:
             ok=(A>=0)&(A<1)&(B>=0)&(B<1)&(Zz<zb[y0:y1,x0:x1]-1e-4)
             if not ok.any(): continue
             ti=np.minimum((B[ok]*t.shape[0]).astype(int),t.shape[0]-1); tj=np.minimum((A[ok]*t.shape[1]).astype(int),t.shape[1]-1)
+            hole=np.isnan(t[ti,tj,0])   # дыры в текстуре: сквозь них видно то, что ниже
+            if hole.any():
+                yy_,xx_=np.nonzero(ok); ok[yy_[hole],xx_[hole]]=False; ti,tj=ti[~hole],tj[~hole]
+                if not len(ti): continue
             col=t[ti,tj]; gg=g[ti,tj][:,None]; lam=.50+.62*max(0,float(n@L))+.12*max(0,-nv[2])
             c=col*np.where(gg>0,1.0,lam)
             sub=img[y0:y1,x0:x1]; sub[ok]=sub[ok]*(1-al)+c*al; cs=cov[y0:y1,x0:x1]; cs[ok]=np.maximum(cs[ok],al)
